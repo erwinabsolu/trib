@@ -175,6 +175,18 @@ footer{padding:24px 16px 32px}
 .hstat{margin-top:14px;font-size:15px;font-weight:600;color:#111827}
 .hmore{display:block;margin-top:12px;font-size:14px}
 .cta2{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;height:50px;border-radius:14px;background:#fff;border:1.5px solid #D1D5DB;color:#0A0A0A;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.hcount{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-bottom:4px}
+.hfocus{margin-top:14px;padding-top:14px;border-top:1px solid #F0F0F2}
+.hk2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#16A34A;margin-bottom:6px}
+.hsteps small{font-size:12px;font-weight:600;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.hopp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#F9FAFB;border:0;border-radius:12px;padding:12px;margin-top:8px;font:inherit;color:#0A0A0A;cursor:pointer}
+.hopn{font-size:15px;font-weight:700}.hopa{font-size:15px;font-weight:800;text-align:right}
+.hopp small{grid-column:1/3;font-size:13px;color:#6B7280}
+.hclosed{display:block;width:100%;text-align:left;margin-top:14px;background:none;border:0;padding:0;font:inherit;font-size:14px;color:#6B7280;cursor:pointer}
+.hbar{margin-top:14px}.hbarlab{font-size:15px;margin-bottom:8px}.hbarlab b{font-size:18px}
+.hbartrack{height:12px;border-radius:99px;background:#E5E7EB;overflow:hidden}.hbartrack i{display:block;height:100%;background:#16A34A;border-radius:99px}
+.hbarleg{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:#374151}.hbarleg span:last-child{text-align:right}
+.hbarnote{margin-top:4px;font-size:12px;color:#9CA3AF}
 .hline{margin-top:12px;font-size:16px;font-weight:700}
 .hsec{margin-top:16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6B7280}
 .hsteps,.hlist{margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.45}
@@ -543,6 +555,17 @@ const d = new Date(release.getTime() - 90 * DAY); return { date: d >= today ? d 
 if (aid.externalDates) return { date: null, external: true, label: aid.deadlineLabel };
 return { date: null, open: true, label: 'Pas de date limite' };
 }
+function depositDates(aid, p, today) {
+today = today || new Date();
+const release = p.release ? parseDay(p.release + '-01') : null;
+if (aid.closed) return [];
+if (aid.sessions) {
+const shoot = aid.depositBeforeShoot && p.shoot && p.shoot !== 'done' ? parseDay(p.shoot + '-01') : null;
+return aid.sessions.filter((x) => { const d = parseDay(x); return d >= today && (!release || aid.clipNotOut || d < release) && (!shoot || d < shoot) && (!release || !aid.releaseWithinDays || (release - d) / DAY <= aid.releaseWithinDays); });
+}
+const n = nextDeposit(aid, p, today);
+return n.date ? [n.date.toISOString().slice(0, 10)] : [];
+}
 const LEAD = { 'Faire affilier ta structure au CNM': 28 };
 const DOABLE = /^(Une structure \(|Adhérer|Être associé|Être membre|Faire affilier|Un distributeur pro|Un pro qui te recommande|Indiquer ta date|Décaler ton tournage|Décaler ta sortie)/;
 function toDo(m) {
@@ -621,7 +644,7 @@ function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, toDo, budgetFor, doable: (m) => DOABLE.test(m), estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, depositDates, whatIf, share, toDo, budgetFor, doable: (m) => DOABLE.test(m), estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -651,6 +674,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const app = document.getElementById('app');
 function visitId() { try { let v = sessionStorage.getItem('trib-sid'); if (!v) { v = crypto.randomUUID(); sessionStorage.setItem('trib-sid', v); } return v; } catch (e) { return null; } }
 function track(ev, diag) { try { if (sb) sb.rpc('tribartist_track', Object.assign({ p_event: ev }, diag ? { p_diag: diag } : {}, visitId() ? { p_sid: visitId() } : {})).then(() => {}, () => {}); } catch (e) {} }
+function savedResults() {
+const t = new Date();
+return T.run(p, t).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers,
+dates: x.aid.remind ? T.depositDates(x.aid, p, t) : [],
+remind: !!x.aid.remind && x.status !== 'no' && x.missing.every((m) => T.doable(m) && !/^(Indiquer|Confirmer)/.test(m)) }));
+}
 function curDiag() { try { return diagnose(T.run(p, new Date())).d; } catch (e) { return null; } }
 let planTracked = false;
 function go(s) {
@@ -1006,7 +1035,7 @@ if (pw.length < 8 || pw.length > 72) { formErr = 'Ton mot de passe doit faire au
 if (!f.consent.checked) { formErr = 'Coche la case pour créer ton espace.'; return render(); }
 busy = true; render();
 try {
-const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
+const results = savedResults();
 if (!sb) throw new Error('backend');
 const { data, error } = await sb.rpc('tribartist_signup', { p_email: email, p_password: pw, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname });
 if (error) throw error;
@@ -1032,7 +1061,7 @@ busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’es
 }
 async function resave() {
 if (!sb || !account) return;
-const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
+const results = savedResults();
 try {
 const { data, error } = await sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname, p_token: account.token });
 return !error && !!data;
@@ -1232,7 +1261,7 @@ if (r.status === 'later') return `Il te manque ${r.missing.length} chose${r.miss
 if (r.status === 'wait') return 'Dates 2027 pas encore publiées';
 return esc(r.estimate ? r.estimate.text + ' pour ton projet' : r.aid.amount);
 }
-function setTab(t, go) { tab = t; render(); if (go) { const el = document.getElementById('lst'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+function setTab(t, go) { tab = t; if (go) { const el = document.getElementById('lst'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 const FIN_PH = { enregistrement: 'l’enregistrement', promo: 'la promo', clip: 'le clip' };
 const amt = (r) => r.estimate ? r.estimate.text.replace(/^Jusqu.à/, 'jusqu’à').replace(/^Entre/, 'entre').replace(/^Plus/, 'plus') : '';
 const nameAmt = (r) => r.aid.org + (amt(r) ? ' ' + amt(r) : '');
@@ -1269,68 +1298,105 @@ const remindDate = (r) => r && r.aid.remind && r.deposit && r.deposit.date ? r.d
 const causeOf = (b) => { const parts = b.split(' : '); const mine = parts.find((x) => /\b(ton|ta|tes|tu)\b/.test(x)); return (mine || parts[0]).replace(/^./, (c) => c.toUpperCase()); };
 function openStep(i) { track('step_open', curDiag()); openSheet(i); }
 function followAid(iso) { track('follow_click', curDiag()); openSignup({ date: iso }); }
+const thirdParty = (m) => /^(Un pro qui te recommande|Un distributeur pro)/.test(m);
+const PREVENT = [[/avant le tournage/, 'Pour ton prochain clip : dépose avant le tournage'], [/avant la sortie/, 'Pour ton prochain projet : dépose avant la sortie'], [/Délai dépassé/, 'Pour ton prochain projet : dépose dans le délai après la sortie']];
+function budgetBar(r) {
+const e = r.aid.est, est = r.estimate;
+if (!e || !e.rate || e.fixed || !e.base || !est || est.hi === null) return '';
+const b = T.budgetFor(e.base, p);
+if (!b || b[1] === null || !b[1]) return '';
+const pct = Math.min(100, Math.round(est.hi / b[1] * 100));
+const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
+const rng = (lo, hi) => Math.round(lo) === Math.round(hi) ? euro(hi) : (lo < 1 ? 'jusqu’à ' + euro(hi) : euro(lo) + ' à ' + euro(hi));
+return `<div class="hbar"><div class="hbarlab"><b>${pct} %</b> de ton budget pris en charge, au maximum</div>
+<div class="hbartrack"><i style="width:${pct}%"></i></div>
+<div class="hbarleg"><span><b>${nb(rng(est.lo, est.hi))}</b> financés</span><span><b>${nb(rng(Math.max(0, b[0] - est.lo), b[1] - est.hi))}</b> restent à ta charge</span></div>
+</div>`;
+}
+const FIN_LABEL_APP = { enregistrement: 'd’enregistrement', clip: 'de clip', promo: 'de promo' };
 function heroHtml() {
 const D = diagnose(results), s = (n) => n > 1 ? 's' : '', nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const name = (r) => `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`;
 const idx = (r) => results.indexOf(r);
 const src = (r) => `<a class="hsrc" href="${r.aid.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Source : règlement ${esc(r.aid.org)} ↗</a>`;
 const follow = (r, label) => !account && remindDate(r) ? `<button class="cta2" onclick='followAid(${JSON.stringify(remindDate(r).toISOString())})'>${label}</button>` : '';
-const more = (r, n) => n > 0 ? `<button class="link hmore" onclick="setTab('${r.status}',1)">+ ${n} autre${s(n)} aide${s(n)} dans ce cas</button>` : '';
+const closed = results.filter((r) => r.status === 'no');
+const what = p.finance.map((f) => FIN_PH[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const reg = (T.REGIONS.find(([v]) => v === p.region) || [])[1];
+const where = reg ? (p.region === 'om' ? ' en Outre-mer' : ' en ' + reg) : '';
+const closedLine = closed.length ? `<button class="hclosed" onclick="setTab('no',1)">${closed.length} aide${s(closed.length)} exclue${s(closed.length)} : autant de dossiers inutiles évités. <u>Voir pourquoi</u></button>` : '';
 if (D.d === 'no') {
 const g = {}; D.list.forEach((r) => { const c = causeOf(r.blockers[0] || 'Pas pour ce projet'); (g[c] = g[c] || []).push(r); });
 const causes = Object.entries(g).sort((a, b) => b[1].length - a[1].length), [top, rs] = causes[0];
-const rule = rs[0].blockers[0] && rs[0].blockers[0].includes(' : ') ? rs.map((r) => r.blockers[0].split(' : ')[0]).sort((a, b) => a.length - b.length)[0] : top;
+const prevent = (PREVENT.find(([re]) => re.test(rs[0].blockers[0] || '')) || [])[1];
 const say = (b) => b.split(' : ').map((x, k) => k ? x : x.replace(/^./, (c) => c.toLowerCase())).join(', ');
 const w = T.whatIf(p, new Date());
 return `<div class="hero fade"><div class="hk">${DIAG_K.no}</div>
-<div class="hbig htxt">${esc(rule)}</div>
-<div class="hsub">${rule !== top ? esc(top) + ' : ' : ''}${rs.length} aide${s(rs.length)} sur ${results.length} ${rs.length > 1 ? 'sont fermées' : 'est fermée'} (${rs.map((r) => esc(r.aid.org)).join(', ')}).</div>
+<div class="hbig htxt">${esc(top)}</div>
+<div class="hsub">${rs.length} aide${s(rs.length)} sur ${results.length} ${rs.length > 1 ? 'sont fermées' : 'est fermée'} pour ce projet : ${rs.map((r) => esc(r.aid.org)).join(', ')}.</div>
 ${causes.slice(1).map(([c, l]) => `<div class="hctx">${l.map((r) => esc(r.aid.org)).join(', ')} : ${esc(say(l[0].blockers[0]))}.</div>`).join('')}
-${w ? `<div class="hwhy"><b>Une piste réelle :</b> avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(w.value)}, tu récupères ${w.recovered.map((r) => nb(nameAmt(r))).join(', ')}.<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : '<div class="hctx" style="margin-top:10px">Aucune autre piste dans nos sources pour ce projet.</div>'}
+${w ? `<div class="hwhy"><b>Une piste réelle :</b> avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(w.value)}, tu récupères ${w.recovered.map((r) => nb(nameAmt(r))).join(', ')}.<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : prevent ? `<div class="hwhy"><b>${prevent}.</b> C’est ce qui t’ouvrira ces aides la prochaine fois.</div>` : ''}
 <button class="cta" style="margin-top:16px" onclick="setTab('no',1)">Voir le détail par aide${ARROW}</button></div>`;
 }
 const r = D.r, a = amountOf(r), base = (r.aid.est && r.aid.est.base) || p.finance[0];
 const infos = r.missing.filter(isInfo), steps = r.missing.filter(canDo), hard = r.missing.filter((m) => !isInfo(m) && !canDo(m));
+const open = results.filter((x) => x.status !== 'no');
+const others = open.filter((x) => x !== r).sort((x, y) => (x.aid.payee ? 1 : 0) - (y.aid.payee ? 1 : 0) || hiOf(y) - hiOf(x));
 const depShort = r.deposit && r.deposit.date ? 'avant le ' + T.fmt(r.deposit.date) : r.deposit && r.deposit.external ? 'dates sur le calendrier de l’organisme' : r.deposit && r.deposit.open ? low(r.deposit.label) : 'dates 2027 pas encore publiées';
-const big = r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : `<div class="hbig htxt">${esc(amountText(r) || name(r))}</div>`;
-const budgetAsk = r.aid.est && r.aid.est.rate && r.aid.est.base && !T.budgetFor(r.aid.est.base, p) ? ` <button class="link hsrc" onclick="editField('bud_${r.aid.est.base}')">Calculer avec mon budget</button>` : '';
-const meaning = `<div class="hmean">${r.estimate || amountText(r) ? meaningOf(r) : 'Montant non publié par l’organisme.'} ${src(r)}${budgetAsk}</div>`;
+const head = `<div class="hk">Ton potentiel de financement</div><div class="hcount">${open.length} aide${s(open.length)} pour ${what}${where}</div>`;
+const tag = (x) => { const st = x.missing.filter(canDo), hd = x.missing.filter((m) => !isInfo(m) && !canDo(m)), inf = x.missing.filter(isInfo);
+const to = x.aid.payee ? ' · versée à ' + x.aid.payee : '';
+if (x.status === 'yes') return to + (x.deposit && x.deposit.date ? 'Tu peux la demander · dépôt avant le ' + T.fmt(x.deposit.date) : 'Tu peux la demander');
+if (x.status === 'wait' && !x.missing.length) return 'Conditions remplies · dates 2027 à venir' + to;
+if (hd.length) return 'Pas possible cette fois : ' + low(hd[0]) + to;
+if (inf.length) return 'Une info à compléter' + to;
+return `${st.length} étape${s(st.length)} avant de déposer` + to; };
+const otherList = others.length ? `<div class="hsec">Tes autres possibilités</div>${others.slice(0, 4).map((x) => `<button class="hopp" onclick="openSheet(${idx(x)})"><span class="hopn">${name(x)}</span><span class="hopa">${x.estimate ? nb(x.estimate.text.replace(/^Jusqu.à/, 'jusqu’à').replace(/^Entre/, 'entre')) : amountText(x) ? esc(amountText(x)) : 'montant non publié'}</span><small>${esc(tag(x))}</small></button>`).join('')}${others.length > 4 ? `<button class="link hmore" onclick="setTab('yes',1)">+ ${others.length - 4} autres</button>` : ''}` : '';
+const sub = DIAG_K[D.d];
 if (D.d === 'info') {
 const f = INFO_FIELD(infos[0]);
-const q = /^Indiquer ta date/.test(infos[0]) ? 'Quelle est ta date de naissance ?' : 'Ta structure a-t-elle déjà sorti un album avec un distributeur ?';
-const amt = r.estimate ? nb(r.estimate.text.replace(/^Jusqu.à/, 'jusqu’à')) : amountText(r) ? esc(amountText(r)) : '';
-return `<div class="hero fade"><div class="hk">${DIAG_K.info}</div>
-<div class="hbig htxt">${q}</div>
-<div class="hsub">Ta réponse décide si tu as droit à ${name(r)}${amt ? ` : ${amt}` : ''}.</div>
+const cond = /^Indiquer ta date/.test(infos[0]) ? (infos[0].match(/artistes (de .*?ans)/) || [])[1] : '';
+const ask = /^Indiquer ta date/.test(infos[0]) ? 'Indiquer ma date de naissance' : 'Répondre à la question';
+return `<div class="hero fade">${head}<div class="hfocus"><div class="hk2" style="color:${D.d === 'yes' || D.d === 'doable' ? '#16A34A' : '#B45309'}">${sub}</div>
+${r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : `<div class="hbig htxt">${esc(amountText(r) || name(r))}</div>`}
+<div class="hsub">avec ${name(r)}${cond ? `, si tu as ${esc(cond.replace(/^de /, 'entre ').replace(' à ', ' et '))}` : ''}.</div>
 <div class="hmean">${src(r)}</div>
-${f ? `<button class="cta" style="margin-top:16px" onclick="editField('${f}')">Compléter${ARROW}</button>` : ''}
-${more(r, D.list.length - 1)}</div>`;
+<div class="hstat">${/^Indiquer ta date/.test(infos[0]) ? 'Ta date de naissance décide si tu y as droit.' : 'Une réponse décide si tu y as droit : ' + esc(low(infos[0].replace(/^Confirmer que /, ''))) + ' ?'}</div>
+${f ? `<button class="cta" style="margin-top:16px" onclick="editField('${f}')">${ask}${ARROW}</button>` : ''}</div>
+${otherList}${closedLine}</div>`;
 }
+const big = r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : amountText(r) ? `<div class="hbig htxt">${esc(amountText(r))}</div>` : '';
+const budgetAsk = r.aid.est && r.aid.est.rate && r.aid.est.base && !T.budgetFor(r.aid.est.base, p) ? ` <button class="link hsrc" onclick="editField('bud_${r.aid.est.base}')">Calculer avec mon budget</button>` : '';
 const sh = T.share(r.aid, p);
-const imp = `${r.estimate || amountText(r) ? `avec ${name(r)}, pour` : 'Pour'} ${FIN_FOR[base] || 'ton projet'}.${sh && r.aid.est && r.aid.est.fixed ? ' C’est ' + sh + '.' : ''}`;
-let status = '', cond = '', primary = '', second = '';
+const bar = budgetBar(r);
+const bb = r.aid.est && r.aid.est.base ? T.budgetFor(r.aid.est.base, p) : null;
+const meaning = `<div class="hmean">${bar ? `Sur ton budget de ${nb(euro(bb[0]))} à ${nb(euro(bb[1]))}. La commission décide du montant final.` : r.estimate || amountText(r) ? meaningOf(r) : 'Montant non publié par l’organisme.'}${sh && r.aid.est && r.aid.est.fixed ? ' C’est ' + sh + '.' : ''} ${src(r)}${budgetAsk}</div>`;
+let status = '', cond = '', primary = '', second = '', lead = big;
 if (D.d === 'yes') {
-status = `Ton projet remplit les conditions qu’on peut vérifier.${r.verify.length ? ` ${r.verify.length} point${s(r.verify.length)} à vérifier toi-même.` : ''}`;
-cond = `<div class="hline">Dépôt ${depShort}</div>`;
+status = `Ton projet remplit les conditions qu’on peut vérifier. Dépôt ${depShort}.`;
+cond = r.verify.length ? `<div class="hctx">${r.verify.length} point${s(r.verify.length)} à vérifier toi-même avant de déposer.</div>` : '';
 primary = `<button class="cta" style="margin-top:16px" onclick="openStep(${idx(r)})">Préparer ma candidature${ARROW}</button>`;
 second = follow(r, 'Suivre cette aide');
 } else if (D.d === 'doable') {
-status = `Il te reste ${steps.length} étape${s(steps.length)}, toutes à ta portée.`;
-cond = `<ol class="hsteps">${steps.map((m) => `<li>${esc(T.toDo(m).replace(/ \(.*\)$/, ''))}</li>`).join('')}<li>Dépose ton dossier : ${depShort}</li></ol>`;
+const mine = steps.filter((m) => !thirdParty(m)), theirs = steps.filter(thirdParty);
+status = `Il te reste ${steps.length} étape${s(steps.length)}${theirs.length ? ` : ${mine.length} dépend${mine.length > 1 ? 'ent' : ''} de toi, ${theirs.length} d’une autre personne` : ''}.`;
+cond = `<ol class="hsteps">${steps.map((m) => `<li>${esc(T.toDo(m).replace(/ \(.*\)$/, ''))}${thirdParty(m) ? ' <small>dépend d’un tiers</small>' : ''}</li>`).join('')}<li>Dépose ton dossier : ${depShort}</li></ol>`;
 primary = `<button class="cta" style="margin-top:16px" onclick="openStep(${idx(r)})">Voir la démarche${ARROW}</button>`;
 second = follow(r, 'Recevoir les rappels');
 } else {
-status = 'Pas possible pour la session en cours.';
-cond = `<div class="hline" style="font-size:15px">Il te manque : ${hard.map((m) => esc(low(m))).join(', ')}.</div>${steps.length ? `<div class="hctx">À lancer dès maintenant : ${steps.map((m) => esc(low(T.toDo(m)))).join(', ')}.</div>` : ''}`;
+lead = `<div class="hbig htxt" style="font-size:${hard[0].length > 60 ? 22 : 28}px">À anticiper : ${esc(low(hard[0]))}</div>`;
+status = `C’est ce qui te permettra de demander ${name(r)}${big ? '' : ''} à une prochaine session, si elle est reconduite.${hard.length > 1 ? ` Il te manque aussi : ${hard.slice(1).map((m) => esc(low(m))).join(', ')}.` : ''}`;
+cond = steps.length ? `<div class="hctx">À lancer dès maintenant : ${steps.map((m) => esc(low(T.toDo(m)))).join(', ')}.</div>` : '';
 primary = `<button class="cta" style="margin-top:16px" onclick="openStep(${idx(r)})">Voir ce qu’il faut préparer${ARROW}</button>`;
+return `<div class="hero fade">${head}<div class="hfocus"><div class="hk2" style="color:${D.d === 'yes' || D.d === 'doable' ? '#16A34A' : '#B45309'}">${sub}</div>${lead}<div class="hctx" style="margin-top:8px">${status}</div>${r.estimate || amountText(r) ? `<div class="hmean">${esc(r.estimate ? r.estimate.text : amountText(r))} avec ${name(r)}. ${src(r)}</div>` : `<div class="hmean">${src(r)}</div>`}${cond}${primary}</div>${otherList}${closedLine}</div>`;
 }
-return `<div class="hero fade"><div class="hk">${DIAG_K[D.d]}</div>
-${big}
-<div class="hsub">${imp}</div>
-${meaning}
+return `<div class="hero fade">${head}<div class="hfocus"><div class="hk2" style="color:${D.d === 'yes' || D.d === 'doable' ? '#16A34A' : '#B45309'}">${sub}</div>
+${lead}
+<div class="hsub">avec ${name(r)}</div>
+${bar}${meaning}
 <div class="hstat">${status}</div>
-${cond}${primary}${second}
-${more(r, D.list.length - 1)}</div>`;
+${cond}${primary}${second}</div>
+${otherList}${closedLine}</div>`;
 }
 const low = (t) => t.replace(/^./, (x) => x.toLowerCase());
 let allActs = false;
@@ -1436,11 +1502,9 @@ const rest = acts.filter((a) => !(D.d === 'info' && /^Indique ta date/.test(a.ti
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
 ${heroHtml()}
 ${actionsHtml(rest, heroId ? 'Ensuite, pour tes autres aides' : 'Ton chemin vers le financement')}
-${!account && !heroFollows && (D.d === 'yes' || D.d === 'doable') ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Suis ce financement' : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? `On t’écrit 14 jours puis 3 jours avant le ${T.fmt(firstDated.date)} (${esc(firstDated.title.replace(/^Déposer( après ta sortie)? : /, ''))}), puis avant chaque autre date limite de ton plan.` : 'Retrouve ton plan sur tous tes appareils. Quand une aide de ton plan a une date de dépôt fixe, on t’écrit avant.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
-<div class="igh">Toutes les aides analysées (${results.length})</div>
-<div class="segs" role="tablist" style="margin-top:0">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
-<div class="igh" id="lst" style="scroll-margin-top:70px">${cur === 'yes' ? 'Tu peux demander' : cur === 'later' ? 'À débloquer' : cur === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
-<div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
+${!account && !heroFollows && (D.d === 'yes' || D.d === 'doable') ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Suis ce financement' : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? `On t’écrit 14 jours puis 3 jours avant le ${T.fmt(firstDated.date)} (${esc(firstDated.title.replace(/^Déposer( après ta sortie)? : /, ''))}), puis avant les autres dates de dépôt fixes de ton plan.` : 'Retrouve ton plan sur tous tes appareils. Quand une aide de ton plan a une date de dépôt fixe, on t’écrit avant.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
+<div class="igh" id="lst" style="scroll-margin-top:70px">Toutes les aides analysées (${results.length})</div>
+<div class="ig">${results.map((r, i) => [r, i]).sort(([a], [b]) => ({ yes: 0, wait: 1, later: 2, no: 3 })[a.status] - ({ yes: 0, wait: 1, later: 2, no: 3 })[b.status]).map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('')}</div>
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
 <div class="igh">Ton projet</div>
 <div class="ig">
