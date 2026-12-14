@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tribartist : quoi demander, quand et à qui pour ton EP</title>
+<meta name="description" content="Réponds à quelques questions et découvre les aides musicales auxquelles tu peux prétendre, quand déposer et quoi préparer. Sources officielles uniquement.">
+<meta name="theme-color" content="#F3F4F6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0A0A0A;background:#F3F4F6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.home{background:radial-gradient(60% 35% at 12% 22%,#F6DDEA 0%,rgba(246,221,234,0) 100%),radial-gradient(55% 35% at 92% 30%,#DCE4F7 0%,rgba(220,228,247,0) 100%),radial-gradient(70% 40% at 50% 70%,#ECE2F5 0%,rgba(236,226,245,0) 100%),#F2F1F7}
+.top{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 8px}
+.logo{width:50px;height:50px;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.08);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:22px;font-weight:800;letter-spacing:-1px;border:none;cursor:pointer}
+.top .step{font-size:15px;font-weight:600;color:#4B5563}
+.pad{padding:14px 16px 0;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
+.hero h1{font-size:38px;letter-spacing:-1.2px;line-height:1.08}
+.lead{margin:0;font-size:16px;line-height:1.6;color:#1F2937}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4B5563}
+.card{margin:20px 16px 0;background:#fff;border:1px solid #E5E7EB;border-radius:14px}
+.sec{padding:18px 16px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #E5E7EB}
+.sec:last-child{border-bottom:none}
+.lab{font-size:17px;font-weight:700}
+.help{font-size:14px;color:#4B5563;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.chip.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 18px;border-radius:12px;border:1px solid #E5E7EB;background:#fff;text-align:left;cursor:pointer;margin-top:8px;box-shadow:0 1px 2px rgba(17,24,39,.05);width:100%}
+.opt.on{border:2px solid #0A0A0A;padding:15px 17px}
+.opt b{font-size:17px}
+.opt span{font-size:14px;color:#374151}
+.stepper{display:flex;gap:8px;margin-top:8px}
+.field{flex:1;min-width:0;height:48px;border-radius:10px;border:1px solid #E5E7EB;padding:0 14px;font:inherit;font-size:17px;background:#fff;color:#0A0A0A}
+.sq{width:48px;height:48px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-size:22px;cursor:pointer;flex:none}
+.unit{height:48px;padding:0 14px;border-radius:10px;background:#F3F4F6;border:1px solid #E5E7EB;display:flex;align-items:center;font-size:15px;font-weight:600;color:#4B5563;flex:none}
+.info{background:#EFF6FF;border:1px solid #DBEAFE;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;color:#1E5B9A;box-shadow:0 1px 3px rgba(30,91,154,.12);margin-top:8px}
+.mint{margin:16px 16px 0;background:#C9EEE4;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:16px;color:#2F5F56}
+.mint i{width:24px;height:24px;border-radius:999px;border:2px solid #fff;flex:none}
+.grow{flex:1}
+.foot{padding:20px 16px 24px;position:sticky;bottom:0;background:linear-gradient(rgba(243,244,246,0),#F3F4F6 30%)}
+.cta{display:flex;align-items:center;justify-content:space-between;width:100%;background:#0A0A0A;color:#fff;border:none;border-radius:12px;height:54px;padding:0 18px;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.big{margin:24px 16px 0;display:flex;align-items:center;gap:14px;padding:20px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);cursor:pointer;width:calc(100% - 32px);text-align:left}
+.big b{flex:1;font-size:20px}
+.grid{margin:14px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.org{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);text-decoration:none;font-weight:700;font-size:15px}
+.org i{width:30px;height:30px;border-radius:8px;background:#0A0A0A;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.quote{margin:24px 16px 0;padding:18px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);font-size:16px;line-height:1.5}
+.quote small{display:block;margin-top:8px;color:#4B5563;font-size:14px}
+.muted{font-size:13px;color:#6B7280;line-height:1.5}
+.list>a,.list>button{display:flex;align-items:center;gap:12px;padding:18px 16px;border:none;border-bottom:1px solid #E5E7EB;background:none;width:100%;text-align:left;cursor:pointer;text-decoration:none}
+.list>*:last-child{border-bottom:none}
+.list .t{flex:1;display:flex;flex-direction:column;gap:3px}
+.list .t b{font-size:16px}
+.list .t span{font-size:14px;color:#4B5563}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#F3F4F6;color:#374151;white-space:nowrap}
+.grp{margin:24px 16px 0;font-size:17px;font-weight:700}
+.dash{margin:10px 16px 0;border:2px dashed #D1D5DB;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.dash b{font-size:16px}
+.dash ul{margin:0;padding-left:18px;font-size:14px;color:#374151;line-height:1.5}
+.dash button{align-self:flex-start;background:none;border:none;padding:0;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
+.empty{margin:10px 16px 0;border:2px dashed #D1D5DB;border-radius:14px;padding:18px;font-size:15px;color:#4B5563}
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+.sheet .hd{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid #E5E7EB}
+.sheet .hd b{flex:1;font-size:19px;line-height:1.25}
+.sheet .x{width:40px;height:40px;border:none;background:none;font-size:24px;cursor:pointer}
+.sheet .body{overflow:auto}
+.sheet .ft{padding:14px 16px 20px;border-top:1px solid #E5E7EB}
+.sheet ul{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.55;color:#1F2937}
+.val{font-size:16px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0A0A0A;color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:20}
+.toast i{width:22px;height:22px;border-radius:999px;background:#22C55E;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+.guide{margin:24px 16px 0;padding:16px;border-radius:14px;background:#fff;border:1px solid #E5E7EB;display:flex;flex-direction:column;gap:6px;text-decoration:none}
+.guide b{font-size:16px}
+.guide span{font-size:14px;color:#4B5563}
+footer{padding:24px 16px 32px}
+.topr{margin-left:auto;height:44px;padding:0 14px;border-radius:12px;background:#fff;border:none;box-shadow:0 2px 8px rgba(17,24,39,.08);font-weight:700;font-size:14px;cursor:pointer}
+.trust{margin:18px 16px 0;display:flex;flex-direction:column;gap:8px}
+.trust .row{display:flex;flex-wrap:wrap;gap:6px}
+.trust span.pill{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95)}
+.an{flex:1;display:flex;flex-direction:column;padding:28px 16px 24px;gap:18px}
+.an h1{font-size:26px}
+.bar{height:6px;border-radius:999px;background:#E5E7EB;overflow:hidden}
+.bar i{display:block;height:100%;background:#0A0A0A;width:0;transition:width .5s ease}
+.steps{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:6px 0}
+.st{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:15px;opacity:.35;transition:opacity .3s}
+.st.on,.st.done{opacity:1}
+.st .ic{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
+.st .ic .sp{width:18px;height:18px;border-radius:999px;border:2px solid #D1D5DB;border-top-color:#0A0A0A;animation:spin .8s linear infinite}
+.st .ic .ok{width:22px;height:22px;border-radius:999px;background:#0A0A0A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.st .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.st .tx small{color:#6B7280;font-size:13px}
+.counter{font-size:14px;color:#4B5563;font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:up .4s ease both}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 16px 0}
+.kpi{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:34px;letter-spacing:-1px}
+.kpi span{font-size:14px;color:#4B5563}
+.blur{margin:14px 16px 0;position:relative}
+.blur .card{margin:0}
+.blur .veil{filter:blur(5px);pointer-events:none;user-select:none}
+.form{display:flex;flex-direction:column;gap:12px;padding:18px 16px}
+.form label{font-size:15px;font-weight:700}
+.form .field{width:100%;flex:none}
+.err{color:#B42318;font-size:14px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#374151}
+.ck input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:#0A0A0A}
+.link{background:none;border:none;padding:0;font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px}
+sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;color:#3730A3;border-radius:6px;padding:1px 5px;margin-left:3px}
+.src{margin:12px 16px 0;background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:6px 0}
+.src a{display:flex;gap:10px;padding:10px 16px;font-size:14px;line-height:1.4;text-decoration:none}
+.src a b{flex:none;width:22px;height:22px;border-radius:6px;background:#EEF2FF;color:#3730A3;display:flex;align-items:center;justify-content:center;font-size:12px}
+.src a span small{display:block;color:#6B7280}
+.saved{margin:14px 16px 0;display:flex;align-items:center;gap:10px;font-size:14px;color:#2F5F56;background:#C9EEE4;border-radius:12px;padding:12px 14px}
+@media (prefers-reduced-motion: reduce){.st .ic .sp{animation:none}.fade{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<script>
+(function (root) {
+const VERIFIED_ON = '14/12/2026';
+const AIDS = [
+{
+id: 'sppf-enregistrement', org: 'SPPF', name: "Aide à l'enregistrement d'un EP ou album",
+finance: ['enregistrement'], amount: '40 % du budget (plafond annuel 70 000 € par producteur)',
+when: 'before', titresMin: 3, structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
+deadline: '2027-01-14', deadlineLabel: 'Dépôt avant le 14/01/2027 (commission du 11/02/2027)',
+toCheck: ['Apport du producteur ≥ 50 % sur fonds propres', 'Titres inédits (pas de live, remix ou compilation)', 'Non cumulable avec la SCPP'],
+where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/wp-content/uploads/2026/02/Fiche-pratique-album.pdf',
+pieces: ['Fiche projet et budget détaillé (en ligne)', 'Tracklisting', 'Présentation artiste, projet, label et distributeur', 'Plan promo-marketing', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
+},
+{
+id: 'sppf-promo', org: 'SPPF', name: 'Aide promotion-marketing',
+finance: ['promo'], amount: '40 % du budget promo (plafond 35 000 €)',
+when: 'after', windowDays: 365, structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
+deadline: '2027-01-14', deadlineLabel: 'Dépôt avant le 14/01/2027 (commission du 11/02/2027)',
+toCheck: ['Structure soumise à l’impôt sur les sociétés', 'Promo en France (pas de site web, clips, showcases)'],
+where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/subventions/promotion-diffusion/',
+pieces: ['Fiche projet et budget détaillé (en ligne)', 'Plan promo-marketing des actions menées', 'Présentation artiste, projet, label et distributeur', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
+},
+{
+id: 'sppf-video', org: 'SPPF', name: 'Aide vidéomusique',
+finance: ['clip'], amount: '40 % du budget (plafond 25 000 €)',
+when: 'clip', structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
+deadline: '2027-01-14', deadlineLabel: 'Commission au plus tard 15 jours après la 1re diffusion du clip. Prochain dépôt avant le 14/01/2027',
+toCheck: ['Clip extrait d’un album (singles isolés exclus)', 'Tu détiens les droits audiovisuels'],
+where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/wp-content/uploads/2026/02/Fiche-pratique-videomusique.pdf',
+pieces: ['Fiche projet et budget détaillé (en ligne)', 'Devis de production et synopsis du clip', 'Présentation artiste, réalisateur, producteur vidéo et label', 'Plan promo-marketing', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
+},
+{
+id: 'adami-2d3d', org: 'Adami', name: "Aide à la production d'un enregistrement et sa promotion",
+finance: ['enregistrement', 'promo', 'clip'], amount: '1/3 des dépenses HT, plafond 15 000 € + forfait clip 2 500 €',
+when: 'before90', titresMin: 5, structure: true, structureMonths: 6, member: 'Adami', distribPro: true, experience: true,
+deadlineLabel: 'Au moins 3 mois avant la sortie. Commission environ toutes les 6 semaines (pas en juillet-août)',
+toCheck: ['Ta structure est productrice et propriétaire majoritaire du master', 'Pas d’aide Adami depuis moins d’un an', 'Total des aides à l’enregistrement ≤ 75 % des dépenses'],
+where: 'Plateforme i-da (i-da.adami.fr), compte de la structure', link: 'https://www.adami.fr/que-fait-ladami-pour-moi/cherche-financement-projet-artistique/aide-production-enregistrement-promotion/',
+pieces: ['Note d’intention et bios', 'Détail enregistrement, promo et clip avec calendrier et budget', 'Contrat de distribution signé', 'Contrat d’artiste', 'Justificatifs d’expérience', 'Budget prévisionnel et devis', 'Statuts, Kbis, attestations Urssaf et France Travail']
+},
+{
+id: 'sacem-autoprod', org: 'SACEM', name: "Aide à l'autoproduction d'un projet musical",
+finance: ['enregistrement'], amount: '5 000 €',
+when: 'after', windowDays: 180, titresMin: 5, rangMax: 3, structure: false, member: 'SACEM', entourage: true,
+closed: true, deadlineLabel: 'Après la sortie, dans les 6 mois. Campagne 2026 fermée le 30/10/2026, dates 2027 pas encore publiées',
+toCheck: ['Tu es auteur-compositeur', 'Disque autoproduit', '1 dossier par an'],
+where: 'Espace aide aux projets SACEM, compte créateur', link: 'https://aide-aux-projets.sacem.fr/nos-programmes-aide/autoproduction-dun-projet-musical/consultation',
+pieces: ['Formulaire de demande (espace aide aux projets)', 'Biographie d’une page maximum', 'Note d’intention sur l’utilisation de l’aide', 'Lettre de recommandation d’un pro', 'Si sortie physique uniquement : autorisation SDRM œuvre par œuvre']
+},
+{
+id: 'cnm-phono', org: 'CNM', name: 'Aide à la production phonographique',
+finance: ['enregistrement', 'promo'], amount: "Jusqu'à 40 % des dépenses, plafond 20 000 € par projet",
+when: 'before', titresMin: 5, structure: true, structureMonths: 12, member: 'CNM', distribPro: true, invest: true,
+sessions: ['2027-01-18', '2027-03-08', '2027-05-10', '2027-07-12', '2027-09-13', '2027-10-18'],
+deadlineLabel: 'Avant la sortie. Affiliation CNM à anticiper de 20 jours ouvrés',
+toCheck: ['Structure employeuse', '50 % du chiffre d’affaires en production phono'],
+where: 'Espace pro CNM (monespacepro.cnm.fr), structure affiliée', link: 'https://cnm.fr/aides-financieres/aide-a-la-production-phonographique-3/',
+pieces: ['Fichier de demande à télécharger sur la page CNM', 'Contact : phono.images@cnm.fr']
+},
+{
+id: 'spedidam-image', org: 'Spedidam', name: "Aide à la promotion par l'image (EPK, teaser)",
+finance: ['clip', 'promo'], amount: '80 % des frais, plafond 2 500 €',
+when: 'none', structure: true, structureMonths: 0,
+deadlineLabel: 'Avant le tournage : la vidéo se fait après la commission. Dates sur le calendrier officiel Spedidam',
+toCheck: ['Vidéo promo de 15 min max, sans titre complet', 'Réalisateur professionnel immatriculé', '1 aide par structure et par an', 'Ouvre ton compte ADEL au moins 3 jours ouvrés avant la date limite'],
+where: 'Espace ADEL (adel.spedidam.fr)', link: 'https://www.spedidam.fr/aides-aux-projets/nos-programmes/aide-a-la-promotion-par-limage/',
+pieces: ['Devis de réalisation détaillé', 'Extrait sonore de l’artiste', 'Lien vers un extrait vidéo de l’artiste', 'Lien vers une réalisation du réalisateur', 'Formats prévus (EPK, pastille, teaser…)']
+}
+];
+const DAY = 86400000;
+const fmt = (d) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const parseDay = (s) => new Date(s + 'T12:00:00');
+const MEMBER_LABEL = { SPPF: 'Adhérer à la SPPF', Adami: 'Être associé Adami', SACEM: 'Être membre SACEM', CNM: 'Faire affilier ta structure au CNM' };
+function evaluate(aid, p, today) {
+today = today || new Date();
+const missing = [];
+const blockers = [];
+let when = aid.deadlineLabel;
+const release = p.release ? parseDay(p.release + '-01') : null;
+const released = release && release <= today;
+if (aid.rangMax && p.rang > aid.rangMax) blockers.push('Réservée aux 3 premiers disques');
+if (release) {
+if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ton projet est déjà sorti');
+if (aid.when === 'before90') {
+if (released) blockers.push('À déposer au moins 3 mois avant la sortie : ton projet est déjà sorti');
+else if ((release - today) / DAY < 90) missing.push('Décaler ta sortie après le ' + fmt(new Date(today.getTime() + 90 * DAY)) + ' (dépôt 3 mois avant minimum)');
+}
+if (aid.when === 'after') {
+const end = new Date(release.getTime() + aid.windowDays * DAY);
+if (released && end < today) blockers.push('Délai dépassé : dépôt dans les ' + (aid.windowDays === 365 ? '12' : '6') + ' mois après la sortie');
+else when = 'Entre ta sortie et le ' + fmt(end) + '. ' + aid.deadlineLabel;
+}
+}
+if (aid.sessions) {
+const next = aid.sessions.map(parseDay).find((d) => d >= today && (!release || d < release));
+if (next) when = 'Prochain dépôt : ' + fmt(next) + '. ' + aid.deadlineLabel;
+else if (release && !released) blockers.push('Aucune date de dépôt CNM avant ta sortie');
+}
+if (aid.deadline && (parseDay(aid.deadline) < today || (aid.when === 'after' && release && release > parseDay(aid.deadline)))) {
+when = (aid.when === 'after' && release ? when.split('. ')[0] + '. ' : '') + 'Prochaine commission SPPF pas encore publiée';
+}
+if (aid.titresMin && p.titres < aid.titresMin) {
+(released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
+}
+if (aid.structure && p.structure === 'none') missing.push('Une structure (association ou société)');
+if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
+if (aid.member && !p.members.includes(aid.member)) missing.push(MEMBER_LABEL[aid.member]);
+if (aid.distribPro && p.distrib !== 'pro') missing.push('Un distributeur pro (un agrégateur seul ne suffit pas)');
+if (aid.experience && !p.experience) missing.push('Avoir déjà sorti 10 titres ou 40 min en distribution pro');
+if (aid.entourage && !p.entourage) missing.push('Un pro qui te recommande (manager, éditeur, tourneur, salle ou dispositif)');
+if (aid.invest && !p.invest) missing.push('30 000 € investis en production l’an dernier (ou 50 000 € sur 3 ans)');
+const status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
+return { aid, status, missing, blockers, when };
+}
+function run(p, today) {
+const wanted = AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)));
+return wanted.map((a) => evaluate(a, p, today));
+}
+const api = { AIDS, evaluate, run, VERIFIED_ON };
+if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
+})(this);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const T = window.Tribartist;
+const SB_URL = 'https://gnpzjmvxguuitaidupth.supabase.co';
+const SB_KEY = 'sb_publishable_WtuyxCCwco06y19cIjhFDQ_TdlKpE_G';
+const sb = SB_URL && window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+const GUIDE_URL = 'https://buy.stripe.com/3cI7sK4KedhE1uz6Zu5ZC0f';
+const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const ORGS = [
+['S', 'SACEM', 'https://aide-aux-projets.sacem.fr/'], ['A', 'Adami', 'https://www.adami.fr/'],
+['S', 'SPPF', 'https://www.sppf.com/'], ['S', 'Spedidam', 'https://www.spedidam.fr/'],
+['C', 'CNM', 'https://cnm.fr/aides-financieres/'], ['C', 'CNC', 'https://www.cnc.fr/']
+];
+let p = { finance: ['enregistrement'], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+let screen = 'home', sheet = null, toast = '', account = null, formErr = '', busy = false, sentTo = '';
+let anIdx = 0, anTimer = null;
+try { const s = JSON.parse(localStorage.getItem('trib-profil') || 'null'); if (s) p = Object.assign(p, s); } catch (e) {}
+try { account = JSON.parse(localStorage.getItem('trib-account') || 'null'); } catch (e) {}
+const save = () => { try { localStorage.setItem('trib-profil', JSON.stringify(p)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = document.getElementById('app');
+function go(s) {
+if (s === 'res' && !account) s = 'analyse';
+screen = s; sheet = null; formErr = ''; save();
+if (anTimer) { clearInterval(anTimer); anTimer = null; }
+render(); window.scrollTo(0, 0);
+if (s === 'analyse') runAnalysis();
+}
+function set(k, v) { p[k] = v; save(); render(); }
+function toggle(k, v) { const a = p[k]; p[k] = a.includes(v) ? a.filter((x) => x !== v) : a.concat(v); save(); render(); }
+function flash(msg) { toast = msg; render(); setTimeout(() => { toast = ''; render(); }, 2400); }
+function chip(k, v, label, multi) {
+const on = multi ? p[k].includes(v) : p[k] === v;
+const fn = multi ? `toggle('${k}','${v}')` : `set('${k}',${typeof v === 'string' ? `'${v}'` : v})`;
+return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="${fn}">${on && multi ? '✓ ' : ''}${label}</button>`;
+}
+function opt(k, v, title, sub) {
+const on = p[k] === v;
+return `<button type="button" class="opt${on ? ' on' : ''}" aria-pressed="${on}" onclick="set('${k}','${v}')"><b>${title}</b><span>${sub}</span></button>`;
+}
+function topBar(step, back) {
+return `<div class="top">${back ? `<button class="logo" aria-label="Retour" onclick="go('${back}')">${BACK}</button>` : `<button class="logo" aria-label="Accueil" onclick="go('home')">t.</button>`}${step ? `<span class="step">Étape ${step} sur 3</span>` : ''}</div>`;
+}
+function foot(label, target, disabled) {
+return `<div class="grow"></div><div class="foot"><button class="cta" ${disabled ? 'disabled' : ''} onclick="go('${target}')">${label}${ARROW}</button></div>`;
+}
+/* ---------- Accueil ---------- */
+function home() {
+return `<div class="home" style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column">
+<div class="top"><button class="logo" aria-label="Tribartist">t.</button>
+${account ? `<button class="topr" onclick="go('res')">Mon plan</button>` : ''}</div>
+<div class="pad hero">
+<div class="eyebrow">Financement musical</div>
+<h1>Quoi demander, quand et à qui pour <span style="background:#fff;padding:0 6px;border-radius:8px">ton EP</span>.</h1>
+<p class="lead">3 écrans de questions. On passe ton profil au crible des règlements officiels et on te sort ton plan : les aides que tu peux demander, quand déposer, quoi préparer.</p>
+</div>
+<button class="big" onclick="go('s1')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>Voir mes aides</b><span style="font-size:20px">↗</span></button>
+<div class="trust"><span class="muted">Basé uniquement sur les règlements officiels de</span>
+<div class="row">${T.AIDS.map((a) => a.org).filter((v, i, arr) => arr.indexOf(v) === i).map((o) => `<span class="pill">${o}</span>`).join('')}</div></div>
+<div class="grid">${ORGS.map(([i, n, u]) => `<a class="org" href="${u}" target="_blank" rel="noopener"><i>${i}</i><span style="flex:1">${n}</span>↗</a>`).join('')}</div>
+<p class="muted" style="margin:14px 16px 0">${T.AIDS.length} aides vérifiées le ${T.VERIFIED_ON}</p>
+<div class="quote">« Moi ce que tu m'as fait, tu m'as fait gagner du temps. »<small>Auteur-compositeur, 20 ans d'expérience</small></div>
+<p style="margin:16px 16px 0;font-weight:700">2 200 artistes inscrits</p>
+<footer class="muted">On te dit si tu peux demander une aide, jamais si tu vas l'obtenir : la décision revient à la commission de chaque organisme. Tribartist n'est affilié à aucun organisme.<br><br>© 2026 Tribartist</footer>
+</div>`;
+}
+/* ---------- Questions ---------- */
+function s1() {
+return `${topBar(1, 'home')}
+<div class="pad"><h1>Ton projet</h1><p class="lead">Dis-nous ce que tu prépares. On s'en sert pour trouver les aides qui collent à ton projet.</p></div>
+<div class="card">
+<div class="sec"><div class="lab">Tu veux financer</div><div class="help">Plusieurs choix possibles.</div>
+<div class="chips">${chip('finance', 'enregistrement', 'Enregistrement', 1)}${chip('finance', 'promo', 'Promo', 1)}${chip('finance', 'clip', 'Clip / vidéo', 1)}</div></div>
+<div class="sec"><label class="lab" for="titres">Nombre de titres</label><div class="help">Beaucoup d'aides demandent au moins 5 titres.</div>
+<div class="stepper"><input id="titres" class="field" inputmode="numeric" value="${p.titres}" onchange="set('titres',Math.max(1,parseInt(this.value)||1))"><button class="sq" aria-label="Ajouter un titre" onclick="set('titres',p.titres+1)">+</button><button class="sq" aria-label="Retirer un titre" onclick="set('titres',Math.max(1,p.titres-1))">−</button></div></div>
+<div class="sec"><label class="lab" for="sortie">Date de sortie</label><div class="help">Prévue ou passée. Une date approximative suffit : elle sert à calculer ton calendrier.</div>
+<div class="stepper"><input id="sortie" class="field" type="month" value="${p.release}" onchange="set('release',this.value)"><span class="unit">mois</span></div></div>
+<div class="sec"><div class="lab">C'est ton combientième disque ?</div>
+<div class="chips">${chip('rang', 1, '1er')}${chip('rang', 2, '2e')}${chip('rang', 3, '3e')}${chip('rang', 4, '4e ou plus')}</div></div>
+</div>
+<div class="mint"><i></i>Étape 1 sur 3</div>
+${foot('Suivant', 's2', !p.finance.length)}`;
+}
+function s2() {
+return `${topBar(2, 's1')}
+<div class="pad"><h1>Ta structure</h1><p class="lead">La plupart des aides passent par une association ou une société. Pas de panique si tu n'en as pas encore.</p></div>
+<div class="card">
+<div class="sec"><div class="lab">Tu sors ta musique avec…</div>
+${opt('structure', 'asso', 'Une association', 'Loi 1901')}${opt('structure', 'soc', 'Une société', 'SAS, SARL, EURL…')}${opt('structure', 'none', 'Pas encore', 'Je sors ma musique en mon nom')}
+${p.structure !== 'none' ? `<div class="lab" style="margin-top:14px">Elle existe depuis</div><div class="chips">${chip('months', 0, 'Moins de 6 mois')}${chip('months', 6, '6 à 12 mois')}${chip('months', 12, 'Plus de 12 mois')}</div>` : ''}
+</div>
+<div class="sec"><div class="lab">Ta distribution</div>
+${opt('distrib', 'agg', 'Un agrégateur', 'DistroKid, TuneCore, iMusician…')}${opt('distrib', 'pro', 'Un distributeur pro', 'Contrat de distribution signé')}${opt('distrib', 'none', 'Rien pour l’instant', 'Pas encore distribué')}
+${p.distrib !== 'pro' ? `<div class="info">Un agrégateur seul ne suffit pas pour l'Adami, la SPPF et le CNM : il faut un contrat avec un distributeur professionnel.</div>` : ''}
+</div>
+<div class="sec"><div class="lab">Tes adhésions</div><div class="help">Coche celles que tu as déjà.</div>
+<div class="chips">${chip('members', 'SACEM', 'SACEM', 1)}${chip('members', 'Adami', 'Adami', 1)}${chip('members', 'SPPF', 'SPPF', 1)}${chip('members', 'CNM', 'Affiliation CNM', 1)}</div></div>
+</div>
+<div class="mint"><i></i>Étape 2 sur 3</div>
+${foot('Suivant', 's3')}`;
+}
+function yesNo(k, q, help) {
+return `<div class="sec"><div class="lab">${q}</div>${help ? `<div class="help">${help}</div>` : ''}<div class="chips">${chip(k, true, 'Oui')}${chip(k, false, 'Non')}</div></div>`;
+}
+function s3() {
+return `${topBar(3, 's2')}
+<div class="pad"><h1>Ton parcours</h1><p class="lead">Dernières questions. Certaines aides demandent de l'expérience ou un entourage pro.</p></div>
+<div class="card">
+${yesNo('experience', 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', 'Hors agrégateur seul. Demandé par l’Adami.')}
+${yesNo('entourage', 'Un pro peut te recommander ?', 'Manager, éditeur, tourneur, salle ou dispositif d’accompagnement. Demandé par la SACEM.')}
+${p.structure !== 'none' && p.months >= 12 ? yesNo('invest', 'Ta structure a investi 30 000 € en production l’an dernier ?', 'Ou 50 000 € sur 3 ans. Demandé par le CNM.') : ''}
+</div>
+<div class="mint"><i></i>Étape 3 sur 3</div>
+${foot('Lancer l’analyse', 'analyse')}`;
+}
+/* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
+const RULE_KEYS = ['titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
+function criteriaCount(aid) { return RULE_KEYS.filter((k) => aid[k] !== undefined && aid[k] !== 0 && aid[k] !== 'none').length; }
+function analysisSteps() {
+const aids = T.AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)));
+const steps = [{ t: 'Lecture de ton profil', s: `${p.titres} titres · ${p.release ? 'sortie ' + p.release.split('-').reverse().join('/') : 'date de sortie libre'} · ${p.structure === 'none' ? 'sans structure' : 'avec structure'}` }];
+aids.forEach((a) => steps.push({ t: `${a.org} · ${a.name}`, s: `${criteriaCount(a)} critères du règlement officiel comparés`, n: criteriaCount(a) }));
+steps.push({ t: 'Calcul de ton calendrier de dépôt', s: 'Dates officielles et délais par rapport à ta sortie' });
+return steps;
+}
+function analyse() {
+const steps = analysisSteps();
+const total = steps.reduce((n, s) => n + (s.n || 0), 0);
+const done = steps.slice(0, anIdx).reduce((n, s) => n + (s.n || 0), 0);
+const pct = Math.round((anIdx / steps.length) * 100);
+return `${topBar(0, 's3')}
+<div class="an">
+<div class="eyebrow">Analyse en cours</div>
+<h1>On passe ton projet au crible des règlements officiels.</h1>
+<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+<div class="counter" aria-live="polite">${done} / ${total} critères vérifiés</div>
+<div class="steps">${steps.map((s, i) => {
+const st = i < anIdx ? 'done' : i === anIdx ? 'on' : '';
+const ic = i < anIdx ? '<span class="ok">✓</span>' : i === anIdx ? '<span class="sp"></span>' : '';
+return `<div class="st ${st}"><span class="ic">${ic}</span><span class="tx">${esc(s.t)}<small>${esc(s.s)}</small></span></div>`;
+}).join('')}</div>
+<p class="muted">Sources : règlements publiés par chaque organisme, vérifiés le ${T.VERIFIED_ON}.</p>
+</div>`;
+}
+function runAnalysis() {
+anIdx = 0;
+const n = analysisSteps().length;
+const ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 650;
+anTimer = setInterval(() => {
+anIdx++;
+if (anIdx > n) { clearInterval(anTimer); anTimer = null; screen = account ? 'res' : 'gate'; render(); window.scrollTo(0, 0); return; }
+render();
+}, ms);
+}
+/* ---------- Accès : email + téléphone ---------- */
+function gate() {
+const r = T.run(p, new Date());
+const yes = r.filter((x) => x.status === 'yes'), later = r.filter((x) => x.status === 'later');
+const preview = r.filter((x) => x.status !== 'no').slice(0, 3);
+return `${topBar(0, 's3')}
+<div class="pad fade"><div class="eyebrow">Ton plan est prêt</div><h1>On a trouvé ${yes.length + later.length} aide${yes.length + later.length > 1 ? 's' : ''} pour ton projet.</h1></div>
+<div class="kpis fade"><div class="kpi"><b>${yes.length}</b><span>à demander maintenant</span></div><div class="kpi"><b>${later.length}</b><span>à débloquer, avec le chemin</span></div></div>
+${preview.length ? `<div class="blur" aria-hidden="true"><div class="card list veil">${preview.map((x) => `<button tabindex="-1"><span class="t"><b>${esc(x.aid.org)} · ${esc(x.aid.name)}</b><span>${esc(x.aid.amount)}</span></span>${ARROW}</button>`).join('')}</div></div>` : ''}
+<div class="card fade">
+<form class="form" onsubmit="event.preventDefault();submitGate(this)">
+<div class="lab">Débloque ton plan complet</div>
+<div class="help">Montants, dates de dépôt, pièces à fournir et sources officielles. On te prévient avant chaque date limite.</div>
+<label for="em">Email</label>
+<input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
+<label for="tel">Téléphone pour tes alertes</label>
+<div class="help" style="margin-top:-6px">C'est ici qu'on te tient au courant : ouverture d'une aide, date limite qui approche, nouvelle subvention pour ton profil.</div>
+<input id="tel" name="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78">
+<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email et SMS. <button type="button" class="link" onclick="go('privacy')">Mes données</button></span></label>
+${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
+<button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Enregistrement…' : 'Voir mon plan'}${ARROW}</button>
+</form>
+</div>
+<div style="height:24px"></div>`;
+}
+function normPhone(v) {
+const d = v.replace(/[\s.\-()]/g, '');
+if (/^0[1-9]\d{8}$/.test(d)) return '+33' + d.slice(1);
+if (/^\+\d{8,15}$/.test(d)) return d;
+if (/^00\d{8,15}$/.test(d)) return '+' + d.slice(2);
+return null;
+}
+async function submitGate(f) {
+const email = f.email.value.trim().toLowerCase();
+const phone = normPhone(f.phone.value);
+formErr = '';
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { formErr = 'Cet email ne semble pas valide.'; return render(); }
+if (!phone) { formErr = 'Ce numéro ne semble pas valide (ex. 06 12 34 56 78).'; return render(); }
+if (!f.consent.checked) { formErr = 'Coche la case pour recevoir ton plan.'; return render(); }
+busy = true; render();
+try {
+const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
+if (!sb) throw new Error('backend');
+const { error } = await sb.rpc('tribartist_save_lead', { p_email: email, p_phone: phone, p_profile: p, p_results: results, p_consent: true, p_source: location.hostname });
+if (error) throw error;
+account = { email };
+try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
+busy = false; screen = 'res'; render(); window.scrollTo(0, 0);
+flash('Plan enregistré sur ton compte');
+} catch (e) {
+busy = false; formErr = 'Impossible d’enregistrer pour l’instant. Réessaie dans un instant.'; render();
+}
+}
+/* ---------- Connexion par lien magique ---------- */
+function login() {
+return `${topBar(0, 'home')}
+<div class="pad"><h1>Se connecter</h1><p class="lead">Pas de mot de passe. On t'envoie un lien de connexion par email.</p></div>
+<div class="card">
+${sentTo ? `<div class="form"><div class="lab">Lien envoyé</div><div class="help">Ouvre l'email envoyé à <b>${esc(sentTo)}</b> sur ce téléphone pour retrouver ton plan.</div><button class="link" onclick="sentTo='';render()">Changer d'email</button></div>` :
+`<form class="form" onsubmit="event.preventDefault();sendLink(this)">
+<label for="lem">Email</label>
+<input id="lem" name="email" class="field" type="email" autocomplete="email" required placeholder="toi@exemple.com">
+${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
+<button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Envoi…' : 'Recevoir mon lien'}${ARROW}</button>
+<div class="help">Pas encore de compte ? <button type="button" class="link" onclick="go('s1')">Faire le test</button></div>
+</form>`}
+</div>`;
+}
+async function sendLink(f) {
+const email = f.email.value.trim().toLowerCase();
+formErr = ''; busy = true; render();
+try {
+if (!sb) throw new Error('backend');
+const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin } });
+if (error) throw error;
+sentTo = email;
+} catch (e) { formErr = 'Envoi impossible pour l’instant. Réessaie dans quelques minutes.'; }
+busy = false; render();
+}
+async function restoreSession() {
+if (!sb) return;
+const { data } = await sb.auth.getSession();
+if (!data || !data.session) return;
+const { data: rows, error } = await sb.rpc('my_lead');
+const row = Array.isArray(rows) ? rows[0] : rows;
+account = { email: data.session.user.email };
+try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
+if (!error && row && row.profile) { p = Object.assign(p, row.profile); save(); screen = 'res'; render(); flash('Connecté'); }
+else { screen = 's1'; render(); flash('Connecté. Fais le test pour créer ton plan.'); }
+}
+function logout() {
+account = null;
+try { localStorage.removeItem('trib-account'); } catch (e) {}
+if (sb) sb.auth.signOut();
+go('home');
+}
+function privacy() {
+return `${topBar(0, 'gate')}
+<div class="pad"><h1>Tes données</h1>
+<p class="lead">Tribartist garde ton email, ton téléphone et tes réponses pour t'envoyer ton plan, tes rappels de dépôt et des informations sur les aides musicales.</p>
+<p class="lead">Tu peux demander à les consulter, les corriger ou les supprimer à tout moment en répondant à n'importe quel email de Tribartist.</p></div>`;
+}
+/* ---------- Résultats sourcés ---------- */
+let results = [], sources = [];
+function cite(aid) { const n = sources.indexOf(aid) + 1; return `<sup><a href="#src-${n}" onclick="event.stopPropagation()">${n}</a></sup>`; }
+function row(r, i) {
+return `<button onclick="openSheet(${i})"><span class="t"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}</b><span>${esc(r.aid.amount)}${cite(r.aid)}</span></span>${r.aid.closed ? '<span class="badge">Dates 2027 à venir</span>' : ''}${ARROW}</button>`;
+}
+function res() {
+results = T.run(p, new Date());
+sources = results.map((r) => r.aid);
+const idx = (st) => results.map((r, i) => [r, i]).filter(([r]) => r.status === st);
+const yes = idx('yes'), later = idx('later'), no = idx('no');
+return `<div class="top"><button class="logo" aria-label="Accueil" onclick="go('home')">t.</button><button class="topr" onclick="logout()">Déconnexion</button></div>
+<div class="pad fade"><div class="eyebrow">Ton plan</div><h1>Tes aides</h1><p class="lead">Calculé avec ton profil et les règlements officiels. Chaque chiffre renvoie à sa source.</p></div>
+${account ? `<div class="saved">✓ Enregistré sur ${esc(account.email)}. On te prévient avant chaque date.</div>` : ''}
+<div class="grp">Tu peux demander (${yes.length})</div>
+${yes.length ? `<div class="card list" style="margin-top:10px">${yes.map(([r, i]) => row(r, i)).join('')}</div>` : `<div class="empty">Aucune pour l'instant. Regarde ce qu'il te manque juste en dessous.</div>`}
+${later.length ? `<div class="mint"><i></i>${later.length} aide${later.length > 1 ? 's' : ''} à débloquer</div>` : ''}
+<div class="grp">Pas encore (${later.length})</div>
+${later.map(([r, i]) => `<div class="dash"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}${cite(r.aid)}</b><span class="help">Il te manque :</span><ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul><button onclick="openSheet(${i})">Voir le détail</button></div>`).join('') || '<div class="empty">Rien ici.</div>'}
+<div class="grp">Pas pour ce projet (${no.length})</div>
+${no.map(([r]) => `<div class="dash" style="opacity:.7"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}${cite(r.aid)}</b><ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('') || '<div class="empty">Rien ici.</div>'}
+<div class="grp">Sources</div>
+<div class="src">${sources.map((a, i) => `<a id="src-${i + 1}" href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${T.VERIFIED_ON}</small></span></a>`).join('')}</div>
+<p class="muted" style="margin:20px 16px 0">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Vérifie toujours le règlement officiel avant de déposer.</p>
+<a class="guide" href="${GUIDE_URL}" target="_blank" rel="noopener"><b>Le guide complet des aides · 9,99 €</b><span>Toutes les aides 2026, montants, critères et liens officiels.</span></a>
+<div class="grow"></div>
+<div class="foot" style="position:static"><button class="cta" onclick="go('s1')">Modifier mes réponses${ARROW}</button></div>`;
+}
+function openSheet(i) { sheet = results[i]; render(); }
+function closeSheet() { sheet = null; render(); }
+function sheetHtml(r) {
+const a = r.aid;
+const n = sources.indexOf(a) + 1;
+const sec = (l, h, body) => `<div class="sec"><div class="lab">${l}</div>${h ? `<div class="help">${h}</div>` : ''}${body}</div>`;
+return `<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
+<div class="hd"><b>${esc(a.org)} · ${esc(a.name)}</b><button class="x" aria-label="Fermer" onclick="closeSheet()">×</button></div>
+<div class="body">
+${sec('Montant', '', `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`)}
+${sec('Quand déposer', '', `<div class="val">${esc(r.when)}</div>`)}
+${r.missing.length ? sec('Il te manque', '', `<ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
+${sec('À vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
+${sec('Pièces à fournir', '', `<ul>${a.pieces.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
+${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="info">[${n}] Source officielle vérifiée le ${T.VERIFIED_ON}. <a href="${a.link}" target="_blank" rel="noopener" style="text-decoration:underline">Lire le règlement.</a></div>`)}
+</div>
+<div class="ft"><a class="cta" href="${a.link}" target="_blank" rel="noopener">Ouvrir la page officielle${ARROW}</a></div>
+</div></div>`;
+}
+function render() {
+const views = { home, s1, s2, s3, analyse, gate, login, privacy, res };
+app.innerHTML = views[screen]() + (sheet ? sheetHtml(sheet) : '') + (toast ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
+document.body.style.overflow = sheet ? 'hidden' : '';
+}
+render();
+</script>
+</body>
+</html>
