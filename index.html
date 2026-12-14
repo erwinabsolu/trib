@@ -350,9 +350,9 @@ pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
 {
 id: 'naq-labels', org: 'Nouvelle-Aquitaine', name: 'Édition et production phonographiques : labels indépendants',
 finance: ['enregistrement'], amount: 'Taux non indiqué sur la fiche régionale (15 %, 30 % pour les PME selon infogreffe)',
-when: 'none', structure: true, region: 'naq', until: '2027-01-05',
+when: 'none', structure: true, structureNote: 'Un label inscrit au RCS en Nouvelle-Aquitaine, ou une association de plus d’un an avec siège en Nouvelle-Aquitaine', region: 'naq', until: '2027-01-05',
 deadlineLabel: 'Date limite : 05/01/2027. Décision fin du 1er semestre 2027',
-toCheck: ['Label inscrit au RCS en Nouvelle-Aquitaine, ou association avec siège en Nouvelle-Aquitaine et plus d’1 an d’existence', 'À jour de tes obligations sociales et fiscales'],
+toCheck: ['Label inscrit au RCS en Nouvelle-Aquitaine, ou association avec siège en Nouvelle-Aquitaine et plus d’1 an d’existence', 'La fiche régionale ne dit rien sur un projet déjà sorti : demande-le à la Région avant de déposer', 'À jour de tes obligations sociales et fiscales'],
 where: 'egf.nouvelle-aquitaine.pro (contact : musiquesactuelles@nouvelle-aquitaine.fr, 05 57 57 02 58)', link: 'https://les-aides.nouvelle-aquitaine.fr/gda-fiche-pdf/318',
 pieces: ['Liste complète dans la fiche officielle de la Région (lien ci-dessous)']
 },
@@ -455,7 +455,8 @@ else if (p.labelAlbum !== true) missing.push('Confirmer que ta structure a déj�
 if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
 }
-if (aid.structure && p.structure === 'none') missing.push(aid.structureMonths ? 'Une structure d’au moins ' + aid.structureMonths + ' mois' : 'Une structure (association ou société)');
+if (aid.structure && p.structure === 'none' && aid.structureNote) missing.push(aid.structureNote);
+else if (aid.structure && p.structure === 'none') missing.push(aid.structureMonths ? 'Une structure d’au moins ' + aid.structureMonths + ' mois' : 'Une structure (association ou société)');
 if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months === undefined) verify.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 else if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 if (aid.member && !p.members.includes(aid.member)) missing.push(MEMBER_LABEL[aid.member]);
