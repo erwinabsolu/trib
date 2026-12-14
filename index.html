@@ -643,7 +643,9 @@ const setAccount = (a) => { account = a; try { localStorage.setItem('trib-accoun
 const save = () => { try { localStorage.setItem('trib-profil', JSON.stringify(p)); } catch (e) {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = document.getElementById('app');
-function track(ev) { try { if (sb) sb.rpc('tribartist_track', { p_event: ev }).then(() => {}, () => {}); } catch (e) {} }
+function track(ev, diag) { try { if (sb) sb.rpc('tribartist_track', diag ? { p_event: ev, p_diag: diag } : { p_event: ev }).then(() => {}, () => {}); } catch (e) {} }
+function curDiag() { try { return diagnose(T.run(p, new Date())).d; } catch (e) { return null; } }
+let planTracked = false;
 function go(s) {
 if (s === 'res' && !account && !p.done) { sentTo = ''; s = 'login'; }
 if (s === 'res' && account) loadPlan();
@@ -865,7 +867,7 @@ const r = T.run(p, new Date());
 const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length, wait = r.filter((x) => x.status === 'wait').length;
 const sum = `J’ai trouvé <b>${yes + later + wait} aide${yes + later + wait > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer${wait ? `, ${wait} en attente des dates 2027` : ''}.`;
 if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; reveal = { step: 0 }; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('plan_view'); reveal = { step: 0 }; setTimeout(() => go('res'), 700); }), 400);
+setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('chat_done', curDiag()); reveal = { step: 0 }; setTimeout(() => go('res'), 700); }), 400);
 }
 }, 220);
 });
@@ -1005,7 +1007,7 @@ busy = false;
 if (data && data.status === 'ok') {
 try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
 setAccount({ email, token: data.token });
-track('signup_done'); sheet = null;
+track('signup_done', curDiag()); sheet = null;
 go('res'); flash('Ton plan est sauvegardé');
 return;
 }
@@ -1120,7 +1122,7 @@ busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’es
 }
 }
 let signupAct = null;
-function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; sheet = { kind: 'signup' }; track('signup_open'); render(); }
+function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function openPw(first) { sheet = { kind: 'pw', first: !!first }; render(); }
 async function savePw() {
 const v = (document.getElementById('npw') || {}).value || '';
@@ -1229,6 +1231,7 @@ const amt = (r) => r.estimate ? r.estimate.text.replace(/^Jusqu.à/, 'jusqu’à
 const nameAmt = (r) => r.aid.org + (amt(r) ? ' ' + amt(r) : '');
 /* Révélation de la valeur : résultat, interprétation, contexte, diagnostic, preuve. Uniquement des faits calculés par le moteur. */
 /* Diagnostic du plan, en 5 cas. Il décide de ce qu'on montre en premier. */
+const amountText = (r) => !r.estimate && r.aid.amount && !/non indiqué|non publié/i.test(r.aid.amount) ? r.aid.amount : '';
 const isInfo = (m) => /^(Indiquer|Confirmer)/.test(m);
 const canDo = (m) => T.doable(m) && !isInfo(m);
 const INFO_FIELD = (m) => /^Indiquer ta date/.test(m) ? 'birth' : /^Confirmer que ta structure/.test(m) ? 'labelAlbum' : '';
@@ -1248,7 +1251,7 @@ const DIAG_K = { yes: 'Tu peux demander', doable: 'Une aide à ta portée', info
 function meaningOf(r) {
 const e = r.aid.est || {}, est = r.estimate;
 const to = r.aid.payee ? ' Versé à ' + r.aid.payee + ', pas à toi.' : '';
-if (!est) return 'Montant non publié par l’organisme.' + to;
+if (!est) return (amountText(r) ? 'Montant officiel.' : 'Montant non publié par l’organisme.') + to;
 if (e.fixed) return 'Montant fixe, versé si la commission dit oui.' + to;
 const pct = e.rate ? Math.round(e.rate * 100) + ' %' : '';
 if (e.base && T.budgetFor(e.base, p)) return `Calculé sur ton budget : ${pct} de tes dépenses${e.cap ? ', plafond officiel ' + euro(e.cap) : ''}.` + to;
@@ -1281,7 +1284,7 @@ if (D.d === 'doable') { body = `<div class="hsec">Ce qui te sépare de cette aid
 if (D.d === 'info') { const f = INFO_FIELD(infos[0]); body = `<div class="hsec">Il nous manque une info pour savoir si tu y as droit</div><div class="hctx">${esc(infos[0].replace(/^Indiquer ta/, 'Ta').replace(/^Confirmer que/, 'Est-ce que').replace(/ \(aide/, ' (aide'))}${/^Confirmer/.test(infos[0]) ? ' ?' : ''}</div>`; btn = f ? `<button class="cta" style="margin-top:14px" onclick="editField('${f}')">Répondre${ARROW}</button>` : ''; }
 if (D.d === 'later') { body = `<div class="hsec">Pas possible à temps cette fois</div><ul class="hlist">${hard.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${steps.length ? `<div class="hsec">Ce que tu peux lancer maintenant</div><ul class="hlist">${steps.map((m) => `<li>${esc(T.toDo(m))}</li>`).join('')}</ul>` : ''}`; btn = `<button class="cta" style="margin-top:14px" onclick="openSheet(${i(r)})">Voir l’aide${ARROW}</button>`; }
 return `<div class="hero fade"><div class="hk">${DIAG_K[D.d]}</div>
-${r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : '<div class="hbig" style="font-size:28px;letter-spacing:-.6px">Montant non publié</div>'}
+${r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : `<div class="hbig" style="font-size:28px;letter-spacing:-.6px">${esc(amountText(r) || 'Montant non publié')}</div>`}
 <div class="hsub">avec ${name(r)}</div>
 ${r.estimate ? `<div class="hctx">${meaningOf(r)}</div>${budgetAsk}` : r.aid.payee ? `<div class="hctx">${meaningOf(r)}</div>` : ''}
 ${body}${btn}
@@ -1333,7 +1336,7 @@ const a = amountOf(F.r), big = `${a.pre ? `<span class="rvof">${a.pre}</span>` :
 let c1, c2, c3;
 if (F.kind === 'aid') {
 const sh = T.share(F.r.aid, p), more = F.open.length - 1;
-c1 = { k: DIAG_K[F.d], big: F.r.estimate ? big : 'Montant non publié', t: `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}. ${F.r.estimate ? meaningOf(F.r) : ''}${sh && F.r.aid.est.fixed ? ' C’est ' + sh + '.' : ''}` };
+c1 = { k: DIAG_K[F.d], big: F.r.estimate ? big : esc(amountText(F.r) || 'Montant non publié'), t: `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}. ${F.r.estimate ? meaningOf(F.r) : ''}${sh && F.r.aid.est.fixed ? ' C’est ' + sh + '.' : ''}` };
 } else if (F.kind === 'whatif') {
 const n = F.w.recovered.length;
 c1 = { k: 'Ce que tu peux récupérer', big, t: `${F.w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${n} aide${s(n)} : ${F.w.recovered.map(nameAmt).join(', ')}. Avec ${F.w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(F.w.value)}, tu les récupères.` };
@@ -1367,6 +1370,7 @@ ${reveal.step === 2 ? (c.cta === 'plan' ? `<button class="cta rvcta" onclick="re
 }
 function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
 function res() {
+if (!planTracked && !planLoading) { planTracked = true; track('plan_view', curDiag()); }
 if (reveal) return revealHtml();
 if (planLoading) return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div><div style="padding:80px 24px;text-align:center;color:#6B7280"><span class="pulse"></span><p>Chargement de ton plan…</p></div>`;
 results = T.run(p, new Date());
@@ -1425,7 +1429,7 @@ ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 ${account ? `<div class="ig" style="margin-top:24px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>` : ''}
 <p class="igf" style="margin-bottom:40px">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Données vérifiées le ${T.VERIFIED_ON}.</p>`;
 }
-function openSheet(i) { sheet = { kind: 'aid', r: results[i] }; render(); }
+function openSheet(i) { sheet = { kind: 'aid', r: results[i] }; track('aid_open', curDiag()); render(); }
 function openSources() { sheet = { kind: 'sources' }; render(); }
 function closeSheet() { sheet = null; render(); }
 function sheetHtml(s) {
@@ -1458,7 +1462,7 @@ ${r.missing.length ? sec('Il te manque', '', `<ul>${r.missing.map((m) => `<li>${
 ${sec('À vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
 ${sec('Pièces à fournir', '', `<ul>${a.pieces.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
 ${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="info">[${n}] Source officielle vérifiée le ${T.VERIFIED_ON}.</div>`)}`,
-`<a class="cta" href="${a.link}" target="_blank" rel="noopener">Ouvrir la page officielle${ARROW}</a>`);
+`<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
 function render() {
 const views = { home, s1, s2, s3, analyse, gate, login, privacy, res, chat: chatView };
