@@ -373,6 +373,7 @@ function evaluate(aid, p, today) {
 today = today || new Date();
 const missing = [];
 const blockers = [];
+const verify = []; // conditions qu'on ne demande pas dans le chat : à vérifier par l'artiste
 let when = aid.deadlineLabel;
 const release = p.release ? parseDay(p.release + '-01') : null;
 const released = release && release <= today;
@@ -382,7 +383,8 @@ const age = ageOn(p.birth, today);
 if (age === null) missing.push('Indiquer ta date de naissance (aide réservée aux artistes ' + range + ')');
 else if ((aid.ageMin && age < aid.ageMin) || (aid.ageMax && age > aid.ageMax)) blockers.push('Réservée aux artistes ' + range + ' (tu as ' + age + ' ans)');
 }
-if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
+if (aid.rangMax && p.rang === undefined) verify.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
+else if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 if (release) {
 if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ton projet est déjà sorti');
 if (aid.when === 'before90') {
@@ -425,31 +427,38 @@ if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
 }
 if (aid.structure && p.structure === 'none') missing.push('Une structure (association ou société)');
-if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
+if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months === undefined) verify.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
+else if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 if (aid.member && !p.members.includes(aid.member)) missing.push(MEMBER_LABEL[aid.member]);
-if (aid.distribPro && p.distrib !== 'pro') missing.push('Un distributeur pro (un agrégateur seul ne suffit pas)');
-if (aid.experience && !p.experience) missing.push('Avoir déjà sorti 10 titres ou 40 min en distribution pro');
-if (aid.entourage && !p.entourage) missing.push('Un pro qui te recommande (manager, éditeur, tourneur, salle ou dispositif)');
-if (aid.invest && !p.invest) missing.push('30 000 € investis en production l’an dernier (ou 50 000 € sur 3 ans)');
+const check = (cond, val, ok, text) => { if (!cond) return; if (val === undefined) verify.push(text); else if (!ok) missing.push(text); };
+check(aid.distribPro, p.distrib, p.distrib === 'pro', 'Un distributeur pro (un agrégateur seul ne suffit pas)');
+check(aid.experience, p.experience, !!p.experience, 'Avoir déjà sorti 10 titres ou 40 min en distribution pro');
+check(aid.entourage, p.entourage, !!p.entourage, 'Un pro qui te recommande (manager, éditeur, tourneur, salle ou dispositif)');
+check(aid.invest, p.invest, !!p.invest, '30 000 € investis en production l’an dernier (ou 50 000 € sur 3 ans)');
 if (aid.est && aid.est.minSpend) {
-const b = BUDGETS[p['bud_' + aid.est.base]];
+const b = budgetFor(aid.est.base, p);
 if (b && b[1] !== null && b[1] < aid.est.minSpend) missing.push('Un budget ' + FIN_LABEL[aid.est.base] + ' d’au moins ' + eur(aid.est.minSpend));
 }
 const deposit = nextDeposit(aid, p, today);
 let status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
 if (status === 'yes' && !deposit.date && !deposit.open && !deposit.external) status = 'wait';
-return { aid, status, missing, blockers, when, deposit, estimate: estimate(aid, p) };
+return { aid, status, missing, blockers, verify, when, deposit, estimate: estimate(aid, p) };
 }
 const BUDGETS = { b1: [0, 2000], b2: [2000, 5000], b3: [5000, 15000], b4: [15000, null] };
 const FIN_LABEL = { enregistrement: 'd’enregistrement', clip: 'de clip', promo: 'de promo' };
 const eur = (n) => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' €';
+function budgetFor(base, p) {
+if (p['bud_' + base]) return BUDGETS[p['bud_' + base]] || null;
+return p.finance.length === 1 && p.finance[0] === base ? BUDGETS[p.budget] || null : null;
+}
 function estimate(aid, p) {
 const e = aid.est;
 if (!e) return null;
+if (e.base && !p.finance.includes(e.base)) return null;
 if (e.fixed) return { text: eur(e.fixed), lo: e.fixed, hi: e.fixed };
 if (!e.rate) return e.cap ? { text: 'Jusqu’à ' + eur(e.cap), lo: 0, hi: e.cap } : null;
-const b = BUDGETS[p['bud_' + e.base]];
-if (!b) return null;
+const b = budgetFor(e.base, p);
+if (!b) return e.cap ? { text: 'Jusqu’à ' + eur(e.cap), lo: 0, hi: e.cap } : null;
 const lo = Math.min(b[0] * e.rate, e.cap || Infinity);
 const hi = b[1] === null ? (e.cap || null) : Math.min(b[1] * e.rate, e.cap || Infinity);
 if (hi === null) return { text: 'Plus de ' + eur(lo), lo, hi: null };
@@ -511,7 +520,7 @@ const cur = pre.get(m);
 if (!cur) pre.set(m, { kind: 'pre', date: by && by < today ? today : by, title: toDo(m), aids: [short(a)], late: !!(by && by < today) });
 else { cur.aids.push(short(a)); if (by && (!cur.date || by < cur.date)) { cur.date = by < today ? today : by; cur.late = cur.late || by < today; } }
 });
-if (d) out.push({ kind: 'deposit', date: d, end: r.deposit.end || null, title: (r.deposit.after ? 'Déposer après ta sortie : ' : 'Déposer : ') + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (r.status === 'later' ? 'Seulement si tu as fait les étapes avant.' : 'Tu coches les conditions.'), aid: a.id, ready: r.status === 'yes' });
+if (d) out.push({ kind: 'deposit', date: d, end: r.deposit.end || null, title: (r.deposit.after ? 'Déposer après ta sortie : ' : 'Déposer : ') + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (r.status === 'later' ? 'Seulement si tu as fait les étapes avant.' : r.verify.length ? 'Vérifie d’abord : ' + r.verify.join(', ').replace(/^./, (c) => c.toLowerCase()) + '.' : 'Tu coches les conditions.'), aid: a.id, ready: r.status === 'yes' });
 else if (dep.open || dep.external) out.push({ kind: 'deposit', date: null, title: 'Déposer : ' + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (dep.external ? dep.label + '.' : dep.label + '.') + (r.status === 'later' ? ' Seulement si tu as fait les étapes avant.' : ''), aid: a.id, ready: r.status === 'yes' });
 if (a.shootAfter && !d && p.shoot !== 'done') out.push({ kind: 'warn', date: null, title: 'Ne tourne pas ta vidéo avant la commission Spedidam', detail: 'Le tournage doit avoir lieu après la commission.', aid: a.id });
 if (a.clipNotOut && d) {
@@ -531,11 +540,12 @@ function applicable(p) {
 return AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)) && (!a.region || a.region === p.region) && (!a.dept || a.dept === p.dept));
 }
 function needsLabelAlbum(p) { return applicable(p).some((a) => a.labelAlbum); }
+function needsMonths(p) { return p.structure !== 'none' && applicable(p).some((a) => a.structure && a.structureMonths); }
 function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, ageOn, evaluate, run, actions, estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -563,9 +573,10 @@ const setAccount = (a) => { account = a; try { localStorage.setItem('trib-accoun
 const save = () => { try { localStorage.setItem('trib-profil', JSON.stringify(p)); } catch (e) {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = document.getElementById('app');
+function track(ev) { try { if (sb) sb.rpc('tribartist_track', { p_event: ev }).then(() => {}, () => {}); } catch (e) {} }
 function go(s) {
-if (s === 'res' && !account) { sentTo = ''; s = 'login'; }
-if (s === 'res') loadPlan();
+if (s === 'res' && !account && !p.done) { sentTo = ''; s = 'login'; }
+if (s === 'res' && account) loadPlan();
 screen = s; sheet = null; drawer = false; formErr = ''; save();
 if (anTimer) { clearInterval(anTimer); anTimer = null; }
 render(); window.scrollTo(0, 0);
@@ -675,26 +686,28 @@ const FLOW = [
 { id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
 { id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
-{ id: 'bud_enregistrement', q: 'Ton budget pour l’enregistrement, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('enregistrement') },
-{ id: 'bud_clip', q: 'Ton budget pour le clip, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('clip') },
-{ id: 'bud_promo', q: 'Ton budget pour la promo, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('promo') },
-{ id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
+{ id: 'budget', q: 'Ton budget pour ce que tu veux financer, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
-{ id: 'rang', q: 'C’est ton combientième disque ?', opts: [[1, '1er'], [2, '2e'], [3, '3e'], [4, '4e ou plus']] },
+{ id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
 { id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Pas encore']] },
-{ id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => p.structure !== 'none' },
-{ id: 'distrib', q: 'Et ta distribution ?', opts: [['agg', 'Un agrégateur (DistroKid, TuneCore…)'], ['pro', 'Un distributeur pro'], ['none', 'Rien pour l’instant']] },
+{ id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => T.needsMonths(p) },
 { id: 'labelAlbum', q: 'Ta structure a déjà sorti un album avec un distributeur, pas seulement un agrégateur comme DistroKid ? La SPPF l’exige.', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
-{ id: 'members', q: 'Tu es déjà inscrit où ? Coche, puis valide.', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] },
+{ id: 'members', q: 'Tu es déjà inscrit où ? Coche, puis valide.', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] }
+];
+const EXTRA = [
+{ id: 'rang', q: 'C’est ton combientième disque ?', opts: [[1, '1er'], [2, '2e'], [3, '3e'], [4, '4e ou plus']] },
+{ id: 'distrib', q: 'Et ta distribution ?', opts: [['agg', 'Un agrégateur (DistroKid, TuneCore…)'], ['pro', 'Un distributeur pro'], ['none', 'Rien pour l’instant']] },
 { id: 'experience', q: 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', opts: [[true, 'Oui'], [false, 'Non']] },
 { id: 'entourage', q: 'Un pro peut te recommander ? Manager, éditeur, tourneur, salle ou dispositif d’accompagnement.', opts: [[true, 'Oui'], [false, 'Non']] },
-{ id: 'invest', q: 'Ta structure a investi au moins 30 000 € en production l’an dernier (ou 50 000 € sur 3 ans) ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && p.months >= 12 }
+{ id: 'invest', q: 'Ta structure a investi au moins 30 000 € en production l’an dernier (ou 50 000 € sur 3 ans) ?', opts: [[true, 'Oui'], [false, 'Non']] }
 ];
+const ALLQ = FLOW.concat(EXTRA);
 Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
 function startChat(pre) {
-p = { region: '', dept: '', birth: '', bud_enregistrement: '', bud_clip: '', bud_promo: '', shoot: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+p = { region: '', dept: '', birth: '', budget: '', shoot: '', finance: [], titres: 5, release: '', structure: 'none', members: [] };
+track('chat_start');
 chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
 screen = 'chat'; sheet = null; render();
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
@@ -709,18 +722,39 @@ const words = html.replace(/<[^>]+>/g, '').split(' ');
 const m = { from: 'bot', html, words, shown: 0 };
 chat.log.push(m); chat.streaming = true;
 const t = setInterval(() => {
-m.shown += 2; render(); scrollChat();
+m.shown += 3; render(); scrollChat();
 if (m.shown >= words.length) { clearInterval(t); m.words = null; chat.streaming = false; render(); scrollChat(); if (then) then(); }
-}, 45);
-}, delay || 500);
+}, 30);
+}, delay || 300);
 }
 function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
 function nextQ() {
 let i = chat.step + 1;
 while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (FLOW[i].id === 'finance' && chat.prefin))) i++;
 if (i >= FLOW.length) return chatAnalyse();
+const fi = FLOW.findIndex((x) => x.id === 'finance'), ri = FLOW.findIndex((x) => x.id === 'dept');
+if (!chat.previewed && i > Math.max(fi, ri) && p.region && p.finance.length) {
+chat.previewed = true; chat.step = i; chat.sel = [];
+const left = FLOW.slice(i).filter((x) => !x.when || x.when()).length;
+return botSay(previewHtml(left), () => botSay(FLOW[i].q), 300);
+}
 chat.step = i; chat.sel = [];
 botSay(FLOW[i].q);
+}
+function maxOf(a) {
+const e = a.est || {};
+if (e.fixed) return { n: e.fixed, t: T.fmt ? (e.fixed.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €') : '' };
+if (e.cap) return { n: e.cap, t: 'jusqu’à ' + e.cap.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €' };
+if (e.rate) return { n: 1, t: Math.round(e.rate * 100) + ' % de ton budget' };
+return { n: 0, t: a.amount };
+}
+function previewHtml(left) {
+track('preview_view');
+const rs = T.run(p, new Date());
+const reg = (T.REGIONS.find(([v]) => v === p.region) || [, ''])[1];
+const top = rs.slice().sort((x, y) => maxOf(y.aid).n - maxOf(x.aid).n).slice(0, 3);
+const when = (r) => r.deposit && r.deposit.date ? 'prochain dépôt le ' + T.fmt(r.deposit.date) : r.aid.closed ? 'dates 2027 à venir' : 'dépôt possible toute l’année';
+return `Il existe <b>${rs.length} aide${rs.length > 1 ? 's' : ''}</b> pour ton projet${reg ? ' en ' + esc(reg) : ''}. Les plus grosses :<ul style="margin:8px 0;padding-left:18px">${top.map((r) => `<li><b>${esc(r.aid.org)}</b> : ${esc(maxOf(r.aid).t)}, ${when(r)}</li>`).join('')}</ul>Encore ${left} question${left > 1 ? 's' : ''} pour savoir lesquelles tu peux vraiment demander.`;
 }
 function answer(k) {
 const f = FLOW[chat.step], [v, label] = f.opts[k];
@@ -763,9 +797,9 @@ const r = T.run(p, new Date());
 const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length, wait = r.filter((x) => x.status === 'wait').length;
 const sum = `J’ai trouvé <b>${yes + later + wait} aide${yes + later + wait > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer${wait ? `, ${wait} en attente des dates 2027` : ''}.`;
 if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => botSay(`${sum} Crée ton espace pour voir ce que tu dois faire et avant quelle date.`, () => { chat.phase = 'gate'; render(); scrollChat(); }), 400);
+setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('plan_view'); setTimeout(() => go('res'), 700); }), 400);
 }
-}, 550);
+}, 220);
 });
 }
 function liveAnalysis() {
@@ -867,7 +901,7 @@ i.focus();
 }
 function gateForm() {
 return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
-<div class="lab">Crée ton espace pour voir ton plan</div>
+<div class="lab">Crée ton espace</div>
 <div class="help">Montants, dates de dépôt, pièces à fournir et sources officielles. On te prévient avant chaque date limite.</div>
 <label for="em">Email</label>
 <input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
@@ -903,7 +937,8 @@ busy = false;
 if (data && data.status === 'ok') {
 try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
 setAccount({ email, token: data.token });
-go('res'); flash('Ton espace est créé');
+track('signup_done'); sheet = null;
+go('res'); flash('Ton plan est sauvegardé');
 return;
 }
 if (data && data.status === 'nopw') {
@@ -929,7 +964,7 @@ return !error && !!data;
 /* ---------- Modifier une caractéristique depuis Mon plan (enregistré en base) ---------- */
 function editField(id) { sheet = { kind: 'edit', id, val: JSON.parse(JSON.stringify(p[id])) }; render(); }
 function pickEdit(k) {
-const f = FLOW.find((x) => x.id === sheet.id), v = f.opts[k][0];
+const f = ALLQ.find((x) => x.id === sheet.id), v = f.opts[k][0];
 if (f.multi) sheet.val = sheet.val.includes(v) ? sheet.val.filter((x) => x !== v) : sheet.val.concat(v);
 else sheet.val = v;
 render();
@@ -944,11 +979,12 @@ if (id === 'region' && T.DEPTS[p.region] && !T.DEPTS[p.region].some(([v]) => v =
 if (p.structure === 'none') { p.months = 0; p.invest = false; }
 if (p.months < 12) p.invest = false;
 save(); sheet = null; render();
+if (!account) { flash('Plan mis à jour'); return; }
 const ok = await resave();
 flash(ok ? 'Plan mis à jour' : 'Pas enregistré. Réessaie.');
 }
 function editSheetBody(s) {
-const f = FLOW.find((x) => x.id === s.id);
+const f = ALLQ.find((x) => x.id === s.id);
 if (s.id === 'birth') return `<div style="padding:16px"><input class="field" type="date" min="1926-01-01" max="${todayIso()}" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Demandée parce qu’une des aides qui te concernent est réservée à une tranche d’âge.</div></div>`;
 if (s.id === 'titres') return `<div style="padding:24px 16px;display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" aria-label="Retirer un titre" onclick="sheet.val=Math.max(1,sheet.val-1);render()">−</button><b style="font-size:34px;min-width:60px;text-align:center">${s.val}</b><button class="sq" aria-label="Ajouter un titre" onclick="sheet.val=Math.min(40,sheet.val+1);render()">+</button></div>`;
 if (s.id === 'shoot') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val && s.val !== 'done' ? s.val : '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='done';saveEdit()">Déjà tourné</button><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
@@ -1015,6 +1051,8 @@ save(); go('res'); flash('Connecté');
 busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais. Réessaie dans 15 minutes ou clique sur « Mot de passe oublié ».' : 'Connexion impossible pour l’instant. Réessaie dans un instant.'; render();
 }
 }
+let signupAct = null;
+function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; sheet = { kind: 'signup' }; track('signup_open'); render(); }
 function openPw(first) { sheet = { kind: 'pw', first: !!first }; render(); }
 async function savePw() {
 const v = (document.getElementById('npw') || {}).value || '';
@@ -1061,7 +1099,7 @@ const item = (label, act, icon) => `<button class="ditem" onclick="drawer=false;
 const I = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 return `<div class="dscrim" onclick="if(event.target===this)closeDrawer()"><nav class="drawer" aria-label="Menu">
 <div class="dtop"><span class="dlogo">t.</span><b>Tribartist</b></div>
-${account ? item('Mon plan', "go('res')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>')) : item('Se connecter', "sentTo='';forgot=false;formErr='';go('login')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'))}
+${account || p.done ? item('Mon plan', "go('res')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>')) : item('Se connecter', "sentTo='';forgot=false;formErr='';go('login')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'))}
 ${item('Accueil', "go('home')", I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'))}
 <div class="dsp"></div>
 <a class="dlink" href="/mentions-legales">Mentions légales</a><a class="dlink" href="/confidentialite">Confidentialité</a>
@@ -1143,13 +1181,15 @@ const rel = p.release ? (() => { const [y, m] = p.release.split('-'); return `${
 const seg = (k, label) => `<button class="seg${tab === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
 const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', wait: 'Aucune aide en attente de dates.', no: 'Aucune aide exclue.' }[tab];
 const acts = T.actions(results, p, new Date());
+const firstDated = acts.find((x) => x.date && x.kind === 'deposit');
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
 <div class="phead fade">
 <div class="avatar">${initial}</div>
 <div class="pname">Mon plan</div>
-<div class="pmail">${account ? esc(account.email) : ''}</div>
+<div class="pmail">${account ? esc(account.email) : 'Plan pas encore sauvegardé'}</div>
 </div>
 ${actionsHtml(acts)}
+${!account ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Ne rate pas le ' + T.fmt(firstDated.date) : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? 'On te prévient par email avant chaque date limite de ton plan.' : 'Ton plan est seulement sur ce téléphone pour l’instant.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
 <div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
 <div class="igh">${tab === 'yes' ? 'Tu peux demander' : tab === 'later' ? 'À débloquer' : tab === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
 <div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
@@ -1183,13 +1223,12 @@ ${cell({ title: 'Entourage pro', value: p.entourage ? 'Oui' : 'Non', onclick: "e
 <div class="igf">Touche une ligne pour la modifier. Ton plan est recalculé et enregistré tout de suite.</div>
 <div class="igh">Compte</div>
 <div class="ig">
-${cell({ title: 'Email', value: account ? esc(account.email) : '', onclick: '' })}
-${cell({ title: 'Mot de passe', value: 'Modifier', onclick: 'openPw()' })}
+${account ? cell({ title: 'Email', value: esc(account.email), onclick: '' }) + cell({ title: 'Mot de passe', value: 'Modifier', onclick: 'openPw()' }) : cell({ title: 'Sauvegarder mon plan', onclick: 'openSignup()' })}
 ${cell({ title: 'Sources officielles', value: String(sources.length), onclick: "openSources()" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
-<div class="ig" style="margin-top:24px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>
+${account ? `<div class="ig" style="margin-top:24px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>` : ''}
 <p class="igf" style="margin-bottom:40px">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Données vérifiées le ${T.VERIFIED_ON}.</p>`;
 }
 function openSheet(i) { sheet = { kind: 'aid', r: results[i] }; render(); }
@@ -1200,8 +1239,12 @@ const wrap = (title, body, foot) => `<div class="scrim" onclick="if(event.target
 <div class="grab"></div><div class="hd"><b>${title}</b><button class="x" aria-label="Fermer" onclick="closeSheet()">×</button></div>
 <div class="body">${body}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div></div>`;
 if (s.kind === 'edit') {
-const f = FLOW.find((x) => x.id === s.id);
+const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
+}
+if (s.kind === 'signup') {
+const d = signupAct && signupAct.date ? T.fmt(signupAct.date) : '';
+return wrap(d ? 'Préviens-moi avant le ' + d : 'Sauvegarde ton plan', `<div style="padding:0 16px 8px"><div class="help" style="margin:4px 0 0">${d ? `On t’envoie un email 14 jours puis 3 jours avant chaque date limite de ton plan, dont celle du ${d}.` : 'Retrouve ton plan sur n’importe quel appareil et reçois un email 14 jours puis 3 jours avant chaque date limite.'}</div>${gateForm()}</div>`);
 }
 if (s.kind === 'pw') {
 return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label>${pwField('npw', '', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72"')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
