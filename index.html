@@ -350,11 +350,15 @@ let screen = 'home', sheet = null, toast = '', account = null, formErr = '', bus
 let anIdx = 0, anTimer = null;
 try { const s = JSON.parse(localStorage.getItem('trib-profil') || 'null'); if (s) p = Object.assign(p, s); } catch (e) {}
 try { account = JSON.parse(localStorage.getItem('trib-account') || 'null'); } catch (e) {}
+if (account && !account.token) { account = null; try { localStorage.removeItem('trib-account'); } catch (e) {} }
+let planLoading = false;
+const setAccount = (a) => { account = a; try { localStorage.setItem('trib-account', JSON.stringify(a)); } catch (e) {} };
 const save = () => { try { localStorage.setItem('trib-profil', JSON.stringify(p)); } catch (e) {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = document.getElementById('app');
 function go(s) {
-if (s === 'res' && !account) s = 'analyse';
+if (s === 'res' && !account) { sentTo = ''; s = 'login'; }
+if (s === 'res') loadPlan();
 screen = s; sheet = null; drawer = false; formErr = ''; save();
 if (anTimer) { clearInterval(anTimer); anTimer = null; }
 render(); window.scrollTo(0, 0);
@@ -527,6 +531,7 @@ if (chat.an >= n) {
 clearInterval(t);
 const r = T.run(p, new Date());
 const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length;
+if (account) { setTimeout(() => botSay(`J’ai trouvé <b>${yes + later} aide${yes + later > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer. Je mets à jour ton plan.`, () => { chat.phase = 'done'; resave().then(() => go('res')); }), 400); return; }
 setTimeout(() => botSay(`J’ai trouvé <b>${yes + later} aide${yes + later > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer avec le chemin. Laisse ton email pour voir ton plan complet et recevoir les alertes avant chaque date limite.`, () => { chat.phase = 'gate'; render(); scrollChat(); }), 400);
 }
 }, 550);
@@ -559,7 +564,7 @@ ${chat.log.map((m) => m.from === 'me' ? `<div class="msg me"><div class="bub">${
 ${chat.typing ? bot('<span class="pulse"></span>') : ''}
 ${chatControls()}
 </div>
-<div class="composer"><div class="box"><span class="plus">+</span><span class="fake">${chat.phase === 'q' ? 'Choisis une réponse au-dessus' : chat.phase === 'gate' ? 'Laisse ton email au-dessus' : 'Analyse en cours…'}</span><button class="send" disabled aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><p class="disc">Tribartist s’appuie uniquement sur les règlements officiels. Vérifie toujours avant de déposer.</p></div>
+<div class="composer"><div class="box"><span class="plus">+</span><span class="fake">${chat.phase === 'q' ? 'Choisis une réponse au-dessus' : chat.phase === 'gate' ? 'Laisse ton email au-dessus' : chat.phase === 'done' ? 'Regarde ta boîte mail' : 'Analyse en cours…'}</span><button class="send" disabled aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><p class="disc">Tribartist s’appuie uniquement sur les règlements officiels. Vérifie toujours avant de déposer.</p></div>
 </div>`;
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
@@ -597,7 +602,7 @@ const n = analysisSteps().length;
 const ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 650;
 anTimer = setInterval(() => {
 anIdx++;
-if (anIdx > n) { clearInterval(anTimer); anTimer = null; if (account) resave(); screen = account ? 'res' : 'gate'; render(); window.scrollTo(0, 0); return; }
+if (anIdx > n) { clearInterval(anTimer); anTimer = null; if (account) { resave().then(() => go('res')); return; } screen = 'gate'; render(); window.scrollTo(0, 0); return; }
 render();
 }, ms);
 }
@@ -648,21 +653,38 @@ busy = true; render();
 try {
 const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
 if (!sb) throw new Error('backend');
-const { error } = await sb.rpc('tribartist_save_lead', { p_email: email, p_phone: phone, p_profile: p, p_results: results, p_consent: true, p_source: location.hostname });
+const { data: tok, error } = await sb.rpc('tribartist_save_lead', { p_email: email, p_phone: phone, p_profile: p, p_results: results, p_consent: true, p_source: location.hostname, p_token: account && account.email === email ? account.token : null });
 if (error) throw error;
+busy = false;
+if (!tok) {
+try { sb.functions.invoke('tribartist-welcome', { body: { link: email } }); } catch (e) {}
+const msg = `Tu as déjà un plan avec <b>${esc(email)}</b>. Je viens de t’envoyer un email : clique sur le lien pour ouvrir ton plan à jour sur cet appareil.`;
+if (screen === 'chat') { chat.phase = 'done'; botSay(msg); } else { formErr = 'Tu as déjà un plan avec cet email. Clique sur le lien qu’on vient de t’envoyer pour l’ouvrir sur cet appareil.'; render(); }
+return;
+}
 try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
-account = { email };
-try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
-busy = false; screen = 'res'; render(); window.scrollTo(0, 0);
+setAccount({ email, token: tok });
+go('res');
 flash('Plan enregistré sur ton compte');
 } catch (e) {
 busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais avec cet email. Réessaie dans une heure.' : 'Impossible d’enregistrer pour l’instant. Réessaie dans un instant.'; render();
 }
 }
-function resave() {
+async function resave() {
 if (!sb || !account) return;
 const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
-try { sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname }); } catch (e) {}
+try { await sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname, p_token: account.token }); } catch (e) {}
+}
+async function loadPlan() {
+if (!sb || !account) return;
+planLoading = true;
+try {
+const { data, error } = await sb.rpc('tribartist_get_plan', { p_token: account.token });
+if (error) throw error;
+if (!data) { account = null; try { localStorage.removeItem('trib-account'); } catch (e) {} planLoading = false; go('login'); return; }
+if (data.profile) { p = Object.assign(p, data.profile); save(); }
+} catch (e) {}
+planLoading = false; if (screen === 'res') render();
 }
 /* ---------- Connexion par lien magique ---------- */
 function login() {
@@ -698,10 +720,9 @@ if (!tok) return;
 try { history.replaceState(null, '', location.pathname); } catch (e) {}
 if (!sb || !/^[0-9a-f-]{36}$/i.test(tok)) return;
 try {
-const { data, error } = await sb.rpc('tribartist_get_plan', { p_token: tok });
+const { data, error } = await sb.rpc('tribartist_open_plan', { p_token: tok });
 if (error || !data || !data.email) { flash('Lien expiré. Redemande-le.'); return; }
-account = { email: data.email };
-try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
+setAccount({ email: data.email, token: tok });
 if (data.profile) p = Object.assign(p, data.profile);
 save(); go('res');
 } catch (e) {}
@@ -770,6 +791,7 @@ return r.aid.closed ? 'Dates 2027 pas encore publiées' : esc(r.aid.amount);
 }
 function setTab(t) { tab = t; render(); }
 function res() {
+if (planLoading) return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div><div style="padding:80px 24px;text-align:center;color:#6B7280"><span class="pulse"></span><p>Chargement de ton plan…</p></div>`;
 results = T.run(p, new Date());
 sources = results.map((r) => r.aid);
 const count = (st) => results.filter((r) => r.status === st).length;
