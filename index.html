@@ -146,7 +146,7 @@ footer{padding:24px 16px 32px}
 .pmail{font-size:15px;color:#6B7280}
 .rv{position:fixed;inset:0;z-index:50;background:#0A0A0A;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 24px calc(env(safe-area-inset-bottom) + 24px)}
 .rvbar{display:flex;gap:6px}.rvbar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
-.rvbar i.on{background:#fff}.rvbar i.cur::after{content:'';position:absolute;inset:0;background:#fff;transform-origin:left;animation:rvfill 2.6s linear forwards}
+.rvbar i.on{background:#fff}.rvbar i.cur::after{content:'';position:absolute;inset:0;background:#fff;transform-origin:left;animation:rvfill var(--rvd,6s) linear forwards}
 @keyframes rvfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .rvskip{align-self:flex-end;margin-top:12px;background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:15px;cursor:pointer}
 .rvc{flex:1;display:flex;flex-direction:column;justify-content:center;animation:rvin .55s cubic-bezier(.2,.8,.2,1)}
@@ -1293,10 +1293,12 @@ return [c1, c2, c3];
 function revealHtml() {
 const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.big) })), c = cards[reveal.step];
-if (reveal.step < 2) revealTimer = setTimeout(revealNext, 2600);
+const ms = Math.max(6000, (c.t.replace(/<[^>]+>/g, '').split(/\s+/).length + 4) * 300);
+clearTimeout(revealTimer);
+if (reveal.step < 2) revealTimer = setTimeout(revealNext, ms);
 if (reveal.step === 0) setTimeout(() => { const el = document.querySelector('.rvn'); if (!el) return; const to = +el.dataset.to; let i = 0; const t = setInterval(() => { el.textContent = Math.min(++i, to); if (i >= to) clearInterval(t); }, Math.max(60, 500 / Math.max(to, 1))); }, 350);
 return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
-<div class="rvbar">${cards.map((_, i) => `<i class="${i < reveal.step || (i === 2 && reveal.step === 2) ? 'on' : i === reveal.step ? 'cur' : ''}"></i>`).join('')}</div>
+<div class="rvbar">${cards.map((_, i) => `<i class="${i < reveal.step || (i === 2 && reveal.step === 2) ? 'on' : i === reveal.step ? 'cur' : ''}"${i === reveal.step && reveal.step < 2 ? ` style="--rvd:${ms}ms"` : ''}></i>`).join('')}</div>
 <button class="rvskip" onclick="reveal={step:2};revealNext()">Passer</button>
 <div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig">${c.big}</div><div class="rvt">${c.t}</div></div>
 ${reveal.step === 2 ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : '<div class="rvhint">Touche pour continuer</div>'}
