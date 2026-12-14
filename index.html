@@ -53,7 +53,7 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15
 .grid{margin:14px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .org{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);text-decoration:none;font-weight:700;font-size:15px}
 .org i{width:30px;height:30px;border-radius:8px;background:#0A0A0A;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
-.quote{margin:24px 16px 0;padding:18px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);font-size:16px;line-height:1.5}
+.quote{margin:12px 16px 0;padding:18px;border-radius:16px;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);font-size:16px;line-height:1.5}
 .quote small{display:block;margin-top:8px;color:#4B5563;font-size:14px}
 .muted{font-size:13px;color:#6B7280;line-height:1.5}
 .list>a,.list>button{display:flex;align-items:center;gap:12px;padding:18px 16px;border:none;border-bottom:1px solid #E5E7EB;background:none;width:100%;text-align:left;cursor:pointer;text-decoration:none}
@@ -322,23 +322,23 @@ function foot(label, target, disabled) {
 return `<div class="grow"></div><div class="foot"><button class="cta" ${disabled ? 'disabled' : ''} onclick="go('${target}')">${label}${ARROW}</button></div>`;
 }
 /* ---------- Accueil ---------- */
+const AVIS = [
+['Moi ce que tu m’as fait, tu m’as fait gagner du temps.', 'Auteur-compositeur', '20 ans d’expérience'],
+['Là, il y avait tout ce que je cherchais avec directement les liens.', 'Producteur d’artiste', '6 ans d’expérience'],
+['Tu trouves vite l’info, t’as pas à chercher.', 'Artiste indépendante', 'Projet EP en finition'],
+['Ça peut être un labyrinthe, mais toi tu t’occupes de tout rassembler au même endroit, ça facilite la tâche.', 'Acheteur du répertoire', 'Première demande de subvention']
+];
 function home() {
 return `<div class="home" style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column">
-<div class="top"><button class="logo" aria-label="Tribartist">t.</button>
-${account ? `<button class="topr" onclick="go('res')">Mon plan</button>` : ''}</div>
+<div class="top"><button class="logo" aria-label="Tribartist">t.</button></div>
 <div class="pad hero">
 <div class="eyebrow">Financement musical</div>
 <h1>Quoi demander, quand et à qui pour <span style="background:#fff;padding:0 6px;border-radius:8px">ton EP</span>.</h1>
-<p class="lead">3 écrans de questions. On passe ton profil au crible des règlements officiels et on te sort ton plan : les aides que tu peux demander, quand déposer, quoi préparer.</p>
+<p class="lead">3 écrans de questions. À la fin, ton plan de financement.</p>
 </div>
-<button class="big" onclick="go('s1')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>Voir mes aides</b><span style="font-size:20px">↗</span></button>
-<div class="trust"><span class="muted">Basé uniquement sur les règlements officiels de</span>
-<div class="row">${T.AIDS.map((a) => a.org).filter((v, i, arr) => arr.indexOf(v) === i).map((o) => `<span class="pill">${o}</span>`).join('')}</div></div>
-<div class="grid">${ORGS.map(([i, n, u]) => `<a class="org" href="${u}" target="_blank" rel="noopener"><i>${i}</i><span style="flex:1">${n}</span>↗</a>`).join('')}</div>
-<p class="muted" style="margin:14px 16px 0">${T.AIDS.length} aides vérifiées le ${T.VERIFIED_ON}</p>
-<div class="quote">« Moi ce que tu m'as fait, tu m'as fait gagner du temps. »<small>Auteur-compositeur, 20 ans d'expérience</small></div>
-<p style="margin:16px 16px 0;font-weight:700">2 200 artistes inscrits</p>
-<footer class="muted">On te dit si tu peux demander une aide, jamais si tu vas l'obtenir : la décision revient à la commission de chaque organisme. Tribartist n'est affilié à aucun organisme.<br><br>© 2026 Tribartist</footer>
+<button class="big" style="background:#0A0A0A;color:#fff;border-color:#0A0A0A;margin-bottom:12px" onclick="go('${account ? 'res' : 's1'}')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>${account ? 'Voir mon plan' : 'Voir mes aides'}</b><span style="font-size:20px">↗</span></button>
+${AVIS.map(([q, who, ctx]) => `<div class="quote">« ${q} »<small>${who} · ${ctx}</small></div>`).join('')}
+<div style="height:40px"></div>
 </div>`;
 }
 /* ---------- Questions ---------- */
