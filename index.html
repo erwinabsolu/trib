@@ -420,10 +420,10 @@ ${preview.length ? `<div class="blur" aria-hidden="true"><div class="card list v
 <div class="help">Montants, dates de dépôt, pièces à fournir et sources officielles. On te prévient avant chaque date limite.</div>
 <label for="em">Email</label>
 <input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
-<label for="tel">Téléphone pour tes alertes</label>
 <div class="help" style="margin-top:-6px">C'est ici qu'on te tient au courant : ouverture d'une aide, date limite qui approche, nouvelle subvention pour ton profil.</div>
-<input id="tel" name="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78">
-<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email et SMS. <button type="button" class="link" onclick="go('privacy')">Mes données</button></span></label>
+<label for="tel">Téléphone <span style="font-weight:500;color:#6B7280">(facultatif)</span></label>
+<input id="tel" name="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78">
+<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email. <button type="button" class="link" onclick="go('privacy')">Mes données</button></span></label>
 ${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
 <button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Enregistrement…' : 'Voir mon plan'}${ARROW}</button>
 </form>
@@ -439,10 +439,11 @@ return null;
 }
 async function submitGate(f) {
 const email = f.email.value.trim().toLowerCase();
-const phone = normPhone(f.phone.value);
+const rawPhone = f.phone.value.trim();
+const phone = rawPhone ? normPhone(rawPhone) : '';
 formErr = '';
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { formErr = 'Cet email ne semble pas valide.'; return render(); }
-if (!phone) { formErr = 'Ce numéro ne semble pas valide (ex. 06 12 34 56 78).'; return render(); }
+if (rawPhone && !phone) { formErr = 'Ce numéro ne semble pas valide (ex. 06 12 34 56 78).'; return render(); }
 if (!f.consent.checked) { formErr = 'Coche la case pour recevoir ton plan.'; return render(); }
 busy = true; render();
 try {
