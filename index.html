@@ -155,12 +155,14 @@ footer{padding:24px 16px 32px}
 .rvbig{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1;margin:14px 0 18px;animation:rvin .7s .15s cubic-bezier(.2,.8,.2,1) both}
 .rvof{font-size:34px;letter-spacing:-.8px;color:rgba(255,255,255,.45)}
 .rvt{font-size:22px;font-weight:600;line-height:1.35;animation:rvin .7s .35s cubic-bezier(.2,.8,.2,1) both}
+.rvlater{margin-top:12px;background:none;border:0;color:rgba(255,255,255,.7);font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:8px}
 .rvhint{text-align:center;font-size:14px;color:rgba(255,255,255,.45)}
 .rv .rvcta{background:#fff;color:#0A0A0A}.rv .rvcta svg{stroke:#0A0A0A}
 @media (prefers-reduced-motion:reduce){.rvc,.rvbig,.rvt{animation:none}.rvbar i.cur::after{animation:none}}
 .hero{margin:8px 16px 0;background:#fff;border-radius:22px;padding:22px 18px 14px}
-.hbig{font-size:46px;font-weight:800;letter-spacing:-1.6px;line-height:1}
-.hbig span{font-size:24px;color:#9CA3AF;font-weight:700;letter-spacing:-.4px}
+.hk{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6B7280;margin-bottom:8px}
+.hbig{font-size:46px;font-weight:800;letter-spacing:-1.6px;line-height:1.05}
+.hbig span{font-size:22px;color:#9CA3AF;font-weight:700;letter-spacing:-.4px;margin-right:6px}
 .hsub{font-size:17px;font-weight:700;margin-top:10px;line-height:1.3}
 .hctx{font-size:15px;color:#6B7280;margin:2px 0 8px}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:left;background:none;border:0;border-top:1px solid #F0F0F2;padding:12px 0;font:inherit;color:#0A0A0A;cursor:pointer}
@@ -606,7 +608,7 @@ function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, toDo, estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -1231,15 +1233,17 @@ const list = (rs) => rs.slice().sort((a, b) => ((b.estimate && b.estimate.hi) ||
 const steps = (rs) => { const n = new Set(rs.flatMap((r) => r.missing)).size; return n ? ' · ' + n + ' étape' + s(n) + ' avant' : ''; };
 const why = (() => { const c = {}; by('no').forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; })();
 const row = (k, color, rs, label, extra) => rs.length ? `<button class="hrow" onclick="setTab('${k}',1)"><span class="hdot" style="background:${color}"></span><b>${rs.length}</b><span>${label}</span><small>${extra}</small></button>` : '';
-const sub = by('yes').length ? `Tu peux en demander ${by('yes').length} dès maintenant.` : open ? `${open} ${open > 1 ? 'sont accessibles' : 'est accessible'} pour toi. Ta première étape est juste en dessous.` : 'Aucune n’est accessible pour ce projet tel qu’il est.';
-const w = T.whatIf(p, new Date());
+const sub = by('yes').length ? `Tu peux en demander ${by('yes').length} dès maintenant.` : open ? 'Ta première étape est juste en dessous.' : '';
+const F = focusOf(results), fa = amountOf(F.r);
+const w = F.kind === 'whatif' ? null : T.whatIf(p, new Date());
 const mo = (v) => { const [y, m] = v.split('-'); return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+m - 1] + ' ' + y; };
 const diag = w ? `<div class="hwhy"><b>${w.field === 'release' ? 'Ton projet n’est pas encore sorti ?' : 'Ton clip n’est pas encore tourné ?'}</b> Avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${mo(w.value)}, tu récupères ${w.recovered.length} aide${s(w.recovered.length)} : ${list(w.recovered)}.${steps(w.recovered) ? ' Il te restera' + steps(w.recovered).replace(' · ', ' ') + ' de déposer.' : ''}<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : '';
 const orgs = [...new Set(results.map((r) => r.aid.org))].join(', ');
 return `<div class="hero fade">
-<div class="hbig">${open} <span>sur ${total}</span></div>
-<div class="hsub">aide${s(total)} officielle${s(total)} pour ${what}${where}.</div>
-<div class="hctx">${sub}</div>
+<div class="hk">${F.kind === 'aid' ? 'Ce que tu peux aller chercher' : F.kind === 'whatif' ? 'Ce que tu peux récupérer' : 'Ton résultat'}</div>
+<div class="hbig">${fa.pre ? `<span>${fa.pre}</span>` : ''}${fa.val.replace(/(\d) (?=\d|€)/g, '$1&nbsp;')}</div>
+<div class="hsub">${F.kind === 'aid' ? `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}` : F.kind === 'whatif' ? `en décalant ta ${F.w.field === 'release' ? 'sortie' : 'date de tournage'} à ${moisAn(F.w.value)}` : 'aucune aide ouverte pour ce projet tel qu’il est'}</div>
+<div class="hctx">${open} aide${s(open)} ouverte${s(open)} sur ${total} pour ${what}${where}. ${sub}</div>
 ${row('yes', '#16A34A', by('yes'), 'à demander maintenant', list(by('yes')))}
 ${row('wait', '#2563EB', by('wait'), 'prête' + s(by('wait').length) + ', dates 2027 à venir', list(by('wait')))}
 ${row('later', '#F59E0B', by('later'), 'à débloquer', list(by('later')) + steps(by('later')))}
@@ -1270,38 +1274,62 @@ if (!reveal) return;
 if (reveal.step >= 2) { reveal = null; render(); window.scrollTo(0, 0); return; }
 reveal.step++; render();
 }
+const euro = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const moisAn = (v) => { const [y, m] = v.split('-'); return MOIS[+m - 1] + ' ' + y; };
+const hiOf = (r) => (r.estimate ? (r.estimate.hi === null ? r.estimate.lo : r.estimate.hi) : 0) || 0;
+function focusOf(rs) {
+const open = rs.filter((r) => r.status !== 'no');
+const best = open.slice().sort((a, b) => hiOf(b) - hiOf(a))[0];
+if (best) return { kind: 'aid', r: best, open };
+const w = T.whatIf(p, new Date());
+if (w) return { kind: 'whatif', w, r: w.recovered.slice().sort((a, b) => hiOf(b) - hiOf(a))[0], open };
+return { kind: 'none', open };
+}
+function amountOf(r) {
+const e = r && r.estimate;
+if (!e) return { pre: '', val: r ? r.aid.org : '0 €' };
+if (e.hi === null) return { pre: 'plus de ', val: euro(e.lo) };
+return { pre: Math.round(e.lo) < Math.round(e.hi) ? 'jusqu’à ' : '', val: euro(e.hi) };
+}
+/* Révélation, dans l'ordre de la règle : ce qu'il désire, pourquoi y croire, ce que l'inscription lui apporte. */
 function revealCards() {
-const rs = T.run(p, new Date()), today = new Date();
-const open = rs.filter((r) => r.status !== 'no'), closed = rs.filter((r) => r.status === 'no');
-const what = p.finance.map((f) => FIN_PH[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
-const reg = (T.REGIONS.find(([v]) => v === p.region) || [])[1];
-const s = (n) => n > 1 ? 's' : '';
-const hi = (r) => (r.estimate && (r.estimate.hi || r.estimate.lo)) || 0;
-const best = open.slice().sort((a, b) => hi(b) - hi(a))[0];
-const w = T.whatIf(p, today);
-const mo = (v) => { const [y, m] = v.split('-'); return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+m - 1] + ' ' + y; };
-const c1 = { k: 'Ton résultat', big: `<span class="rvn" data-to="${open.length}">0</span><span class="rvof"> sur ${rs.length}</span>`, t: `aide${s(rs.length)} officielle${s(rs.length)} pour ${what}${reg ? (p.region === 'om' ? ' en Outre-mer' : ' en ' + reg) : ''} ${open.length > 1 ? 'sont accessibles' : 'est accessible'} pour toi.` };
-let c2;
-if (w) c2 = { k: 'Ce que tu ne savais pas', big: `+${w.recovered.length}`, t: `${w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${w.recovered.length} aide${s(w.recovered.length)} : ${w.recovered.map(nameAmt).join(', ')}. Avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${mo(w.value)}, tu les récupères.` };
-else if (closed.length) { const c = {}; closed.forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; }); const [why, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; c2 = { k: 'Ce que tu ne savais pas', big: `${n}`, t: `aide${s(n)} fermée${s(n)} pour toi. ${esc(why.replace(' : ', '. ').replace(/\. (.)/, (m, x) => '. ' + x.toUpperCase()))}.` }; }
-else c2 = { k: 'Ce que tu ne savais pas', big: `${rs.length}`, t: `Aucune porte fermée : toutes les aides pour ton projet restent possibles.` };
-let c3;
-if (best) { const sh = T.share(best.aid, p); c3 = { k: 'Ce que ça rend possible', big: esc(best.estimate ? best.estimate.text.replace(/^Jusqu.à /, '') : best.aid.org), t: `${esc(best.aid.org)} · ${SHORT[best.aid.id] || esc(best.aid.name)}${sh ? ` : ${sh}` : best.estimate ? ' pour ton projet' : ''}. Ta première étape t’attend dans ton plan.` }; }
-else c3 = { k: 'La suite', big: '0', t: 'Rien n’est ouvert pour ce projet tel qu’il est. Ton plan te dit ce qui bloque et ce que tu peux changer.' };
+const today = new Date(), rs = T.run(p, today), F = focusOf(rs), s = (n) => n > 1 ? 's' : '';
+const low = (t) => t.replace(/^./, (x) => x.toLowerCase());
+const a = amountOf(F.r), big = `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}`;
+let c1, c2, c3;
+if (F.kind === 'aid') {
+const sh = T.share(F.r.aid, p), more = F.open.length - 1;
+c1 = { k: 'Ce que tu peux aller chercher', big, t: `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}.${sh ? ' C’est ' + sh + '.' : ''}${more ? ` Et ${more} autre${s(more)} aide${s(more)} ouverte${s(more)} pour toi.` : ''}` };
+} else if (F.kind === 'whatif') {
+const n = F.w.recovered.length;
+c1 = { k: 'Ce que tu peux récupérer', big, t: `${F.w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${n} aide${s(n)} : ${F.w.recovered.map(nameAmt).join(', ')}. Avec ${F.w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(F.w.value)}, tu les récupères.` };
+} else c1 = { k: 'Ton résultat', big: '0 €', t: 'Aucune aide n’est ouverte pour ce projet tel qu’il est. Ton plan te montre ce qui bloque.' };
+if (F.r) {
+const r = F.r, n = r.missing.length;
+c2 = { k: 'Pourquoi y croire', big: esc(r.aid.org), t: `Calculé sur son règlement officiel, vérifié le ${T.VERIFIED_ON}. ${n ? `Il te reste ${n} étape${s(n)} : ${r.missing.map((m) => low(T.toDo(m))).join(', ')}.` : 'Tu remplis les conditions qu’on peut vérifier.'}${r.verify.length ? ` ${r.verify.length} point${s(r.verify.length)} à vérifier toi-même.` : ''} La commission décide, pas nous.` };
+} else {
+const closed = rs.filter((r) => r.status === 'no'), orgs = [...new Set(rs.map((r) => r.aid.org))].join(', ');
+c2 = { k: 'Pourquoi', big: `${closed.length}`, t: `aide${s(closed.length)} fermée${s(closed.length)}. ${closed[0] ? esc(closed[0].blockers[0]) + '. ' : ''}Calculé sur les règlements officiels ${esc(orgs)}, vérifiés le ${T.VERIFIED_ON}.` };
+}
+const acts = T.actions(rs, p, today), dated = acts.find((x) => x.date && x.kind === 'deposit');
+if (account) c3 = { k: 'Ta première étape', big: acts.length ? '1' : '0', t: acts.length ? esc(acts[0].title) + '.' : 'Rien à faire pour l’instant.', cta: 'plan' };
+else if (dated) c3 = { k: 'Ne rate pas ce dépôt', big: T.fmt(dated.date).slice(0, 5), t: `${esc(dated.title.replace(/^Déposer( après ta sortie)? : /, ''))}. On t’écrit 14 jours puis 3 jours avant, et avant chaque autre date limite de ton plan.`, cta: 'date', date: dated.date };
+else c3 = { k: 'Garde ton plan', big: `${acts.length}`, t: `étape${s(acts.length)} dans ton calendrier. Ton plan n’est que sur ce téléphone : crée ton espace pour le retrouver partout et recevoir un email avant chaque date limite connue de ton plan.`, cta: 'save' };
 return [c1, c2, c3];
 }
+function revealSignup(d) { reveal = null; clearTimeout(revealTimer); render(); openSignup(d ? { date: d } : null); }
 function revealHtml() {
 const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.big) })), c = cards[reveal.step];
 const ms = Math.max(6000, (c.t.replace(/<[^>]+>/g, '').split(/\s+/).length + 4) * 300);
 clearTimeout(revealTimer);
 if (reveal.step < 2) revealTimer = setTimeout(revealNext, ms);
-if (reveal.step === 0) setTimeout(() => { const el = document.querySelector('.rvn'); if (!el) return; const to = +el.dataset.to; let i = 0; const t = setInterval(() => { el.textContent = Math.min(++i, to); if (i >= to) clearInterval(t); }, Math.max(60, 500 / Math.max(to, 1))); }, 350);
 return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
 <div class="rvbar">${cards.map((_, i) => `<i class="${i < reveal.step || (i === 2 && reveal.step === 2) ? 'on' : i === reveal.step ? 'cur' : ''}"${i === reveal.step && reveal.step < 2 ? ` style="--rvd:${ms}ms"` : ''}></i>`).join('')}</div>
 <button class="rvskip" onclick="reveal={step:2};revealNext()">Passer</button>
 <div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig">${c.big}</div><div class="rvt">${c.t}</div></div>
-${reveal.step === 2 ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : '<div class="rvhint">Touche pour continuer</div>'}
+${reveal.step === 2 ? (c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant le ' + T.fmt(c.date) : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<div class="rvhint">Touche pour continuer</div>'}
 </div>`;
 }
 function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
@@ -1321,7 +1349,7 @@ const firstDated = acts.find((x) => x.date && x.kind === 'deposit');
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
 ${heroHtml()}
 ${actionsHtml(acts)}
-${!account ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Ne rate pas le ' + T.fmt(firstDated.date) : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? 'On te prévient par email avant chaque date limite de ton plan.' : 'Ton plan est seulement sur ce téléphone pour l’instant.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
+${!account ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Ne rate pas le ' + T.fmt(firstDated.date) : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? 'On te prévient par email avant chaque date limite de ton plan.' : 'Crée ton espace pour retrouver ton plan partout et recevoir un email avant chaque date limite connue de ton plan.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
 <div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
 <div class="igh" id="lst" style="scroll-margin-top:70px">${cur === 'yes' ? 'Tu peux demander' : cur === 'later' ? 'À débloquer' : cur === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
 <div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
