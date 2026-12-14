@@ -169,6 +169,10 @@ footer{padding:24px 16px 32px}
 .hrow b{font-size:17px;font-weight:800}
 .hrow small{flex-basis:100%;padding-left:20px;color:#6B7280;font-size:14px;line-height:1.4}
 .hdot{width:10px;height:10px;border-radius:99px;flex:0 0 10px}
+.hline{margin-top:12px;font-size:16px;font-weight:700}
+.hsec{margin-top:16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6B7280}
+.hsteps,.hlist{margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.45}
+.hsteps li,.hlist li{margin:4px 0}
 .hwhy{margin-top:10px;background:#F0FDF4;border-radius:14px;padding:14px;font-size:15px;line-height:1.45}
 .hwhy .link{display:block;margin-top:8px;font-weight:700}
 .hproof{display:block;margin-top:12px;font-size:13px;color:#9CA3AF;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:13px;cursor:pointer}
@@ -274,7 +278,7 @@ est: { base: 'enregistrement', rate: 1 / 3, cap: 15000 }, id: 'adami-2d3d', org:
 finance: ['enregistrement', 'promo', 'clip'], amount: '1/3 des dépenses HT, plafond 15 000 € + forfait clip 2 500 €',
 when: 'before90', titresMin: 5, structure: true, structureMonths: 6, member: 'Adami', distribPro: true, experience: true,
 deadlineLabel: 'Au moins 3 mois avant la sortie. Commission environ toutes les 6 semaines (pas en juillet-août)',
-toCheck: ['Ta structure est productrice et propriétaire majoritaire du master', 'Pas d’aide Adami depuis moins d’un an', 'Total des aides à l’enregistrement ≤ 75 % des dépenses'],
+toCheck: ['Ta structure est productrice et propriétaire majoritaire du master', 'Au moins un projet audiovisuel prévu (clip, captation ou documentaire de plus de 5 min)', 'Au moins 300 € perçus de l’Adami sur les 5 dernières années (musiques actuelles, jazz, musiques du monde)', 'Total des aides à l’enregistrement ≤ 75 % des dépenses'],
 where: 'Plateforme i-da (i-da.adami.fr), compte de la structure', link: 'https://www.adami.fr/que-fait-ladami-pour-moi/cherche-financement-projet-artistique/aide-production-enregistrement-promotion/',
 pieces: ['Note d’intention et bios', 'Détail enregistrement, promo et clip avec calendrier et budget', 'Contrat de distribution signé', 'Contrat d’artiste', 'Justificatifs d’expérience', 'Budget prévisionnel et devis', 'Statuts, Kbis, attestations Urssaf et France Travail']
 },
@@ -290,16 +294,16 @@ pieces: ['Formulaire de demande (espace aide aux projets)', 'Biographie d’une 
 {
 est: { base: 'enregistrement', rate: 0.4, cap: 20000 }, id: 'cnm-phono', org: 'CNM', name: 'Aide à la production phonographique',
 finance: ['enregistrement', 'promo'], amount: "Jusqu'à 40 % des dépenses, plafond 20 000 € par projet",
-when: 'before', titresMin: 5, structure: true, structureMonths: 12, member: 'CNM', distribPro: true, invest: true,
+when: 'before', releaseWithinDays: 183, titresMin: 5, structure: true, structureMonths: 12, member: 'CNM', distribPro: true,
 sessions: ['2027-01-18', '2027-03-08', '2027-05-10', '2027-07-12', '2027-09-13', '2027-10-18'],
-deadlineLabel: 'Avant la sortie. Affiliation CNM à anticiper de 20 jours ouvrés',
-toCheck: ['Structure employeuse', '50 % du chiffre d’affaires en production phono'],
+deadlineLabel: 'Avant la sortie, et sortie au plus tard 6 mois après la date limite de dépôt. Affiliation CNM à anticiper de 20 jours ouvrés',
+toCheck: ['Ta structure emploie les artistes et détient le master', 'Un de ces seuils : 30 000 € investis en production l’an dernier (ou 50 000 € sur 3 ans), 30 000 € de chiffre d’affaires, ou 50 % du chiffre d’affaires en production phono', 'Ta structure a déjà sorti un disque de 5 titres ou 20 min en distribution pro', 'Plus de 15 % du budget sur tes fonds propres', 'Pas d’aide CNM pour le même artiste depuis 12 mois'],
 where: 'Espace pro CNM (monespacepro.cnm.fr), structure affiliée', link: 'https://cnm.fr/aides-financieres/aide-a-la-production-phonographique-3/',
 pieces: ['Fichier de demande à télécharger sur la page CNM', 'Contact : phono.images@cnm.fr']
 },
 {
-est: { base: 'clip', rate: 0.8, cap: 2500 }, shootAfter: true, externalDates: true, id: 'spedidam-image', org: 'Spedidam', name: "Aide à la promotion par l'image (EPK, teaser)",
-finance: ['clip', 'promo'], amount: '80 % des frais, plafond 2 500 €',
+est: { base: 'promo', rate: 0.8, cap: 2500 }, shootAfter: true, externalDates: true, id: 'spedidam-image', org: 'Spedidam', name: "Aide à la promotion par l'image (EPK, teaser)",
+finance: ['promo'], amount: '80 % des frais, plafond 2 500 €',
 when: 'none', structure: true, structureMonths: 0,
 deadlineLabel: 'Avant le tournage : la vidéo se fait après la commission. Dates sur le calendrier officiel Spedidam',
 toCheck: ['Vidéo promo de 15 min max, sans titre complet', 'Réalisateur professionnel immatriculé', '1 aide par structure et par an', 'Ouvre ton compte ADEL au moins 3 jours ouvrés avant la date limite'],
@@ -325,7 +329,7 @@ when: 'none', structure: true,
 sessions: ['2027-01-26', '2027-03-23', '2027-05-25', '2027-07-20', '2027-10-04'],
 commissions: ['2027-03-16', '2027-05-04', '2027-07-13', '2027-09-30', '2027-11-17'],
 deadlineLabel: 'Dossier complet avant le tournage. Ton clip ne doit pas être diffusé avant la commission',
-toCheck: ['Ta structure est producteur délégué du clip et détient les droits sur 2 modes d’exploitation pendant 3 ans', 'Formation CNC sur les violences sexuelles validée', 'Au moins 10 jours de travail des postes clés, dont 4 jours de réalisation', 'Équipes européennes payées en salaire', 'Pas de captation live'],
+toCheck: ['Ta structure est inscrite au CNC avant ton premier dépôt', 'Ta structure est producteur délégué du clip et détient les droits sur 2 modes d’exploitation pendant 3 ans', 'Formation CNC sur les violences sexuelles validée', 'Au moins 10 jours de travail des postes clés, dont 4 jours de réalisation', 'Équipes européennes payées en salaire', 'Pas de captation live'],
 where: 'Inscription sur le site du CNC, puis dossier selon le Guide pratique vidéomusique', link: 'https://www.cnc.fr/professionnels/aides-et-financements/audiovisuel/production/videomusique--aide-avant-realisation_190854',
 pieces: ['Liste complète dans le Guide pratique vidéomusique du CNC (lien ci-dessous)']
 },
@@ -339,7 +343,7 @@ where: 'mesdemarches.iledefrance.fr (contact : forte@iledefrance.fr)', link: 'ht
 pieces: ['Liste complète dans l’appel à candidatures officiel (lien ci-dessous)']
 },
 {
-est: { base: 'enregistrement', rate: 0.8, cap: 50000 }, id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
+est: { base: 'enregistrement', rate: 0.8, cap: 50000 }, payee: 'la structure qui t’accompagne', id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
 finance: ['enregistrement', 'promo'], amount: '80 % des dépenses max, plafond 50 000 €',
 when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true, ageMin: 18, ageMax: 30,
 deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
@@ -357,11 +361,11 @@ where: 'egf.nouvelle-aquitaine.pro (contact : musiquesactuelles@nouvelle-aquitai
 pieces: ['Liste complète dans la fiche officielle de la Région (lien ci-dessous)']
 },
 {
-est: { cap: 10000 }, id: 'aura-emergence', org: 'Auvergne-Rhône-Alpes', name: 'Accompagnement d’artistes et groupes émergents',
+structureNote: 'Une structure d’accompagnement (diffusion ou production) en Auvergne-Rhône-Alpes, créée depuis au moins 12 mois, qui dépose pour toi', est: { cap: 10000 }, payee: 'la structure qui t’accompagne', id: 'aura-emergence', org: 'Auvergne-Rhône-Alpes', name: 'Accompagnement d’artistes et groupes émergents',
 finance: ['enregistrement', 'promo', 'clip'], amount: '10 000 € max, aides publiques ≤ 80 % des coûts',
-when: 'none', structure: true, structureMonths: 12, member: 'CNM', region: 'ara', closed: true,
+when: 'none', structure: true, structureMonths: 12, region: 'ara', closed: true,
 deadlineLabel: '2026 : date limite passée (11/05/2026). 2027 pas encore publié',
-toCheck: ['La structure qui t’accompagne pendant 1 an dépose (diffusion ou production), basée en Auvergne-Rhône-Alpes', 'Toi aussi tu es basé en Auvergne-Rhône-Alpes'],
+toCheck: ['La structure qui t’accompagne pendant 1 an dépose (diffusion ou production), basée en Auvergne-Rhône-Alpes', 'Toi, ou la majorité des musiciens, résidez en Auvergne-Rhône-Alpes', 'Affiliation CNM de la structure conseillée 20 jours ouvrés avant la date limite'],
 where: 'Espace pro CNM (monespace.cnm.fr)', link: 'https://cnm.fr/wp-content/uploads/2025/05/AURA_AAP_2026_emergence-1.pdf',
 pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
 },
@@ -426,8 +430,9 @@ if (released && end < today) blockers.push('Délai dépassé : dépôt dans les 
 else when = 'Entre ta sortie et le ' + fmt(end) + '. ' + aid.deadlineLabel;
 }
 }
+const inWin = (d) => !release || !aid.releaseWithinDays || (release - d) / DAY <= aid.releaseWithinDays;
 if (aid.sessions) {
-const next = aid.sessions.map(parseDay).find((d) => d >= today && (!release || d < release));
+const next = aid.sessions.map(parseDay).find((d) => d >= today && (!release || d < release) && inWin(d));
 if (next) when = 'Prochain dépôt : ' + fmt(next) + '. ' + aid.deadlineLabel;
 else if (release && !released) blockers.push('Aucune date de dépôt CNM avant ta sortie');
 }
@@ -519,10 +524,11 @@ return { date: release > today ? release : today, end, label: 'À partir de ta s
 }
 if (aid.sessions) {
 const shoot = aid.depositBeforeShoot && p.shoot && p.shoot !== 'done' ? parseDay(p.shoot + '-01') : null;
-const d = aid.sessions.map(parseDay).find((x) => x >= today && (!release || aid.clipNotOut || x < release) && (!shoot || x < shoot));
+const win = (x) => !release || !aid.releaseWithinDays || (release - x) / DAY <= aid.releaseWithinDays;
+const d = aid.sessions.map(parseDay).find((x) => x >= today && (!release || aid.clipNotOut || x < release) && (!shoot || x < shoot) && win(x));
 return { date: d || null, label: 'Date limite de dépôt' };
 }
-if (aid.deadline) { const d = parseDay(aid.deadline); return d >= today ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
+if (aid.deadline) { const d = parseDay(aid.deadline); return d >= today && !(aid.when === 'before' && release && d >= release) ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
 if (aid.until) { const d = parseDay(aid.until); return d >= today ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
 if (aid.when === 'before90') {
 if (!release) return { date: null, open: true, label: 'Au moins 3 mois avant ta sortie' };
@@ -575,7 +581,7 @@ clipOut.aids.push(short(a));
 if (a.depositBeforeShoot && d) out.push({ kind: 'warn', date: d, title: 'Ne tourne pas ton clip avant d’avoir déposé ton dossier complet', detail: 'Dépôt au plus tard le ' + fmt(d) + ' pour ' + short(a) + '.', aid: a.id });
 });
 if (clipOut) out.push({ kind: 'warn', date: clipOut.date, title: 'Ne sors pas ton clip avant le ' + fmt(clipOut.until), detail: 'Sinon tu perds : ' + clipOut.aids.join(', ') + '.' });
-pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail: 'Pour : ' + v.aids.join(', ') + (v.late ? '. Attention, c’est déjà juste : fais-le tout de suite.' : ''), late: v.late, aid: v.ids[0] }));
+pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail: 'Pour : ' + v.aids.join(', ') + (v.late ? '. Attention, c’est déjà juste : fais-le tout de suite.' : ''), late: v.late, aid: v.ids[0], ids: v.ids }));
 const rank = { pre: 0, warn: 1, deposit: 2, wait: 3 };
 return out.sort((x, y) => (x.date ? 0 : 1) - (y.date ? 0 : 1) || (x.date && y.date ? x.date - y.date : 0) || rank[x.kind] - rank[y.kind]);
 }
@@ -609,7 +615,7 @@ function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, toDo, estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, toDo, budgetFor, doable: (m) => DOABLE.test(m), estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -738,7 +744,6 @@ return `${topBar(3, 's2')}
 <div class="card">
 ${yesNo('experience', 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', 'Hors agrégateur seul. Demandé par l’Adami.')}
 ${yesNo('entourage', 'Un pro peut te recommander ?', 'Manager, éditeur, tourneur, salle ou dispositif d’accompagnement. Demandé par la SACEM.')}
-${p.structure !== 'none' && p.months >= 12 ? yesNo('invest', 'Ta structure a investi 30 000 € en production l’an dernier ?', 'Ou 50 000 € sur 3 ans. Demandé par le CNM.') : ''}
 </div>
 <div class="mint"><i></i>Étape 3 sur 3</div>
 ${foot('Lancer l’analyse', 'analyse')}`;
@@ -1223,48 +1228,76 @@ const FIN_PH = { enregistrement: 'l’enregistrement', promo: 'la promo', clip: 
 const amt = (r) => r.estimate ? r.estimate.text.replace(/^Jusqu.à/, 'jusqu’à').replace(/^Entre/, 'entre').replace(/^Plus/, 'plus') : '';
 const nameAmt = (r) => r.aid.org + (amt(r) ? ' ' + amt(r) : '');
 /* Révélation de la valeur : résultat, interprétation, contexte, diagnostic, preuve. Uniquement des faits calculés par le moteur. */
+/* Diagnostic du plan, en 5 cas. Il décide de ce qu'on montre en premier. */
+const isInfo = (m) => /^(Indiquer|Confirmer)/.test(m);
+const canDo = (m) => T.doable(m) && !isInfo(m);
+const INFO_FIELD = (m) => /^Indiquer ta date/.test(m) ? 'birth' : /^Confirmer que ta structure/.test(m) ? 'labelAlbum' : '';
+function diagnose(rs) {
+const pick = (a) => a.slice().sort((x, y) => (x.aid.payee ? 1 : 0) - (y.aid.payee ? 1 : 0) || hiOf(y) - hiOf(x))[0];
+const yes = rs.filter((r) => r.status === 'yes' || (r.status === 'wait' && !r.missing.length));
+const doable = rs.filter((r) => (r.status === 'later' || r.status === 'wait') && r.missing.length && r.missing.every(canDo));
+const info = rs.filter((r) => r.status === 'later' && r.missing.some(isInfo) && r.missing.every((m) => isInfo(m) || canDo(m)));
+const hard = rs.filter((r) => r.status === 'later' && r.missing.some((m) => !isInfo(m) && !canDo(m)));
+if (yes.length) return { d: 'yes', r: pick(yes), list: yes };
+if (doable.length) return { d: 'doable', r: pick(doable), list: doable };
+if (info.length) return { d: 'info', r: pick(info), list: info };
+if (hard.length) return { d: 'later', r: pick(hard), list: hard };
+return { d: 'no', list: rs.filter((r) => r.status === 'no') };
+}
+const DIAG_K = { yes: 'Tu peux demander', doable: 'Une aide à ta portée', info: 'Affinons ton diagnostic', later: 'Prépare la prochaine opportunité', no: 'Ce qui bloque ton financement' };
+function meaningOf(r) {
+const e = r.aid.est || {}, est = r.estimate;
+const to = r.aid.payee ? ' Versé à ' + r.aid.payee + ', pas à toi.' : '';
+if (!est) return 'Montant non publié par l’organisme.' + to;
+if (e.fixed) return 'Montant fixe, versé si la commission dit oui.' + to;
+const pct = e.rate ? Math.round(e.rate * 100) + ' %' : '';
+if (e.base && T.budgetFor(e.base, p)) return `Calculé sur ton budget : ${pct} de tes dépenses${e.cap ? ', plafond officiel ' + euro(e.cap) : ''}.` + to;
+return `Plafond officiel. Ton montant dépend de tes dépenses${pct ? ' (' + pct + ' maximum)' : ''}.` + to;
+}
 function heroHtml() {
-const total = results.length, by = (k) => results.filter((r) => r.status === k);
-const open = total - by('no').length;
-const what = p.finance.map((f) => FIN_PH[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
-const reg = (T.REGIONS.find(([v]) => v === p.region) || [])[1];
-const where = reg ? (p.region === 'om' ? ' en Outre-mer' : ' en ' + reg) : '';
-const s = (n) => n > 1 ? 's' : '';
-const list = (rs) => rs.slice().sort((a, b) => ((b.estimate && b.estimate.hi) || 0) - ((a.estimate && a.estimate.hi) || 0)).slice(0, 3).map(nameAmt).join(', ');
-const steps = (rs) => { const n = new Set(rs.flatMap((r) => r.missing)).size; return n ? ' · ' + n + ' étape' + s(n) + ' avant' : ''; };
-const why = (() => { const c = {}; by('no').forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; })();
-const row = (k, color, rs, label, extra) => rs.length ? `<button class="hrow" onclick="setTab('${k}',1)"><span class="hdot" style="background:${color}"></span><b>${rs.length}</b><span>${label}</span><small>${extra}</small></button>` : '';
-const sub = by('yes').length ? `Tu peux en demander ${by('yes').length} dès maintenant.` : open ? 'Ta première étape est juste en dessous.' : '';
-const F = focusOf(results), fa = amountOf(F.r);
-const w = F.kind === 'whatif' ? null : T.whatIf(p, new Date());
-const mo = (v) => { const [y, m] = v.split('-'); return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+m - 1] + ' ' + y; };
-const diag = w ? `<div class="hwhy"><b>${w.field === 'release' ? 'Ton projet n’est pas encore sorti ?' : 'Ton clip n’est pas encore tourné ?'}</b> Avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${mo(w.value)}, tu récupères ${w.recovered.length} aide${s(w.recovered.length)} : ${list(w.recovered)}.${steps(w.recovered) ? ' Il te restera' + steps(w.recovered).replace(' · ', ' ') + ' de déposer.' : ''}<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : '';
+const D = diagnose(results), s = (n) => n > 1 ? 's' : '', nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
+const low = (t) => t.replace(/^./, (x) => x.toLowerCase());
+const name = (r) => `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`;
 const orgs = [...new Set(results.map((r) => r.aid.org))].join(', ');
-return `<div class="hero fade">
-<div class="hk">${F.kind === 'aid' ? 'Ce que tu peux aller chercher' : F.kind === 'whatif' ? 'Ce que tu peux récupérer' : 'Ton résultat'}</div>
-<div class="hbig">${fa.pre ? `<span>${fa.pre}</span>` : ''}${fa.val.replace(/(\d) (?=\d|€)/g, '$1&nbsp;')}</div>
-<div class="hsub">${F.kind === 'aid' ? `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}` : F.kind === 'whatif' ? `en décalant ta ${F.w.field === 'release' ? 'sortie' : 'date de tournage'} à ${moisAn(F.w.value)}` : 'aucune aide ouverte pour ce projet tel qu’il est'}</div>
-<div class="hctx">${open} aide${s(open)} ouverte${s(open)} sur ${total} pour ${what}${where}. ${sub}</div>
-${row('yes', '#16A34A', by('yes'), 'à demander maintenant', list(by('yes')))}
-${row('wait', '#2563EB', by('wait'), 'prête' + s(by('wait').length) + ', dates 2027 à venir', list(by('wait')))}
-${row('later', '#F59E0B', by('later'), 'à débloquer', list(by('later')) + steps(by('later')))}
-${row('no', '#D1D5DB', by('no'), 'fermée' + s(by('no').length) + ' pour ce projet', why ? esc(why[0]) : '')}
-${diag}
-<button class="hproof" onclick="openSources()">Calculé sur les règlements officiels ${esc(orgs)}, vérifiés le ${T.VERIFIED_ON}. Voir les sources</button>
-</div>`;
+const proof = `<button class="hproof" onclick="openSources()">Calculé sur ${D.r ? 'le règlement officiel ' + esc(D.r.aid.org) : 'les règlements officiels ' + esc(orgs)}, vérifié le ${T.VERIFIED_ON}. On te dit si tu peux demander, la commission décide. Voir les sources</button>`;
+const i = (r) => results.indexOf(r);
+if (D.d === 'no') {
+const w = T.whatIf(p, new Date()), c = {};
+D.list.forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; });
+const reasons = Object.entries(c).sort((a, b) => b[1] - a[1]);
+return `<div class="hero fade"><div class="hk">${DIAG_K.no}</div>
+<div class="hsub" style="margin-top:0;font-size:20px">${D.list.length} aide${s(D.list.length)} analysée${s(D.list.length)}, aucune ouverte pour ce projet tel qu’il est.</div>
+<ul class="hlist">${reasons.slice(0, 3).map(([b, n]) => `<li><b>${n}</b> ${esc(b)}</li>`).join('')}</ul>
+${w ? `<div class="hwhy"><b>Une piste réelle :</b> avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(w.value)}, tu récupères ${w.recovered.map((r) => nb(nameAmt(r))).join(', ')}.<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : '<div class="hctx" style="margin-top:10px">Aucune autre piste dans nos sources pour ce projet. Si une info de ton projet change, ton plan est recalculé.</div>'}
+${proof}</div>`;
+}
+const r = D.r, a = amountOf(r), more = D.list.length - 1;
+const dep = r.deposit && r.deposit.date ? `Prochain dépôt : ${T.fmt(r.deposit.date)}` : r.deposit && r.deposit.open ? esc(r.deposit.label) : r.deposit && r.deposit.external ? 'Dates sur le calendrier officiel de l’organisme' : 'Dates 2027 pas encore publiées';
+const steps = r.missing.filter(canDo), infos = r.missing.filter(isInfo), hard = r.missing.filter((m) => !isInfo(m) && !canDo(m));
+const budgetAsk = r.aid.est && r.aid.est.rate && r.aid.est.base && !T.budgetFor(r.aid.est.base, p) ? `<button class="link" style="margin-top:4px" onclick="editField('bud_${r.aid.est.base}')">Indique ton budget pour calculer ton montant</button>` : '';
+let body = '', btn = '';
+if (D.d === 'yes') { body = `<div class="hline">${dep}</div>${r.verify.length ? `<div class="hctx">${r.verify.length} point${s(r.verify.length)} à vérifier toi-même avant de déposer.</div>` : ''}`; btn = `<button class="cta" style="margin-top:14px" onclick="openSheet(${i(r)})">Préparer mon dossier${ARROW}</button>`; }
+if (D.d === 'doable') { body = `<div class="hsec">Ce qui te sépare de cette aide</div><ol class="hsteps">${steps.map((m) => `<li>${esc(T.toDo(m))}</li>`).join('')}<li>Déposer ton dossier. ${dep}</li></ol>`; btn = `<button class="cta" style="margin-top:14px" onclick="openSheet(${i(r)})">Voir la démarche${ARROW}</button>`; }
+if (D.d === 'info') { const f = INFO_FIELD(infos[0]); body = `<div class="hsec">Il nous manque une info pour savoir si tu y as droit</div><div class="hctx">${esc(infos[0].replace(/^Indiquer ta/, 'Ta').replace(/^Confirmer que/, 'Est-ce que').replace(/ \(aide/, ' (aide'))}${/^Confirmer/.test(infos[0]) ? ' ?' : ''}</div>`; btn = f ? `<button class="cta" style="margin-top:14px" onclick="editField('${f}')">Répondre${ARROW}</button>` : ''; }
+if (D.d === 'later') { body = `<div class="hsec">Pas possible à temps cette fois</div><ul class="hlist">${hard.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${steps.length ? `<div class="hsec">Ce que tu peux lancer maintenant</div><ul class="hlist">${steps.map((m) => `<li>${esc(T.toDo(m))}</li>`).join('')}</ul>` : ''}`; btn = `<button class="cta" style="margin-top:14px" onclick="openSheet(${i(r)})">Voir l’aide${ARROW}</button>`; }
+return `<div class="hero fade"><div class="hk">${DIAG_K[D.d]}</div>
+${r.estimate ? `<div class="hbig">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div>` : '<div class="hbig" style="font-size:28px;letter-spacing:-.6px">Montant non publié</div>'}
+<div class="hsub">avec ${name(r)}</div>
+${r.estimate ? `<div class="hctx">${meaningOf(r)}</div>${budgetAsk}` : r.aid.payee ? `<div class="hctx">${meaningOf(r)}</div>` : ''}
+${body}${btn}
+${more > 0 ? `<button class="link" style="margin-top:12px;display:block" onclick="setTab('${r.status}',1)">+ ${more} autre${s(more)} aide${s(more)} dans ce cas</button>` : ''}
+${proof}</div>`;
 }
 let allActs = false;
 const ACT_ICON = { pre: '✓', deposit: '↑', warn: '!', wait: '…' };
-function actionsHtml(acts) {
+function actionsHtml(acts, title) {
 if (!acts.length) return '';
 const day = (d) => d ? T.fmt(d) : 'Sans date';
-const [first, ...rest] = acts;
 const tone = (a) => a.kind === 'warn' ? '#B91C1C' : a.kind === 'wait' ? '#6B7280' : '#0A0A0A';
 const row = (a) => `<div class="cell" style="cursor:default;align-items:flex-start"><span style="flex:0 0 26px;height:26px;border-radius:999px;background:${a.kind === 'warn' ? '#FEE2E2' : '#F3F4F6'};color:${tone(a)};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-top:2px">${ACT_ICON[a.kind]}</span><span class="tx"><small style="font-weight:700;color:${a.date ? '#0A0A0A' : '#9CA3AF'}">${day(a.date)}</small><b style="color:${tone(a)}">${esc(a.title)}</b><small>${esc(a.detail)}</small></span></div>`;
-const list = allActs ? rest : rest.slice(0, 5);
-return `<div class="igh">Ta prochaine action</div>
-<div class="ig" style="padding:18px 16px;${first.kind === 'warn' ? 'border:2px solid #FCA5A5' : ''}"><div style="font-size:13px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">${first.date ? 'Avant le ' + T.fmt(first.date) : 'Dès que possible'}</div><div style="font-size:20px;font-weight:800;line-height:1.25;margin:6px 0;color:${tone(first)}">${esc(first.title)}</div><div style="font-size:15px;color:#4B5563;line-height:1.45">${esc(first.detail)}</div>${first.aid && first.kind !== 'warn' ? `<button class="cta" style="margin-top:14px" onclick="openAid('${first.aid}')">${first.kind === 'pre' ? 'Voir la démarche' : first.kind === 'deposit' ? 'Préparer mon dossier' : 'Voir l’aide'}${ARROW}</button>` : ''}</div>
-${rest.length ? `<div class="igh">Ensuite</div><div class="ig">${list.map(row).join('')}${rest.length > 5 ? `<button class="cell" onclick="allActs=!allActs;render()"><span class="tx"><b style="font-weight:600">${allActs ? 'Voir moins' : 'Voir les ' + rest.length + ' actions'}</b></span></button>` : ''}</div>` : ''}
+const list = allActs ? acts : acts.slice(0, 5);
+return `<div class="igh">${title}</div>
+<div class="ig">${list.map(row).join('')}${acts.length > 5 ? `<button class="cell" onclick="allActs=!allActs;render()"><span class="tx"><b style="font-weight:600">${allActs ? 'Voir moins' : 'Voir les ' + acts.length + ' étapes'}</b></span></button>` : ''}</div>
 <div class="igf">Ton calendrier est recalculé dès que tu modifies ton projet en bas de page.</div>`;
 }
 /* Révélation en 3 temps : le résultat, l'info inattendue, ce que ça rend possible. Faits calculés uniquement. */
@@ -1280,9 +1313,8 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const moisAn = (v) => { const [y, m] = v.split('-'); return MOIS[+m - 1] + ' ' + y; };
 const hiOf = (r) => (r.estimate ? (r.estimate.hi === null ? r.estimate.lo : r.estimate.hi) : 0) || 0;
 function focusOf(rs) {
-const open = rs.filter((r) => r.status !== 'no');
-const best = open.slice().sort((a, b) => hiOf(b) - hiOf(a))[0];
-if (best) return { kind: 'aid', r: best, open };
+const open = rs.filter((r) => r.status !== 'no'), D = diagnose(rs);
+if (D.r) return { kind: 'aid', r: D.r, open, d: D.d };
 const w = T.whatIf(p, new Date());
 if (w) return { kind: 'whatif', w, r: w.recovered.slice().sort((a, b) => hiOf(b) - hiOf(a))[0], open };
 return { kind: 'none', open };
@@ -1301,11 +1333,11 @@ const a = amountOf(F.r), big = `${a.pre ? `<span class="rvof">${a.pre}</span>` :
 let c1, c2, c3;
 if (F.kind === 'aid') {
 const sh = T.share(F.r.aid, p), more = F.open.length - 1;
-c1 = { k: 'Ce que tu peux aller chercher', big, t: `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}.${sh ? ' C’est ' + sh + '.' : ''}${more ? ` Et ${more} autre${s(more)} aide${s(more)} ouverte${s(more)} pour toi.` : ''}` };
+c1 = { k: DIAG_K[F.d], big: F.r.estimate ? big : 'Montant non publié', t: `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}. ${F.r.estimate ? meaningOf(F.r) : ''}${sh && F.r.aid.est.fixed ? ' C’est ' + sh + '.' : ''}` };
 } else if (F.kind === 'whatif') {
 const n = F.w.recovered.length;
 c1 = { k: 'Ce que tu peux récupérer', big, t: `${F.w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${n} aide${s(n)} : ${F.w.recovered.map(nameAmt).join(', ')}. Avec ${F.w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(F.w.value)}, tu les récupères.` };
-} else c1 = { k: 'Ton résultat', big: '0 €', t: 'Aucune aide n’est ouverte pour ce projet tel qu’il est. Ton plan te montre ce qui bloque.' };
+} else c1 = { k: DIAG_K.no, big: '0 €', t: 'Aucune aide n’est ouverte pour ce projet tel qu’il est. Ton plan te montre ce qui bloque.' };
 if (F.r) {
 const r = F.r, n = r.missing.length;
 c2 = { k: 'Pourquoi y croire', big: esc(r.aid.org), t: `Calculé sur son règlement officiel, vérifié le ${T.VERIFIED_ON}. ${n ? `Il te reste ${n} étape${s(n)} : ${r.missing.map((m) => low(T.toDo(m))).join(', ')}.` : 'Tu remplis les conditions qu’on peut vérifier.'}${r.verify.length ? ` ${r.verify.length} point${s(r.verify.length)} à vérifier toi-même.` : ''} La commission décide, pas nous.` };
@@ -1345,13 +1377,15 @@ const shown = results.map((r, i) => [r, i]).filter(([r]) => r.status === cur);
 const rel = p.release ? (() => { const [y, m] = p.release.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas de date';
 const seg = (k, label) => `<button class="seg${cur === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
 const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', wait: 'Aucune aide en attente de dates.', no: 'Aucune aide exclue.' }[cur];
-const acts = T.actions(results, p, new Date());
+const acts = T.actions(results, p, new Date()), D = diagnose(results), heroId = D.r && D.r.aid.id;
 const firstDated = acts.find((x) => x.date && x.kind === 'deposit');
+const rest = acts.filter((a) => a.kind === 'warn' || !(a.ids ? a.ids.length === 1 && a.ids[0] === heroId : a.aid === heroId));
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
 ${heroHtml()}
-${actionsHtml(acts)}
-${!account ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Ne rate pas le ' + T.fmt(firstDated.date) : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? 'On te prévient par email avant chaque date limite de ton plan.' : 'Crée ton espace pour retrouver ton plan partout et recevoir un email avant chaque date limite connue de ton plan.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
-<div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
+${actionsHtml(rest, heroId ? 'Ensuite, pour tes autres aides' : 'Ton chemin vers le financement')}
+${!account && D.d !== 'no' ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Suis ce financement' : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? `On t’écrit 14 jours puis 3 jours avant le ${T.fmt(firstDated.date)} (${esc(firstDated.title.replace(/^Déposer( après ta sortie)? : /, ''))}), puis avant chaque autre date limite de ton plan.` : 'Retrouve ton plan sur tous tes appareils et reçois un email avant chaque date limite connue de ton plan.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
+<div class="igh">Toutes les aides analysées (${results.length})</div>
+<div class="segs" role="tablist" style="margin-top:0">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
 <div class="igh" id="lst" style="scroll-margin-top:70px">${cur === 'yes' ? 'Tu peux demander' : cur === 'later' ? 'À débloquer' : cur === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
 <div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
@@ -1361,7 +1395,7 @@ ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [,
 ${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
 ${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "editField('finance')" })}
-${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: (BUDGET_OPTS.find(([v]) => v === p['bud_' + k]) || [, 'À renseigner'])[1], onclick: `editField('bud_${k}')` })).join('')}
+${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: (BUDGET_OPTS.find(([v]) => v === (p['bud_' + k] || (p.finance.length === 1 ? p.budget : ''))) || [, 'À renseigner'])[1], onclick: `editField('bud_${k}')` })).join('')}
 ${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
 ${cell({ title: 'Titres', value: String(p.titres), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
@@ -1371,7 +1405,6 @@ ${cell({ title: 'Disque', value: p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang =
 <div class="ig">
 ${cell({ title: 'Structure', value: STRUCT[p.structure], onclick: "editField('structure')" })}
 ${p.structure !== 'none' ? cell({ title: 'Ancienneté', value: p.months >= 12 ? 'Plus de 12 mois' : p.months >= 6 ? '6 à 12 mois' : 'Moins de 6 mois', onclick: "editField('months')" }) : ''}
-${p.structure !== 'none' && p.months >= 12 ? cell({ title: 'Investi 30 000 € en prod', value: p.invest ? 'Oui' : 'Non', onclick: "editField('invest')" }) : ''}
 ${cell({ title: 'Distribution', value: DIST[p.distrib], onclick: "editField('distrib')" })}
 ${p.structure !== 'none' && T.needsLabelAlbum(p) ? cell({ title: 'Album déjà sorti avec un distributeur', value: p.labelAlbum === true ? 'Oui' : p.labelAlbum === false ? 'Non' : 'À renseigner', onclick: "editField('labelAlbum')" }) : ''}
 ${cell({ title: 'Adhésions', value: p.members.length ? p.members.join(', ') : 'Aucune', onclick: "editField('members')" })}
