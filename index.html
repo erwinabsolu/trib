@@ -798,6 +798,7 @@ function render() {
 const views = { home, s1, s2, s3, analyse, gate, login, privacy, res, chat: chatView };
 app.innerHTML = views[screen]() + (sheet ? sheetHtml(sheet) : '') + (toast ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
 document.body.style.overflow = sheet ? 'hidden' : '';
+document.body.style.background = screen === 'home' || screen === 'chat' ? '#fff' : '';
 }
 render();
 </script>
