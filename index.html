@@ -144,10 +144,10 @@ footer{padding:24px 16px 32px}
 .avatar{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,#F6DDEA,#DCE4F7);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#0A0A0A}
 .pname{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px}
 .pmail{font-size:15px;color:#6B7280}
-.segs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 16px 0}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 16px 0}
 .seg{background:#fff;border:none;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 1px 2px rgba(17,24,39,.05)}
 .seg b{font-size:24px;font-weight:800}
-.seg span{font-size:13px;color:#4B5563;font-weight:600}
+.seg span{font-size:11.5px;color:#4B5563;font-weight:600;text-align:center;line-height:1.2}
 .seg.on{background:#0A0A0A;color:#fff}.seg.on span{color:#D1D5DB}
 .igh{margin:26px 32px 7px;font-size:13px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.04em}
 .ig{margin:0 16px;background:#fff;border-radius:14px;overflow:hidden}
@@ -215,16 +215,16 @@ sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;col
 const VERIFIED_ON = '14/12/2026';
 const AIDS = [
 {
-id: 'sppf-enregistrement', org: 'SPPF', name: "Aide à l'enregistrement d'un EP ou album",
+est: { base: 'enregistrement', rate: 0.4 }, labelAlbum: true, id: 'sppf-enregistrement', org: 'SPPF', name: "Aide à l'enregistrement d'un EP ou album",
 finance: ['enregistrement'], amount: '40 % du budget (plafond annuel 70 000 € par producteur)',
 when: 'before', titresMin: 3, structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
 deadline: '2027-01-14', deadlineLabel: 'Dépôt avant le 14/01/2027 (commission du 11/02/2027)',
-toCheck: ['Apport du producteur ≥ 50 % sur fonds propres', 'Titres inédits (pas de live, remix ou compilation)', 'Non cumulable avec la SCPP'],
+toCheck: ['Contrat de distribution physique nationale', 'Apport du producteur ≥ 50 % sur fonds propres', 'Titres inédits (pas de live, remix ou compilation)', 'Non cumulable avec la SCPP'],
 where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/wp-content/uploads/2026/02/Fiche-pratique-album.pdf',
 pieces: ['Fiche projet et budget détaillé (en ligne)', 'Tracklisting', 'Présentation artiste, projet, label et distributeur', 'Plan promo-marketing', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
 },
 {
-id: 'sppf-promo', org: 'SPPF', name: 'Aide promotion-marketing',
+est: { base: 'promo', rate: 0.4, cap: 35000, minSpend: 15245 }, labelAlbum: true, id: 'sppf-promo', org: 'SPPF', name: 'Aide promotion-marketing',
 finance: ['promo'], amount: '40 % du budget promo (plafond 35 000 €)',
 when: 'after', windowDays: 365, structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
 deadline: '2027-01-14', deadlineLabel: 'Dépôt avant le 14/01/2027 (commission du 11/02/2027)',
@@ -233,7 +233,7 @@ where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/subventions/promotion
 pieces: ['Fiche projet et budget détaillé (en ligne)', 'Plan promo-marketing des actions menées', 'Présentation artiste, projet, label et distributeur', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
 },
 {
-id: 'sppf-video', org: 'SPPF', name: 'Aide vidéomusique',
+est: { base: 'clip', rate: 0.4, cap: 25000 }, labelAlbum: true, id: 'sppf-video', org: 'SPPF', name: 'Aide vidéomusique',
 finance: ['clip'], amount: '40 % du budget (plafond 25 000 €)',
 when: 'clip', structure: true, structureMonths: 0, member: 'SPPF', distribPro: true,
 deadline: '2027-01-14', deadlineLabel: 'Commission au plus tard 15 jours après la 1re diffusion du clip. Prochain dépôt avant le 14/01/2027',
@@ -242,7 +242,7 @@ where: 'Espace en ligne SPPF', link: 'https://www.sppf.com/wp-content/uploads/20
 pieces: ['Fiche projet et budget détaillé (en ligne)', 'Devis de production et synopsis du clip', 'Présentation artiste, réalisateur, producteur vidéo et label', 'Plan promo-marketing', 'Contrat de distribution signé', 'Kbis ou récépissé d’association', 'Attestations Urssaf et Audiens / Congés Spectacles']
 },
 {
-id: 'adami-2d3d', org: 'Adami', name: "Aide à la production d'un enregistrement et sa promotion",
+est: { base: 'enregistrement', rate: 1 / 3, cap: 15000 }, id: 'adami-2d3d', org: 'Adami', name: "Aide à la production d'un enregistrement et sa promotion",
 finance: ['enregistrement', 'promo', 'clip'], amount: '1/3 des dépenses HT, plafond 15 000 € + forfait clip 2 500 €',
 when: 'before90', titresMin: 5, structure: true, structureMonths: 6, member: 'Adami', distribPro: true, experience: true,
 deadlineLabel: 'Au moins 3 mois avant la sortie. Commission environ toutes les 6 semaines (pas en juillet-août)',
@@ -251,7 +251,7 @@ where: 'Plateforme i-da (i-da.adami.fr), compte de la structure', link: 'https:/
 pieces: ['Note d’intention et bios', 'Détail enregistrement, promo et clip avec calendrier et budget', 'Contrat de distribution signé', 'Contrat d’artiste', 'Justificatifs d’expérience', 'Budget prévisionnel et devis', 'Statuts, Kbis, attestations Urssaf et France Travail']
 },
 {
-id: 'sacem-autoprod', org: 'SACEM', name: "Aide à l'autoproduction d'un projet musical",
+est: { fixed: 5000 }, id: 'sacem-autoprod', org: 'SACEM', name: "Aide à l'autoproduction d'un projet musical",
 finance: ['enregistrement'], amount: '5 000 €',
 when: 'after', windowDays: 180, titresMin: 5, rangMax: 3, structure: false, member: 'SACEM', entourage: true,
 closed: true, deadlineLabel: 'Après la sortie, dans les 6 mois. Campagne 2026 fermée le 30/10/2026, dates 2027 pas encore publiées',
@@ -260,7 +260,7 @@ where: 'Espace aide aux projets SACEM, compte créateur', link: 'https://aide-au
 pieces: ['Formulaire de demande (espace aide aux projets)', 'Biographie d’une page maximum', 'Note d’intention sur l’utilisation de l’aide', 'Lettre de recommandation d’un pro', 'Si sortie physique uniquement : autorisation SDRM œuvre par œuvre']
 },
 {
-id: 'cnm-phono', org: 'CNM', name: 'Aide à la production phonographique',
+est: { base: 'enregistrement', rate: 0.4, cap: 20000 }, id: 'cnm-phono', org: 'CNM', name: 'Aide à la production phonographique',
 finance: ['enregistrement', 'promo'], amount: "Jusqu'à 40 % des dépenses, plafond 20 000 € par projet",
 when: 'before', titresMin: 5, structure: true, structureMonths: 12, member: 'CNM', distribPro: true, invest: true,
 sessions: ['2027-01-18', '2027-03-08', '2027-05-10', '2027-07-12', '2027-09-13', '2027-10-18'],
@@ -270,13 +270,36 @@ where: 'Espace pro CNM (monespacepro.cnm.fr), structure affiliée', link: 'https
 pieces: ['Fichier de demande à télécharger sur la page CNM', 'Contact : phono.images@cnm.fr']
 },
 {
-id: 'spedidam-image', org: 'Spedidam', name: "Aide à la promotion par l'image (EPK, teaser)",
+est: { base: 'clip', rate: 0.8, cap: 2500 }, shootAfter: true, externalDates: true, id: 'spedidam-image', org: 'Spedidam', name: "Aide à la promotion par l'image (EPK, teaser)",
 finance: ['clip', 'promo'], amount: '80 % des frais, plafond 2 500 €',
 when: 'none', structure: true, structureMonths: 0,
 deadlineLabel: 'Avant le tournage : la vidéo se fait après la commission. Dates sur le calendrier officiel Spedidam',
 toCheck: ['Vidéo promo de 15 min max, sans titre complet', 'Réalisateur professionnel immatriculé', '1 aide par structure et par an', 'Ouvre ton compte ADEL au moins 3 jours ouvrés avant la date limite'],
 where: 'Espace ADEL (adel.spedidam.fr)', link: 'https://www.spedidam.fr/aides-aux-projets/nos-programmes/aide-a-la-promotion-par-limage/',
 pieces: ['Devis de réalisation détaillé', 'Extrait sonore de l’artiste', 'Lien vers un extrait vidéo de l’artiste', 'Lien vers une réalisation du réalisateur', 'Formats prévus (EPK, pastille, teaser…)']
+},
+{
+id: 'cnm-images', org: 'CNM', name: 'Aide à la production de musique en images (clip)',
+est: { base: 'clip', rate: 0.3, cap: 15000 }, clipNotOut: true,
+finance: ['clip'], amount: '30 % des dépenses, plafond 15 000 € par projet',
+when: 'none', titresMin: 5, structure: true, member: 'CNM', distribPro: true,
+sessions: ['2027-02-01', '2027-03-08', '2027-04-26', '2027-06-07', '2027-07-20', '2027-11-01'],
+deadlineLabel: 'Ton clip ne doit pas être sorti à la date limite. Affiliation CNM à anticiper de 20 jours ouvrés',
+toCheck: ['Activité principale de ta structure : enregistrement ou édition', 'Ta structure emploie les artistes', 'Plus de 15 % de fonds propres dans le budget du clip', '1 clip par artiste et par an', 'Pas de captation de concert'],
+where: 'Espace pro CNM (monespacepro.cnm.fr)', link: 'https://cnm.fr/aides-financieres/aide-a-la-production-de-musique-en-images/',
+pieces: ['Liste complète sur la page officielle du CNM (lien ci-dessous)']
+},
+{
+id: 'cnc-clip', org: 'CNC', name: 'Vidéomusique : aide avant réalisation',
+est: { base: 'clip', rate: 0.4 }, clipNotOut: true, depositBeforeShoot: true,
+finance: ['clip'], amount: '40 % du coût définitif max (toutes aides publiques ≤ 50 %)',
+when: 'none', structure: true,
+sessions: ['2027-01-26', '2027-03-23', '2027-05-25', '2027-07-20', '2027-10-04'],
+commissions: ['2027-03-16', '2027-05-04', '2027-07-13', '2027-09-30', '2027-11-17'],
+deadlineLabel: 'Dossier complet avant le tournage. Ton clip ne doit pas être diffusé avant la commission',
+toCheck: ['Ta structure est producteur délégué du clip et détient les droits sur 2 modes d’exploitation pendant 3 ans', 'Formation CNC sur les violences sexuelles validée', 'Au moins 10 jours de travail des postes clés, dont 4 jours de réalisation', 'Équipes européennes payées en salaire', 'Pas de captation live'],
+where: 'Inscription sur le site du CNC, puis dossier selon le Guide pratique vidéomusique', link: 'https://www.cnc.fr/professionnels/aides-et-financements/audiovisuel/production/videomusique--aide-avant-realisation_190854',
+pieces: ['Liste complète dans le Guide pratique vidéomusique du CNC (lien ci-dessous)']
 },
 {
 id: 'idf-forte-bourse', org: 'Île-de-France', name: 'FoRTE : bourse aux jeunes artistes',
@@ -288,7 +311,7 @@ where: 'mesdemarches.iledefrance.fr (contact : forte@iledefrance.fr)', link: 'ht
 pieces: ['Liste complète dans l’appel à candidatures officiel (lien ci-dessous)']
 },
 {
-id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
+est: { base: 'enregistrement', rate: 0.8, cap: 50000 }, id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
 finance: ['enregistrement', 'promo'], amount: '80 % des dépenses max, plafond 50 000 €',
 when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true, ageMin: 18, ageMax: 30,
 deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
@@ -306,7 +329,7 @@ where: 'egf.nouvelle-aquitaine.pro (contact : musiquesactuelles@nouvelle-aquitai
 pieces: ['Liste complète dans la fiche officielle de la Région (lien ci-dessous)']
 },
 {
-id: 'aura-emergence', org: 'Auvergne-Rhône-Alpes', name: 'Accompagnement d’artistes et groupes émergents',
+est: { cap: 10000 }, id: 'aura-emergence', org: 'Auvergne-Rhône-Alpes', name: 'Accompagnement d’artistes et groupes émergents',
 finance: ['enregistrement', 'promo', 'clip'], amount: '10 000 € max, aides publiques ≤ 80 % des coûts',
 when: 'none', structure: true, structureMonths: 12, member: 'CNM', region: 'ara', closed: true,
 deadlineLabel: '2026 : date limite passée (11/05/2026). 2027 pas encore publié',
@@ -315,7 +338,7 @@ where: 'Espace pro CNM (monespace.cnm.fr)', link: 'https://cnm.fr/wp-content/upl
 pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
 },
 {
-id: 'pdd-disco', org: 'Puy-de-Dôme', name: 'Aide à la production discographique',
+est: { fixed: 1600 }, id: 'pdd-disco', org: 'Puy-de-Dôme', name: 'Aide à la production discographique',
 finance: ['enregistrement'], amount: 'Forfait de 1 600 €',
 when: 'none', titresMin: 3, structure: true, region: 'ara', dept: '63',
 deadlineLabel: 'Pas de date limite. Décision en commission permanente du Département',
@@ -324,7 +347,7 @@ where: 'Courrier au Président du Département, Service Subventions Culture Spor
 pieces: ['Liste complète dans le guide des aides du Département (lien ci-dessous)']
 },
 {
-id: 'nor-video', org: 'Normandie', name: 'Soutien à la production de vidéomusiques',
+est: { base: 'clip', rate: 0.8, cap: 10000 }, id: 'nor-video', org: 'Normandie', name: 'Soutien à la production de vidéomusiques',
 finance: ['clip', 'promo'], amount: '80 % du coût max, plafond 10 000 €',
 when: 'none', titresMin: 4, structure: true, member: 'CNM', region: 'nor', closed: true,
 deadlineLabel: 'Dépôts 2026 passés (16/03 et 15/06/2026). Dernière année du contrat de filière : 2027 pas encore publié',
@@ -381,6 +404,23 @@ if (aid.deadline && (parseDay(aid.deadline) < today || (aid.when === 'after' && 
 when = (aid.when === 'after' && release ? when.split('. ')[0] + '. ' : '') + 'Prochaine commission SPPF pas encore publiée';
 }
 if (aid.until && parseDay(aid.until) < today) when = 'Date limite du ' + fmt(parseDay(aid.until)) + ' passée. Prochaine session pas encore publiée';
+let shootDay = null;
+if (aid.depositBeforeShoot || aid.shootAfter) {
+if (p.shoot === 'done') blockers.push(aid.depositBeforeShoot ? 'À déposer avant le tournage : ton clip est déjà tourné' : 'Le tournage doit avoir lieu après la commission : ton clip est déjà tourné');
+else if (p.shoot) shootDay = parseDay(p.shoot + '-01');
+}
+if (aid.depositBeforeShoot && aid.sessions && shootDay) {
+const ok = aid.sessions.map(parseDay).find((d) => d >= today && d < shootDay);
+if (!ok) {
+const next = aid.sessions.map(parseDay).find((d) => d >= today);
+if (next) missing.push('Décaler ton tournage après le ' + fmt(next) + ' (dossier complet à déposer avant le tournage)');
+else blockers.push('Aucune date de dépôt avant ton tournage');
+}
+}
+if (aid.labelAlbum) {
+if (p.labelAlbum === false) blockers.push('Réservée aux labels qui ont déjà sorti un album avec un distributeur (pas un agrégateur)');
+else if (p.labelAlbum !== true) missing.push('Confirmer que ta structure a déjà sorti un album avec un distributeur');
+}
 if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
 }
@@ -391,17 +431,111 @@ if (aid.distribPro && p.distrib !== 'pro') missing.push('Un distributeur pro (un
 if (aid.experience && !p.experience) missing.push('Avoir déjà sorti 10 titres ou 40 min en distribution pro');
 if (aid.entourage && !p.entourage) missing.push('Un pro qui te recommande (manager, éditeur, tourneur, salle ou dispositif)');
 if (aid.invest && !p.invest) missing.push('30 000 € investis en production l’an dernier (ou 50 000 € sur 3 ans)');
-const status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
-return { aid, status, missing, blockers, when };
+if (aid.est && aid.est.minSpend) {
+const b = BUDGETS[p['bud_' + aid.est.base]];
+if (b && b[1] !== null && b[1] < aid.est.minSpend) missing.push('Un budget ' + FIN_LABEL[aid.est.base] + ' d’au moins ' + eur(aid.est.minSpend));
+}
+const deposit = nextDeposit(aid, p, today);
+let status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
+if (status === 'yes' && !deposit.date && !deposit.open && !deposit.external) status = 'wait';
+return { aid, status, missing, blockers, when, deposit, estimate: estimate(aid, p) };
+}
+const BUDGETS = { b1: [0, 2000], b2: [2000, 5000], b3: [5000, 15000], b4: [15000, null] };
+const FIN_LABEL = { enregistrement: 'd’enregistrement', clip: 'de clip', promo: 'de promo' };
+const eur = (n) => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' €';
+function estimate(aid, p) {
+const e = aid.est;
+if (!e) return null;
+if (e.fixed) return { text: eur(e.fixed), lo: e.fixed, hi: e.fixed };
+if (!e.rate) return e.cap ? { text: 'Jusqu’à ' + eur(e.cap), lo: 0, hi: e.cap } : null;
+const b = BUDGETS[p['bud_' + e.base]];
+if (!b) return null;
+const lo = Math.min(b[0] * e.rate, e.cap || Infinity);
+const hi = b[1] === null ? (e.cap || null) : Math.min(b[1] * e.rate, e.cap || Infinity);
+if (hi === null) return { text: 'Plus de ' + eur(lo), lo, hi: null };
+if (Math.round(lo) === Math.round(hi)) return { text: eur(hi), lo, hi };
+return { text: (lo < 1 ? 'Jusqu’à ' + eur(hi) : 'Entre ' + eur(lo) + ' et ' + eur(hi)), lo, hi };
+}
+function nextDeposit(aid, p, today) {
+const release = p.release ? parseDay(p.release + '-01') : null;
+if (aid.closed) return { date: null };
+if (aid.when === 'after') {
+if (!release) return { date: null, open: true, label: 'Après ta sortie' };
+const end = new Date(release.getTime() + aid.windowDays * DAY);
+if (end < today) return { date: null };
+if (aid.deadline) { const d = parseDay(aid.deadline); return d >= today && d >= release ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
+return { date: release > today ? release : today, end, label: 'À partir de ta sortie', after: true };
+}
+if (aid.sessions) {
+const shoot = aid.depositBeforeShoot && p.shoot && p.shoot !== 'done' ? parseDay(p.shoot + '-01') : null;
+const d = aid.sessions.map(parseDay).find((x) => x >= today && (!release || aid.clipNotOut || x < release) && (!shoot || x < shoot));
+return { date: d || null, label: 'Date limite de dépôt' };
+}
+if (aid.deadline) { const d = parseDay(aid.deadline); return d >= today ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
+if (aid.until) { const d = parseDay(aid.until); return d >= today ? { date: d, label: 'Date limite de dépôt' } : { date: null }; }
+if (aid.when === 'before90') {
+if (!release) return { date: null, open: true, label: 'Au moins 3 mois avant ta sortie' };
+const d = new Date(release.getTime() - 90 * DAY); return { date: d >= today ? d : null, label: 'Au plus tard (3 mois avant ta sortie)' };
+}
+if (aid.externalDates) return { date: null, external: true, label: aid.deadlineLabel };
+return { date: null, open: true, label: 'Pas de date limite' };
+}
+const LEAD = { 'Faire affilier ta structure au CNM': 28 };
+const DOABLE = /^(Une structure \(|Adhérer|Être associé|Être membre|Faire affilier|Un distributeur pro|Un pro qui te recommande|Indiquer ta date|Décaler ton tournage|Décaler ta sortie)/;
+function toDo(m) {
+return m.replace(/^Une structure \(association ou société\)$/, 'Crée ta structure (association ou société)')
+.replace(/^Un distributeur pro/, 'Trouve un distributeur pro')
+.replace(/^Un pro qui te recommande/, 'Trouve un pro qui te recommande')
+.replace(/^Adhérer à la SPPF$/, 'Adhère à la SPPF').replace(/^Être associé Adami$/, 'Deviens associé Adami')
+.replace(/^Être membre SACEM$/, 'Deviens membre de la SACEM').replace(/^Faire affilier ta structure au CNM$/, 'Fais affilier ta structure au CNM (compte 20 jours ouvrés)')
+.replace(/^Indiquer ta date de naissance.*$/, 'Indique ta date de naissance dans Mon plan')
+.replace(/^Décaler ton tournage/, 'Décale ton tournage').replace(/^Décaler ta sortie/, 'Décale ta sortie');
+}
+function actions(results, p, today) {
+today = today || new Date();
+const out = [], pre = new Map();
+let clipOut = null;
+const short = (a) => a.org + ' · ' + a.name;
+results.filter((r) => r.status !== 'no').forEach((r) => {
+const a = r.aid, d = r.deposit && r.deposit.date;
+if (r.status === 'later' && r.missing.some((m) => !DOABLE.test(m))) return;
+const dep = r.deposit || {};
+if (r.status === 'wait' || (r.status === 'later' && !d && !dep.open && !dep.external)) {
+out.push({ kind: 'wait', date: null, title: 'Attendre les dates 2027 : ' + short(a), detail: 'L’organisme n’a pas encore publié son calendrier. ' + (r.status === 'yes' || r.status === 'wait' ? 'Tu coches les conditions.' : 'En attendant : ' + r.missing.map((m) => toDo(m).replace(/^./, (c) => c.toLowerCase())).join(', ') + '.'), aid: a.id });
+return;
+}
+r.missing.forEach((m) => {
+const lead = LEAD[m] || 0;
+const by = d ? new Date(d.getTime() - lead * DAY) : null;
+const cur = pre.get(m);
+if (!cur) pre.set(m, { kind: 'pre', date: by && by < today ? today : by, title: toDo(m), aids: [short(a)], late: !!(by && by < today) });
+else { cur.aids.push(short(a)); if (by && (!cur.date || by < cur.date)) { cur.date = by < today ? today : by; cur.late = cur.late || by < today; } }
+});
+if (d) out.push({ kind: 'deposit', date: d, end: r.deposit.end || null, title: (r.deposit.after ? 'Déposer après ta sortie : ' : 'Déposer : ') + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (r.status === 'later' ? 'Seulement si tu as fait les étapes avant.' : 'Tu coches les conditions.'), aid: a.id, ready: r.status === 'yes' });
+else if (dep.open || dep.external) out.push({ kind: 'deposit', date: null, title: 'Déposer : ' + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (dep.external ? dep.label + '.' : dep.label + '.') + (r.status === 'later' ? ' Seulement si tu as fait les étapes avant.' : ''), aid: a.id, ready: r.status === 'yes' });
+if (a.shootAfter && !d && p.shoot !== 'done') out.push({ kind: 'warn', date: null, title: 'Ne tourne pas ta vidéo avant la commission Spedidam', detail: 'Le tournage doit avoir lieu après la commission.', aid: a.id });
+if (a.clipNotOut && d) {
+const i = a.sessions ? a.sessions.indexOf(d.toISOString().slice(0, 10)) : -1;
+const until = a.commissions && i >= 0 ? parseDay(a.commissions[i]) : d;
+if (!clipOut || until > clipOut.until) clipOut = Object.assign(clipOut || { aids: [] }, { until, date: d });
+clipOut.aids.push(short(a));
+}
+if (a.depositBeforeShoot && d) out.push({ kind: 'warn', date: d, title: 'Ne tourne pas ton clip avant d’avoir déposé ton dossier complet', detail: 'Dépôt au plus tard le ' + fmt(d) + ' pour ' + short(a) + '.', aid: a.id });
+});
+if (clipOut) out.push({ kind: 'warn', date: clipOut.date, title: 'Ne sors pas ton clip avant le ' + fmt(clipOut.until), detail: 'Sinon tu perds : ' + clipOut.aids.join(', ') + '.' });
+pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail: 'Pour : ' + v.aids.join(', ') + (v.late ? '. Attention, c’est déjà juste : fais-le tout de suite.' : ''), late: v.late }));
+const rank = { pre: 0, warn: 1, deposit: 2, wait: 3 };
+return out.sort((x, y) => (x.date ? 0 : 1) - (y.date ? 0 : 1) || (x.date && y.date ? x.date - y.date : 0) || rank[x.kind] - rank[y.kind]);
 }
 function applicable(p) {
 return AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)) && (!a.region || a.region === p.region) && (!a.dept || a.dept === p.dept));
 }
+function needsLabelAlbum(p) { return applicable(p).some((a) => a.labelAlbum); }
 function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, applicable, needsAge, ageOn, evaluate, run, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, ageOn, evaluate, run, actions, estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -535,17 +669,23 @@ ${p.structure !== 'none' && p.months >= 12 ? yesNo('invest', 'Ta structure a inv
 ${foot('Lancer l’analyse', 'analyse')}`;
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
+const BUDGET_OPTS = [['b1', 'Moins de 2 000 €'], ['b2', '2 000 à 5 000 €'], ['b3', '5 000 à 15 000 €'], ['b4', 'Plus de 15 000 €'], ['nsp', 'Je ne sais pas encore']];
 const FLOW = [
 { id: 'region', q: 'Tu es basé dans quelle région ? Certaines aides sont réservées à un territoire.', opts: T.REGIONS },
 { id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
 { id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
+{ id: 'bud_enregistrement', q: 'Ton budget pour l’enregistrement, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('enregistrement') },
+{ id: 'bud_clip', q: 'Ton budget pour le clip, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('clip') },
+{ id: 'bud_promo', q: 'Ton budget pour la promo, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS, when: () => p.finance.includes('promo') },
+{ id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
 { id: 'rang', q: 'C’est ton combientième disque ?', opts: [[1, '1er'], [2, '2e'], [3, '3e'], [4, '4e ou plus']] },
 { id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Pas encore']] },
 { id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => p.structure !== 'none' },
 { id: 'distrib', q: 'Et ta distribution ?', opts: [['agg', 'Un agrégateur (DistroKid, TuneCore…)'], ['pro', 'Un distributeur pro'], ['none', 'Rien pour l’instant']] },
+{ id: 'labelAlbum', q: 'Ta structure a déjà sorti un album avec un distributeur, pas seulement un agrégateur comme DistroKid ? La SPPF l’exige.', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
 { id: 'members', q: 'Tu es déjà inscrit où ? Coche, puis valide.', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] },
 { id: 'experience', q: 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', opts: [[true, 'Oui'], [false, 'Non']] },
 { id: 'entourage', q: 'Un pro peut te recommander ? Manager, éditeur, tourneur, salle ou dispositif d’accompagnement.', opts: [[true, 'Oui'], [false, 'Non']] },
@@ -554,7 +694,7 @@ const FLOW = [
 Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
 function startChat(pre) {
-p = { region: '', dept: '', birth: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+p = { region: '', dept: '', birth: '', bud_enregistrement: '', bud_clip: '', bud_promo: '', shoot: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
 chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
 screen = 'chat'; sheet = null; render();
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
@@ -604,6 +744,8 @@ function answerDate(v) {
 if (!validBirth(v)) { flash('Entre une date de naissance valide'); return; }
 p.birth = v; meSay(fmtBirth(v)); save(); nextQ();
 }
+const fmtShoot = (v) => v === 'done' ? 'Déjà tourné' : v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date';
+function answerShoot(v) { p.shoot = v || ''; meSay(fmtShoot(v)); save(); nextQ(); }
 function answerMonth(v) {
 p.release = v || '';
 meSay(v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date'); save(); nextQ();
@@ -618,9 +760,10 @@ chat.an++; render(); scrollChat();
 if (chat.an >= n) {
 clearInterval(t);
 const r = T.run(p, new Date());
-const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length;
-if (account) { setTimeout(() => botSay(`J’ai trouvé <b>${yes + later} aide${yes + later > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer. Je mets à jour ton plan.`, () => { chat.phase = 'done'; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => botSay(`J’ai trouvé <b>${yes + later} aide${yes + later > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer avec le chemin. Laisse ton email pour voir ton plan complet et recevoir les alertes avant chaque date limite.`, () => { chat.phase = 'gate'; render(); scrollChat(); }), 400);
+const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length, wait = r.filter((x) => x.status === 'wait').length;
+const sum = `J’ai trouvé <b>${yes + later + wait} aide${yes + later + wait > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer${wait ? `, ${wait} en attente des dates 2027` : ''}.`;
+if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; resave().then(() => go('res')); }), 400); return; }
+setTimeout(() => botSay(`${sum} Crée ton espace pour voir ce que tu dois faire et avant quelle date.`, () => { chat.phase = 'gate'; render(); scrollChat(); }), 400);
 }
 }, 550);
 });
@@ -639,6 +782,7 @@ if (chat.phase === 'gate') return `<div class="form-bub">${gateForm()}</div>`;
 if (chat.phase !== 'q' || chat.step < 0) return '';
 const f = FLOW[chat.step];
 const an = chat.qrAnim === chat.step ? ' still' : (chat.qrAnim = chat.step, '');
+if (f.shoot) return `<div class="qr${an}"><input id="sh" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerShoot(document.getElementById('sh').value)">Valider</button><button class="chip" onclick="answerShoot('done')">Déjà tourné</button><button class="chip" onclick="answerShoot('')">Pas encore de date</button></div>`;
 if (f.date) return `<div class="qr${an}"><input id="bd" class="field" type="date" min="1926-01-01" max="${todayIso()}" style="flex:1 1 100%"><button class="chip on" onclick="answerDate(document.getElementById('bd').value)">Valider</button></div>`;
 if (f.month) return `<div class="qr${an}"><input id="mo" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
 if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}<button class="chip on" ${chat.sel.length ? '' : 'disabled style="opacity:.35"'} onclick="validateMulti(false)">Valider</button></div>`;
@@ -807,6 +951,7 @@ function editSheetBody(s) {
 const f = FLOW.find((x) => x.id === s.id);
 if (s.id === 'birth') return `<div style="padding:16px"><input class="field" type="date" min="1926-01-01" max="${todayIso()}" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Demandée parce qu’une des aides qui te concernent est réservée à une tranche d’âge.</div></div>`;
 if (s.id === 'titres') return `<div style="padding:24px 16px;display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" aria-label="Retirer un titre" onclick="sheet.val=Math.max(1,sheet.val-1);render()">−</button><b style="font-size:34px;min-width:60px;text-align:center">${s.val}</b><button class="sq" aria-label="Ajouter un titre" onclick="sheet.val=Math.min(40,sheet.val+1);render()">+</button></div>`;
+if (s.id === 'shoot') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val && s.val !== 'done' ? s.val : '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='done';saveEdit()">Déjà tourné</button><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
 if (s.id === 'release') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
 const on = (v) => f.multi ? s.val.includes(v) : s.val === v;
 return `<div class="ig" style="margin:12px 16px 8px">${f.opts.map(([v, l], k) => `<button class="cell" onclick="pickEdit(${k})"><span class="tx"><b style="font-weight:500">${l}</b></span>${on(v) ? '<span style="font-weight:800">✓</span>' : ''}</button>`).join('')}</div>${f.multi ? '<div class="igf">Plusieurs choix possibles.</div>' : ''}`;
@@ -969,9 +1114,24 @@ return href ? `<a class="cell" href="${href}" target="_blank" rel="noopener">${i
 function relDate(r) {
 if (r.status === 'no') return esc(r.blockers[0] || 'Pas pour ce projet');
 if (r.status === 'later') return `Il te manque ${r.missing.length} chose${r.missing.length > 1 ? 's' : ''}`;
-return r.aid.closed ? 'Dates 2027 pas encore publiées' : esc(r.aid.amount);
+if (r.status === 'wait') return 'Dates 2027 pas encore publiées';
+return esc(r.estimate ? r.estimate.text + ' pour ton projet' : r.aid.amount);
 }
 function setTab(t) { tab = t; render(); }
+let allActs = false;
+const ACT_ICON = { pre: '✓', deposit: '↑', warn: '!', wait: '…' };
+function actionsHtml(acts) {
+if (!acts.length) return '';
+const day = (d) => d ? T.fmt(d) : 'Sans date';
+const [first, ...rest] = acts;
+const tone = (a) => a.kind === 'warn' ? '#B91C1C' : a.kind === 'wait' ? '#6B7280' : '#0A0A0A';
+const row = (a) => `<div class="cell" style="cursor:default;align-items:flex-start"><span style="flex:0 0 26px;height:26px;border-radius:999px;background:${a.kind === 'warn' ? '#FEE2E2' : '#F3F4F6'};color:${tone(a)};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-top:2px">${ACT_ICON[a.kind]}</span><span class="tx"><small style="font-weight:700;color:${a.date ? '#0A0A0A' : '#9CA3AF'}">${day(a.date)}</small><b style="color:${tone(a)}">${esc(a.title)}</b><small>${esc(a.detail)}</small></span></div>`;
+const list = allActs ? rest : rest.slice(0, 5);
+return `<div class="igh">Ta prochaine action</div>
+<div class="ig" style="padding:18px 16px;${first.kind === 'warn' ? 'border:2px solid #FCA5A5' : ''}"><div style="font-size:13px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">${first.date ? 'Avant le ' + T.fmt(first.date) : 'Dès que possible'}</div><div style="font-size:20px;font-weight:800;line-height:1.25;margin:6px 0;color:${tone(first)}">${esc(first.title)}</div><div style="font-size:15px;color:#4B5563;line-height:1.45">${esc(first.detail)}</div></div>
+${rest.length ? `<div class="igh">Ensuite</div><div class="ig">${list.map(row).join('')}${rest.length > 5 ? `<button class="cell" onclick="allActs=!allActs;render()"><span class="tx"><b style="font-weight:600">${allActs ? 'Voir moins' : 'Voir les ' + rest.length + ' actions'}</b></span></button>` : ''}</div>` : ''}
+<div class="igf">Ton calendrier est recalculé dès que tu modifies ton projet en bas de page.</div>`;
+}
 function res() {
 if (planLoading) return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div><div style="padding:80px 24px;text-align:center;color:#6B7280"><span class="pulse"></span><p>Chargement de ton plan…</p></div>`;
 results = T.run(p, new Date());
@@ -981,15 +1141,17 @@ const shown = results.map((r, i) => [r, i]).filter(([r]) => r.status === tab);
 const initial = account && account.email ? account.email[0].toUpperCase() : 'T';
 const rel = p.release ? (() => { const [y, m] = p.release.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas de date';
 const seg = (k, label) => `<button class="seg${tab === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
-const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', no: 'Aucune aide exclue.' }[tab];
+const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', wait: 'Aucune aide en attente de dates.', no: 'Aucune aide exclue.' }[tab];
+const acts = T.actions(results, p, new Date());
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
 <div class="phead fade">
 <div class="avatar">${initial}</div>
 <div class="pname">Mon plan</div>
 <div class="pmail">${account ? esc(account.email) : ''}</div>
 </div>
-<div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('no', 'Exclues')}</div>
-<div class="igh">${tab === 'yes' ? 'Tu peux demander' : tab === 'later' ? 'À débloquer' : 'Pas pour ce projet'}</div>
+${actionsHtml(acts)}
+<div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
+<div class="igh">${tab === 'yes' ? 'Tu peux demander' : tab === 'later' ? 'À débloquer' : tab === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
 <div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
 <div class="igh">Ton projet</div>
@@ -998,6 +1160,8 @@ ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [,
 ${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
 ${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "editField('finance')" })}
+${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: (BUDGET_OPTS.find(([v]) => v === p['bud_' + k]) || [, 'À renseigner'])[1], onclick: `editField('bud_${k}')` })).join('')}
+${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
 ${cell({ title: 'Titres', value: String(p.titres), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
 ${cell({ title: 'Disque', value: p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang === 1 ? 'er' : 'e'), onclick: "editField('rang')" })}
@@ -1008,6 +1172,7 @@ ${cell({ title: 'Structure', value: STRUCT[p.structure], onclick: "editField('st
 ${p.structure !== 'none' ? cell({ title: 'Ancienneté', value: p.months >= 12 ? 'Plus de 12 mois' : p.months >= 6 ? '6 à 12 mois' : 'Moins de 6 mois', onclick: "editField('months')" }) : ''}
 ${p.structure !== 'none' && p.months >= 12 ? cell({ title: 'Investi 30 000 € en prod', value: p.invest ? 'Oui' : 'Non', onclick: "editField('invest')" }) : ''}
 ${cell({ title: 'Distribution', value: DIST[p.distrib], onclick: "editField('distrib')" })}
+${p.structure !== 'none' && T.needsLabelAlbum(p) ? cell({ title: 'Album déjà sorti avec un distributeur', value: p.labelAlbum === true ? 'Oui' : p.labelAlbum === false ? 'Non' : 'À renseigner', onclick: "editField('labelAlbum')" }) : ''}
 ${cell({ title: 'Adhésions', value: p.members.length ? p.members.join(', ') : 'Aucune', onclick: "editField('members')" })}
 </div>
 <div class="igh">Ton parcours</div>
@@ -1046,10 +1211,10 @@ return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16p
 }
 const r = s.r, a = r.aid, n = sources.indexOf(a) + 1;
 const sec = (l, h, body) => `<div class="sec"><div class="lab">${l}</div>${h ? `<div class="help">${h}</div>` : ''}${body}</div>`;
-const badge = r.status === 'yes' ? '<span class="stb ok">Éligible</span>' : r.status === 'later' ? '<span class="stb warn">À débloquer</span>' : '<span class="stb no">Pas pour ce projet</span>';
+const badge = r.status === 'yes' ? '<span class="stb ok">Éligible</span>' : r.status === 'later' ? '<span class="stb warn">À débloquer</span>' : r.status === 'wait' ? '<span class="stb warn">En attente des dates 2027</span>' : '<span class="stb no">Pas pour ce projet</span>';
 return wrap(`${esc(a.org)} · ${SHORT[a.id] || esc(a.name)}`,
 `<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div></div>
-${sec('Montant', '', `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`)}
+${sec('Montant', '', `${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">Estimation pour ton projet, selon le budget que tu as indiqué. La commission décide du montant final.</div>` : ''}<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`)}
 ${sec('Quand déposer', '', `<div class="val">${esc(r.when)}</div>`)}
 ${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
 ${r.missing.length ? sec('Il te manque', '', `<ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
