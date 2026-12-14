@@ -83,6 +83,31 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15
 .guide b{font-size:16px}
 .guide span{font-size:14px;color:#4B5563}
 footer{padding:24px 16px 32px}
+.phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 4px}
+.avatar{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,#F6DDEA,#DCE4F7);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#0A0A0A}
+.pname{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px}
+.pmail{font-size:15px;color:#6B7280}
+.segs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 16px 0}
+.seg{background:#fff;border:none;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.seg b{font-size:24px;font-weight:800}
+.seg span{font-size:13px;color:#4B5563;font-weight:600}
+.seg.on{background:#0A0A0A;color:#fff}.seg.on span{color:#D1D5DB}
+.igh{margin:26px 32px 7px;font-size:13px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.04em}
+.ig{margin:0 16px;background:#fff;border-radius:14px;overflow:hidden}
+.igf{margin:8px 32px 0;font-size:13px;color:#6B7280;line-height:1.45}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;background:none;border:none;text-align:left;cursor:pointer;position:relative;text-decoration:none;color:#0A0A0A;font:inherit}
+.cell+.cell::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:1px solid #E5E7EB}
+.cell:has(.ico)+.cell::before,.cell+.cell:has(.ico)::before{left:60px}
+.cell:active{background:#F3F4F6}
+.cell .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cell .tx b{font-size:16px;font-weight:600;line-height:1.3}
+.cell .tx small{font-size:13px;color:#6B7280;line-height:1.35}
+.cell .val{color:#6B7280;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;text-align:right}
+.chev{flex:none}
+.ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:none;letter-spacing:.02em}
+.grab{width:40px;height:5px;border-radius:999px;background:#D1D5DB;margin:8px auto 0}
+.stb{align-self:flex-start;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.stb.ok{background:#DCFCE7;color:#166534}.stb.warn{background:#FEF3C7;color:#92400E}.stb.no{background:#F3F4F6;color:#4B5563}
 .topr{margin-left:auto;height:44px;padding:0 14px;border-radius:12px;background:#fff;border:none;box-shadow:0 2px 8px rgba(17,24,39,.08);font-weight:700;font-size:14px;cursor:pointer}
 .trust{margin:18px 16px 0;display:flex;flex-direction:column;gap:8px}
 .trust .row{display:flex;flex-wrap:wrap;gap:6px}
@@ -256,7 +281,6 @@ const T = window.Tribartist;
 const SB_URL = 'https://gnpzjmvxguuitaidupth.supabase.co';
 const SB_KEY = 'sb_publishable_WtuyxCCwco06y19cIjhFDQ_TdlKpE_G';
 const sb = SB_URL && window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-const GUIDE_URL = 'https://buy.stripe.com/3cI7sK4KedhE1uz6Zu5ZC0f';
 const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const ORGS = [
@@ -401,7 +425,7 @@ const n = analysisSteps().length;
 const ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 650;
 anTimer = setInterval(() => {
 anIdx++;
-if (anIdx > n) { clearInterval(anTimer); anTimer = null; screen = account ? 'res' : 'gate'; render(); window.scrollTo(0, 0); return; }
+if (anIdx > n) { clearInterval(anTimer); anTimer = null; if (account) resave(); screen = account ? 'res' : 'gate'; render(); window.scrollTo(0, 0); return; }
 render();
 }, ms);
 }
@@ -460,6 +484,11 @@ flash('Plan enregistré sur ton compte');
 busy = false; formErr = 'Impossible d’enregistrer pour l’instant. Réessaie dans un instant.'; render();
 }
 }
+function resave() {
+if (!sb || !account) return;
+const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
+try { sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname }); } catch (e) {}
+}
 /* ---------- Connexion par lien magique ---------- */
 function login() {
 return `${topBar(0, 'home')}
@@ -509,52 +538,99 @@ return `${topBar(0, 'gate')}
 <p class="lead">Tribartist garde ton email, ton téléphone et tes réponses pour t'envoyer ton plan, tes rappels de dépôt et des informations sur les aides musicales.</p>
 <p class="lead">Tu peux demander à les consulter, les corriger ou les supprimer à tout moment en répondant à n'importe quel email de Tribartist.</p></div>`;
 }
-/* ---------- Résultats sourcés ---------- */
-let results = [], sources = [];
-function cite(aid) { const n = sources.indexOf(aid) + 1; return `<sup><a href="#src-${n}" onclick="event.stopPropagation()">${n}</a></sup>`; }
-function row(r, i) {
-return `<button onclick="openSheet(${i})"><span class="t"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}</b><span>${esc(r.aid.amount)}${cite(r.aid)}</span></span>${r.aid.closed ? '<span class="badge">Dates 2027 à venir</span>' : ''}${ARROW}</button>`;
+/* ---------- Mon plan : profil mobile, listes groupées type iOS ---------- */
+let results = [], sources = [], tab = 'yes';
+const ORG_COLOR = { SPPF: '#2563EB', Adami: '#DB2777', SACEM: '#111827', CNM: '#059669', Spedidam: '#EA580C' };
+const SHORT = {
+'sppf-enregistrement': 'Enregistrement EP / album', 'sppf-promo': 'Promotion-marketing', 'sppf-video': 'Vidéomusique',
+'adami-2d3d': 'Production et promotion', 'sacem-autoprod': 'Autoproduction', 'cnm-phono': 'Production phonographique', 'spedidam-image': 'Promotion par l’image'
+};
+const CHEV = '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#C4C4C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const FIN = { enregistrement: 'Enregistrement', promo: 'Promo', clip: 'Clip' };
+const STRUCT = { none: 'Aucune', asso: 'Association', soc: 'Société' };
+const DIST = { agg: 'Agrégateur', pro: 'Distributeur pro', none: 'Aucune' };
+function ico(org) { return `<span class="ico" style="background:${ORG_COLOR[org] || '#111827'}">${org.slice(0, 2).toUpperCase()}</span>`; }
+function cell({ icon = '', title, sub = '', value = '', onclick = '', danger = false, href = '' }) {
+const inner = `${icon}<span class="tx"><b${danger ? ' style="color:#DC2626"' : ''}>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${value ? `<span class="val">${value}</span>` : ''}${danger ? '' : CHEV}`;
+if (!href && !onclick && !danger) return `<div class="cell" style="cursor:default">${inner.replace(CHEV, '')}</div>`;
+return href ? `<a class="cell" href="${href}" target="_blank" rel="noopener">${inner}</a>` : `<button class="cell" onclick="${onclick}">${inner}</button>`;
 }
+function relDate(r) {
+if (r.status === 'no') return esc(r.blockers[0] || 'Pas pour ce projet');
+if (r.status === 'later') return `Il te manque ${r.missing.length} chose${r.missing.length > 1 ? 's' : ''}`;
+return r.aid.closed ? 'Dates 2027 pas encore publiées' : esc(r.aid.amount);
+}
+function setTab(t) { tab = t; render(); }
 function res() {
 results = T.run(p, new Date());
 sources = results.map((r) => r.aid);
-const idx = (st) => results.map((r, i) => [r, i]).filter(([r]) => r.status === st);
-const yes = idx('yes'), later = idx('later'), no = idx('no');
-return `<div class="top"><button class="logo" aria-label="Accueil" onclick="go('home')">t.</button><button class="topr" onclick="logout()">Déconnexion</button></div>
-<div class="pad fade"><div class="eyebrow">Ton plan</div><h1>Tes aides</h1><p class="lead">Calculé avec ton profil et les règlements officiels. Chaque chiffre renvoie à sa source.</p></div>
-${account ? `<div class="saved">✓ Enregistré sur ${esc(account.email)}. On te prévient avant chaque date.</div>` : ''}
-<div class="grp">Tu peux demander (${yes.length})</div>
-${yes.length ? `<div class="card list" style="margin-top:10px">${yes.map(([r, i]) => row(r, i)).join('')}</div>` : `<div class="empty">Aucune pour l'instant. Regarde ce qu'il te manque juste en dessous.</div>`}
-${later.length ? `<div class="mint"><i></i>${later.length} aide${later.length > 1 ? 's' : ''} à débloquer</div>` : ''}
-<div class="grp">Pas encore (${later.length})</div>
-${later.map(([r, i]) => `<div class="dash"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}${cite(r.aid)}</b><span class="help">Il te manque :</span><ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul><button onclick="openSheet(${i})">Voir le détail</button></div>`).join('') || '<div class="empty">Rien ici.</div>'}
-<div class="grp">Pas pour ce projet (${no.length})</div>
-${no.map(([r]) => `<div class="dash" style="opacity:.7"><b>${esc(r.aid.org)} · ${esc(r.aid.name)}${cite(r.aid)}</b><ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('') || '<div class="empty">Rien ici.</div>'}
-<div class="grp">Sources</div>
-<div class="src">${sources.map((a, i) => `<a id="src-${i + 1}" href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${T.VERIFIED_ON}</small></span></a>`).join('')}</div>
-<p class="muted" style="margin:20px 16px 0">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Vérifie toujours le règlement officiel avant de déposer.</p>
-<a class="guide" href="${GUIDE_URL}" target="_blank" rel="noopener"><b>Le guide complet des aides · 9,99 €</b><span>Toutes les aides 2026, montants, critères et liens officiels.</span></a>
-<div class="grow"></div>
-<div class="foot" style="position:static"><button class="cta" onclick="go('s1')">Modifier mes réponses${ARROW}</button></div>`;
+const count = (st) => results.filter((r) => r.status === st).length;
+const shown = results.map((r, i) => [r, i]).filter(([r]) => r.status === tab);
+const initial = account && account.email ? account.email[0].toUpperCase() : 'T';
+const rel = p.release ? (() => { const [y, m] = p.release.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas de date';
+const seg = (k, label) => `<button class="seg${tab === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
+const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', no: 'Aucune aide exclue.' }[tab];
+return `<div class="top"><button class="logo" aria-label="Accueil" onclick="go('home')">t.</button></div>
+<div class="phead fade">
+<div class="avatar">${initial}</div>
+<div class="pname">Mon plan</div>
+<div class="pmail">${account ? esc(account.email) : ''}</div>
+</div>
+<div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('no', 'Exclues')}</div>
+<div class="igh">${tab === 'yes' ? 'Tu peux demander' : tab === 'later' ? 'À débloquer' : 'Pas pour ce projet'}</div>
+<div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
+<div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
+<div class="igh">Ton projet</div>
+<div class="ig">
+${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "go('s1')" })}
+${cell({ title: 'Titres', value: String(p.titres), onclick: "go('s1')" })}
+${cell({ title: 'Sortie', value: rel, onclick: "go('s1')" })}
+${cell({ title: 'Disque', value: p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang === 1 ? 'er' : 'e'), onclick: "go('s1')" })}
+</div>
+<div class="igh">Ta structure</div>
+<div class="ig">
+${cell({ title: 'Structure', value: STRUCT[p.structure] + (p.structure !== 'none' ? (p.months >= 12 ? ', +12 mois' : p.months >= 6 ? ', 6-12 mois' : ', -6 mois') : ''), onclick: "go('s2')" })}
+${cell({ title: 'Distribution', value: DIST[p.distrib], onclick: "go('s2')" })}
+${cell({ title: 'Adhésions', value: p.members.length ? p.members.join(', ') : 'Aucune', onclick: "go('s2')" })}
+</div>
+<div class="igh">Ton parcours</div>
+<div class="ig">
+${cell({ title: '10 titres en distribution pro', value: p.experience ? 'Oui' : 'Non', onclick: "go('s3')" })}
+${cell({ title: 'Entourage pro', value: p.entourage ? 'Oui' : 'Non', onclick: "go('s3')" })}
+</div>
+<div class="igh">Compte</div>
+<div class="ig">
+${cell({ title: 'Email', value: account ? esc(account.email) : '', onclick: '' })}
+${cell({ title: 'Sources officielles', value: String(sources.length), onclick: "openSources()" })}
+${cell({ title: 'Mes données', onclick: "go('privacy')" })}
+</div>
+<div class="ig" style="margin-top:24px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>
+<p class="igf" style="margin-bottom:40px">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Données vérifiées le ${T.VERIFIED_ON}.</p>`;
 }
-function openSheet(i) { sheet = results[i]; render(); }
+function openSheet(i) { sheet = { kind: 'aid', r: results[i] }; render(); }
+function openSources() { sheet = { kind: 'sources' }; render(); }
 function closeSheet() { sheet = null; render(); }
-function sheetHtml(r) {
-const a = r.aid;
-const n = sources.indexOf(a) + 1;
+function sheetHtml(s) {
+const wrap = (title, body, foot) => `<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+<div class="grab"></div><div class="hd"><b>${title}</b><button class="x" aria-label="Fermer" onclick="closeSheet()">×</button></div>
+<div class="body">${body}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div></div>`;
+if (s.kind === 'sources') {
+return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16px">${sources.map((a, i) => `<a href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${T.VERIFIED_ON}</small></span></a>`).join('')}</div>`);
+}
+const r = s.r, a = r.aid, n = sources.indexOf(a) + 1;
 const sec = (l, h, body) => `<div class="sec"><div class="lab">${l}</div>${h ? `<div class="help">${h}</div>` : ''}${body}</div>`;
-return `<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(a.name)}">
-<div class="hd"><b>${esc(a.org)} · ${esc(a.name)}</b><button class="x" aria-label="Fermer" onclick="closeSheet()">×</button></div>
-<div class="body">
+const badge = r.status === 'yes' ? '<span class="stb ok">Éligible</span>' : r.status === 'later' ? '<span class="stb warn">À débloquer</span>' : '<span class="stb no">Pas pour ce projet</span>';
+return wrap(`${esc(a.org)} · ${SHORT[a.id] || esc(a.name)}`,
+`<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div></div>
 ${sec('Montant', '', `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`)}
 ${sec('Quand déposer', '', `<div class="val">${esc(r.when)}</div>`)}
+${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
 ${r.missing.length ? sec('Il te manque', '', `<ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
 ${sec('À vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
 ${sec('Pièces à fournir', '', `<ul>${a.pieces.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
-${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="info">[${n}] Source officielle vérifiée le ${T.VERIFIED_ON}. <a href="${a.link}" target="_blank" rel="noopener" style="text-decoration:underline">Lire le règlement.</a></div>`)}
-</div>
-<div class="ft"><a class="cta" href="${a.link}" target="_blank" rel="noopener">Ouvrir la page officielle${ARROW}</a></div>
-</div></div>`;
+${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="info">[${n}] Source officielle vérifiée le ${T.VERIFIED_ON}.</div>`)}`,
+`<a class="cta" href="${a.link}" target="_blank" rel="noopener">Ouvrir la page officielle${ARROW}</a>`);
 }
 function render() {
 const views = { home, s1, s2, s3, analyse, gate, login, privacy, res };
