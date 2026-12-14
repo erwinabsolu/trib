@@ -360,7 +360,7 @@ return `<div class="home" style="min-height:100vh;min-height:100dvh;display:flex
 <div class="pad hero">
 <div class="eyebrow">Financement musical</div>
 <h1>Quoi demander, quand et à qui pour <span style="background:#fff;padding:0 6px;border-radius:8px">ton EP</span>.</h1>
-<p class="lead">3 écrans de questions. À la fin, ton plan de financement.</p>
+<p class="lead">Tu réponds à quelques questions. À la fin, ton plan de financement.</p>
 </div>
 <button class="big" style="background:#0A0A0A;color:#fff;border-color:#0A0A0A;margin-bottom:12px" onclick="${account ? "go('res')" : 'startChat()'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>${account ? 'Voir mon plan' : 'Voir mes aides'}</b><span style="font-size:20px">↗</span></button>
 ${AVIS.map(([q, who, ctx]) => `<div class="quote">« ${q} »<small>${who} · ${ctx}</small></div>`).join('')}
