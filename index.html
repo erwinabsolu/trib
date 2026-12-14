@@ -450,6 +450,7 @@ const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.statu
 if (!sb) throw new Error('backend');
 const { error } = await sb.rpc('tribartist_save_lead', { p_email: email, p_phone: phone, p_profile: p, p_results: results, p_consent: true, p_source: location.hostname });
 if (error) throw error;
+try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
 account = { email };
 try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
 busy = false; screen = 'res'; render(); window.scrollTo(0, 0);
