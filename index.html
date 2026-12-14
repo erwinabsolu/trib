@@ -673,7 +673,35 @@ busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’es
 async function resave() {
 if (!sb || !account) return;
 const results = T.run(p, new Date()).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers }));
-try { await sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname, p_token: account.token }); } catch (e) {}
+try {
+const { data, error } = await sb.rpc('tribartist_save_lead', { p_email: account.email, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname, p_token: account.token });
+return !error && !!data;
+} catch (e) { return false; }
+}
+/* ---------- Modifier une caractéristique depuis Mon plan (enregistré en base) ---------- */
+function editField(id) { sheet = { kind: 'edit', id, val: JSON.parse(JSON.stringify(p[id])) }; render(); }
+function pickEdit(k) {
+const f = FLOW.find((x) => x.id === sheet.id), v = f.opts[k][0];
+if (f.multi) sheet.val = sheet.val.includes(v) ? sheet.val.filter((x) => x !== v) : sheet.val.concat(v);
+else sheet.val = v;
+render();
+}
+async function saveEdit() {
+const { id, val } = sheet;
+if (id === 'finance' && !val.length) return;
+p[id] = val;
+if (p.structure === 'none') { p.months = 0; p.invest = false; }
+if (p.months < 12) p.invest = false;
+save(); sheet = null; render();
+const ok = await resave();
+flash(ok ? 'Plan mis à jour' : 'Pas enregistré. Réessaie.');
+}
+function editSheetBody(s) {
+const f = FLOW.find((x) => x.id === s.id);
+if (s.id === 'titres') return `<div style="padding:24px 16px;display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" aria-label="Retirer un titre" onclick="sheet.val=Math.max(1,sheet.val-1);render()">−</button><b style="font-size:34px;min-width:60px;text-align:center">${s.val}</b><button class="sq" aria-label="Ajouter un titre" onclick="sheet.val=Math.min(40,sheet.val+1);render()">+</button></div>`;
+if (s.id === 'release') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
+const on = (v) => f.multi ? s.val.includes(v) : s.val === v;
+return `<div class="ig" style="margin:12px 16px 8px">${f.opts.map(([v, l], k) => `<button class="cell" onclick="pickEdit(${k})"><span class="tx"><b style="font-weight:500">${l}</b></span>${on(v) ? '<span style="font-weight:800">✓</span>' : ''}</button>`).join('')}</div>${f.multi ? '<div class="igf">Plusieurs choix possibles.</div>' : ''}`;
 }
 async function loadPlan() {
 if (!sb || !account) return;
@@ -812,22 +840,25 @@ return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button c
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
 <div class="igh">Ton projet</div>
 <div class="ig">
-${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "go('s1')" })}
-${cell({ title: 'Titres', value: String(p.titres), onclick: "go('s1')" })}
-${cell({ title: 'Sortie', value: rel, onclick: "go('s1')" })}
-${cell({ title: 'Disque', value: p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang === 1 ? 'er' : 'e'), onclick: "go('s1')" })}
+${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "editField('finance')" })}
+${cell({ title: 'Titres', value: String(p.titres), onclick: "editField('titres')" })}
+${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
+${cell({ title: 'Disque', value: p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang === 1 ? 'er' : 'e'), onclick: "editField('rang')" })}
 </div>
 <div class="igh">Ta structure</div>
 <div class="ig">
-${cell({ title: 'Structure', value: STRUCT[p.structure] + (p.structure !== 'none' ? (p.months >= 12 ? ', +12 mois' : p.months >= 6 ? ', 6-12 mois' : ', -6 mois') : ''), onclick: "go('s2')" })}
-${cell({ title: 'Distribution', value: DIST[p.distrib], onclick: "go('s2')" })}
-${cell({ title: 'Adhésions', value: p.members.length ? p.members.join(', ') : 'Aucune', onclick: "go('s2')" })}
+${cell({ title: 'Structure', value: STRUCT[p.structure], onclick: "editField('structure')" })}
+${p.structure !== 'none' ? cell({ title: 'Ancienneté', value: p.months >= 12 ? 'Plus de 12 mois' : p.months >= 6 ? '6 à 12 mois' : 'Moins de 6 mois', onclick: "editField('months')" }) : ''}
+${p.structure !== 'none' && p.months >= 12 ? cell({ title: 'Investi 30 000 € en prod', value: p.invest ? 'Oui' : 'Non', onclick: "editField('invest')" }) : ''}
+${cell({ title: 'Distribution', value: DIST[p.distrib], onclick: "editField('distrib')" })}
+${cell({ title: 'Adhésions', value: p.members.length ? p.members.join(', ') : 'Aucune', onclick: "editField('members')" })}
 </div>
 <div class="igh">Ton parcours</div>
 <div class="ig">
-${cell({ title: '10 titres en distribution pro', value: p.experience ? 'Oui' : 'Non', onclick: "go('s3')" })}
-${cell({ title: 'Entourage pro', value: p.entourage ? 'Oui' : 'Non', onclick: "go('s3')" })}
+${cell({ title: '10 titres en distribution pro', value: p.experience ? 'Oui' : 'Non', onclick: "editField('experience')" })}
+${cell({ title: 'Entourage pro', value: p.entourage ? 'Oui' : 'Non', onclick: "editField('entourage')" })}
 </div>
+<div class="igf">Touche une ligne pour la modifier. Ton plan est recalculé et enregistré tout de suite.</div>
 <div class="igh">Compte</div>
 <div class="ig">
 ${cell({ title: 'Email', value: account ? esc(account.email) : '', onclick: '' })}
@@ -845,6 +876,10 @@ function sheetHtml(s) {
 const wrap = (title, body, foot) => `<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
 <div class="grab"></div><div class="hd"><b>${title}</b><button class="x" aria-label="Fermer" onclick="closeSheet()">×</button></div>
 <div class="body">${body}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div></div>`;
+if (s.kind === 'edit') {
+const f = FLOW.find((x) => x.id === s.id);
+return wrap(f.q.replace(/ (Plusieurs choix possibles\.|Coche, puis valide\.)$/, ''), editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
+}
 if (s.kind === 'sources') {
 return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16px">${sources.map((a, i) => `<a href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${T.VERIFIED_ON}</small></span></a>`).join('')}</div>`);
 }
