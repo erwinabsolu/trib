@@ -281,18 +281,18 @@ pieces: ['Devis de réalisation détaillé', 'Extrait sonore de l’artiste', 'L
 {
 id: 'idf-forte-bourse', org: 'Île-de-France', name: 'FoRTE : bourse aux jeunes artistes',
 finance: ['enregistrement'], amount: '2 500 € par mois, jusqu’à 10 mois',
-when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true,
+when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true, ageMin: 18, ageMax: 30,
 deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
-toCheck: ['Avoir entre 18 et 30 ans', 'Être diplômé d’une école d’art ou de culture, ou d’une formation qualifiante', 'Résider en Île-de-France', 'Première œuvre professionnelle, réalisée en Île-de-France avec une structure d’accompagnement', 'Non cumulable avec une autre aide régionale'],
+toCheck: ['Être diplômé d’une école d’art ou de culture, ou d’une formation qualifiante', 'Résider en Île-de-France', 'Première œuvre professionnelle, réalisée en Île-de-France avec une structure d’accompagnement', 'Non cumulable avec une autre aide régionale'],
 where: 'mesdemarches.iledefrance.fr (contact : forte@iledefrance.fr)', link: 'https://www.iledefrance.fr/aides-et-appels-a-projets/fonds-regional-pour-les-talents-emergents-forte-bourse-aux-jeunes-artistes-2026',
 pieces: ['Liste complète dans l’appel à candidatures officiel (lien ci-dessous)']
 },
 {
 id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
 finance: ['enregistrement', 'promo'], amount: '80 % des dépenses max, plafond 50 000 €',
-when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true,
+when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true, ageMin: 18, ageMax: 30,
 deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
-toCheck: ['Avoir entre 18 et 30 ans', 'C’est une structure d’Île-de-France de plus de 2 ans, indépendante de toi, qui dépose', 'Elle t’accompagne pour ta première création professionnelle'],
+toCheck: ['C’est une structure d’Île-de-France de plus de 2 ans, indépendante de toi, qui dépose', 'Elle t’accompagne pour ta première création professionnelle'],
 where: 'mesdemarches.iledefrance.fr', link: 'https://www.iledefrance.fr/aides-et-appels-a-projets/fonds-regional-pour-les-talents-emergents-forte-subvention-aux-structures-2026',
 pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
 },
@@ -338,6 +338,13 @@ const DEPTS = { ara: [['63', 'Puy-de-Dôme'], ['autre', 'Un autre département']
 const DAY = 86400000;
 const fmt = (d) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const parseDay = (s) => new Date(s + 'T12:00:00');
+function ageOn(birth, d) {
+if (!birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) return null;
+const [y, m, j] = birth.split('-').map(Number);
+let a = d.getFullYear() - y;
+if (d.getMonth() + 1 < m || (d.getMonth() + 1 === m && d.getDate() < j)) a--;
+return a;
+}
 const MEMBER_LABEL = { SPPF: 'Adhérer à la SPPF', Adami: 'Être associé Adami', SACEM: 'Être membre SACEM', CNM: 'Faire affilier ta structure au CNM' };
 function evaluate(aid, p, today) {
 today = today || new Date();
@@ -346,6 +353,12 @@ const blockers = [];
 let when = aid.deadlineLabel;
 const release = p.release ? parseDay(p.release + '-01') : null;
 const released = release && release <= today;
+if (aid.ageMin || aid.ageMax) {
+const range = aid.ageMin && aid.ageMax ? 'de ' + aid.ageMin + ' à ' + aid.ageMax + ' ans' : aid.ageMax ? 'de ' + aid.ageMax + ' ans maximum' : 'à partir de ' + aid.ageMin + ' ans';
+const age = ageOn(p.birth, today);
+if (age === null) missing.push('Indiquer ta date de naissance (aide réservée aux artistes ' + range + ')');
+else if ((aid.ageMin && age < aid.ageMin) || (aid.ageMax && age > aid.ageMax)) blockers.push('Réservée aux artistes ' + range + ' (tu as ' + age + ' ans)');
+}
 if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 if (release) {
 if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ton projet est déjà sorti');
@@ -384,10 +397,11 @@ return { aid, status, missing, blockers, when };
 function applicable(p) {
 return AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)) && (!a.region || a.region === p.region) && (!a.dept || a.dept === p.dept));
 }
+function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, applicable, evaluate, run, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, applicable, needsAge, ageOn, evaluate, run, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -525,6 +539,7 @@ const FLOW = [
 { id: 'region', q: 'Tu es basé dans quelle région ? Certaines aides sont réservées à un territoire.', opts: T.REGIONS },
 { id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
+{ id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
 { id: 'rang', q: 'C’est ton combientième disque ?', opts: [[1, '1er'], [2, '2e'], [3, '3e'], [4, '4e ou plus']] },
@@ -539,7 +554,7 @@ const FLOW = [
 Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
 function startChat(pre) {
-p = { region: '', dept: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+p = { region: '', dept: '', birth: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
 chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
 screen = 'chat'; sheet = null; render();
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
@@ -578,6 +593,17 @@ const vals = none ? [] : chat.sel.map((k) => f.opts[k][0]);
 if (!none && !vals.length) return;
 p[f.id] = vals; meSay(none ? f.none : chat.sel.map((k) => f.opts[k][1]).join(', ')); save(); nextQ();
 }
+function validBirth(v) {
+if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return false;
+const age = T.ageOn(v, new Date());
+return age !== null && age >= 10 && age <= 100;
+}
+const fmtBirth = (v) => v ? v.split('-').reverse().join('/') : 'À renseigner';
+const todayIso = () => new Date().toISOString().slice(0, 10);
+function answerDate(v) {
+if (!validBirth(v)) { flash('Entre une date de naissance valide'); return; }
+p.birth = v; meSay(fmtBirth(v)); save(); nextQ();
+}
 function answerMonth(v) {
 p.release = v || '';
 meSay(v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date'); save(); nextQ();
@@ -613,6 +639,7 @@ if (chat.phase === 'gate') return `<div class="form-bub">${gateForm()}</div>`;
 if (chat.phase !== 'q' || chat.step < 0) return '';
 const f = FLOW[chat.step];
 const an = chat.qrAnim === chat.step ? ' still' : (chat.qrAnim = chat.step, '');
+if (f.date) return `<div class="qr${an}"><input id="bd" class="field" type="date" min="1926-01-01" max="${todayIso()}" style="flex:1 1 100%"><button class="chip on" onclick="answerDate(document.getElementById('bd').value)">Valider</button></div>`;
 if (f.month) return `<div class="qr${an}"><input id="mo" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
 if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}<button class="chip on" ${chat.sel.length ? '' : 'disabled style="opacity:.35"'} onclick="validateMulti(false)">Valider</button></div>`;
 return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip" onclick="answer(${k})">${l}</button>`).join('')}</div>`;
@@ -630,7 +657,7 @@ ${chatControls()}
 </div>`;
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
-const RULE_KEYS = ['region', 'dept', 'until', 'titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
+const RULE_KEYS = ['region', 'dept', 'ageMax', 'until', 'titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
 function criteriaCount(aid) { return RULE_KEYS.filter((k) => aid[k] !== undefined && aid[k] !== 0 && aid[k] !== 'none').length; }
 function analysisSteps() {
 const aids = T.applicable(p);
@@ -766,6 +793,7 @@ render();
 async function saveEdit() {
 const { id, val } = sheet;
 if (id === 'finance' && !val.length) return;
+if (id === 'birth' && !validBirth(val)) { flash('Entre une date de naissance valide'); return; }
 p[id] = val;
 if (!T.DEPTS[p.region]) p.dept = '';
 if (id === 'region' && T.DEPTS[p.region] && !T.DEPTS[p.region].some(([v]) => v === p.dept)) p.dept = 'autre';
@@ -777,6 +805,7 @@ flash(ok ? 'Plan mis à jour' : 'Pas enregistré. Réessaie.');
 }
 function editSheetBody(s) {
 const f = FLOW.find((x) => x.id === s.id);
+if (s.id === 'birth') return `<div style="padding:16px"><input class="field" type="date" min="1926-01-01" max="${todayIso()}" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Demandée parce qu’une des aides qui te concernent est réservée à une tranche d’âge.</div></div>`;
 if (s.id === 'titres') return `<div style="padding:24px 16px;display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" aria-label="Retirer un titre" onclick="sheet.val=Math.max(1,sheet.val-1);render()">−</button><b style="font-size:34px;min-width:60px;text-align:center">${s.val}</b><button class="sq" aria-label="Ajouter un titre" onclick="sheet.val=Math.min(40,sheet.val+1);render()">+</button></div>`;
 if (s.id === 'release') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
 const on = (v) => f.multi ? s.val.includes(v) : s.val === v;
@@ -968,6 +997,7 @@ return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button c
 <div class="ig">
 ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [, 'À renseigner'])[1], onclick: "editField('region')" })}
 ${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
+${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "editField('finance')" })}
 ${cell({ title: 'Titres', value: String(p.titres), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
@@ -1007,7 +1037,7 @@ const wrap = (title, body, foot) => `<div class="scrim" onclick="if(event.target
 <div class="body">${body}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div></div>`;
 if (s.kind === 'edit') {
 const f = FLOW.find((x) => x.id === s.id);
-return wrap(f.q.replace(/ (Plusieurs choix possibles\.|Coche, puis valide\.)$/, ''), editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
+return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
 if (s.kind === 'pw') {
 return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label>${pwField('npw', '', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72"')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
