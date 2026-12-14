@@ -277,8 +277,64 @@ deadlineLabel: 'Avant le tournage : la vidéo se fait après la commission. Date
 toCheck: ['Vidéo promo de 15 min max, sans titre complet', 'Réalisateur professionnel immatriculé', '1 aide par structure et par an', 'Ouvre ton compte ADEL au moins 3 jours ouvrés avant la date limite'],
 where: 'Espace ADEL (adel.spedidam.fr)', link: 'https://www.spedidam.fr/aides-aux-projets/nos-programmes/aide-a-la-promotion-par-limage/',
 pieces: ['Devis de réalisation détaillé', 'Extrait sonore de l’artiste', 'Lien vers un extrait vidéo de l’artiste', 'Lien vers une réalisation du réalisateur', 'Formats prévus (EPK, pastille, teaser…)']
+},
+{
+id: 'idf-forte-bourse', org: 'Île-de-France', name: 'FoRTE : bourse aux jeunes artistes',
+finance: ['enregistrement'], amount: '2 500 € par mois, jusqu’à 10 mois',
+when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true,
+deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
+toCheck: ['Avoir entre 18 et 30 ans', 'Être diplômé d’une école d’art ou de culture, ou d’une formation qualifiante', 'Résider en Île-de-France', 'Première œuvre professionnelle, réalisée en Île-de-France avec une structure d’accompagnement', 'Non cumulable avec une autre aide régionale'],
+where: 'mesdemarches.iledefrance.fr (contact : forte@iledefrance.fr)', link: 'https://www.iledefrance.fr/aides-et-appels-a-projets/fonds-regional-pour-les-talents-emergents-forte-bourse-aux-jeunes-artistes-2026',
+pieces: ['Liste complète dans l’appel à candidatures officiel (lien ci-dessous)']
+},
+{
+id: 'idf-forte-structure', org: 'Île-de-France', name: 'FoRTE : subvention à la structure qui t’accompagne',
+finance: ['enregistrement', 'promo'], amount: '80 % des dépenses max, plafond 50 000 €',
+when: 'none', rangMax: 1, structure: false, region: 'idf', closed: true,
+deadlineLabel: 'FoRTE #10 fermé le 30/11/2026. Session 2027 pas encore publiée',
+toCheck: ['Avoir entre 18 et 30 ans', 'C’est une structure d’Île-de-France de plus de 2 ans, indépendante de toi, qui dépose', 'Elle t’accompagne pour ta première création professionnelle'],
+where: 'mesdemarches.iledefrance.fr', link: 'https://www.iledefrance.fr/aides-et-appels-a-projets/fonds-regional-pour-les-talents-emergents-forte-subvention-aux-structures-2026',
+pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
+},
+{
+id: 'naq-labels', org: 'Nouvelle-Aquitaine', name: 'Édition et production phonographiques : labels indépendants',
+finance: ['enregistrement'], amount: 'Taux non indiqué sur la fiche régionale (15 %, 30 % pour les PME selon infogreffe)',
+when: 'none', structure: true, region: 'naq', until: '2027-01-05',
+deadlineLabel: 'Date limite : 05/01/2027. Décision fin du 1er semestre 2027',
+toCheck: ['Label inscrit au RCS en Nouvelle-Aquitaine, ou association avec siège en Nouvelle-Aquitaine et plus d’1 an d’existence', 'À jour de tes obligations sociales et fiscales'],
+where: 'egf.nouvelle-aquitaine.pro (contact : musiquesactuelles@nouvelle-aquitaine.fr, 05 57 57 02 58)', link: 'https://les-aides.nouvelle-aquitaine.fr/gda-fiche-pdf/318',
+pieces: ['Liste complète dans la fiche officielle de la Région (lien ci-dessous)']
+},
+{
+id: 'aura-emergence', org: 'Auvergne-Rhône-Alpes', name: 'Accompagnement d’artistes et groupes émergents',
+finance: ['enregistrement', 'promo', 'clip'], amount: '10 000 € max, aides publiques ≤ 80 % des coûts',
+when: 'none', structure: true, structureMonths: 12, member: 'CNM', region: 'ara', closed: true,
+deadlineLabel: '2026 : date limite passée (11/05/2026). 2027 pas encore publié',
+toCheck: ['La structure qui t’accompagne pendant 1 an dépose (diffusion ou production), basée en Auvergne-Rhône-Alpes', 'Toi aussi tu es basé en Auvergne-Rhône-Alpes'],
+where: 'Espace pro CNM (monespace.cnm.fr)', link: 'https://cnm.fr/wp-content/uploads/2025/05/AURA_AAP_2026_emergence-1.pdf',
+pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
+},
+{
+id: 'pdd-disco', org: 'Puy-de-Dôme', name: 'Aide à la production discographique',
+finance: ['enregistrement'], amount: 'Forfait de 1 600 €',
+when: 'none', titresMin: 3, structure: true, region: 'ara', dept: '63',
+deadlineLabel: 'Pas de date limite. Décision en commission permanente du Département',
+toCheck: ['Musiciens professionnels (payés en cachets), groupe stable depuis plus de 2 ans', '10 concerts payés sur les 2 dernières années', 'Siège de ta structure dans le Puy-de-Dôme', 'Sortie en CD ou vinyle, enregistrée en conditions professionnelles', '2 aides maximum par artiste', 'Règlement voté en 2015 : confirme auprès du Département qu’il s’applique toujours'],
+where: 'Courrier au Président du Département, Service Subventions Culture Sport, 24 rue Saint-Esprit, 63033 Clermont-Ferrand Cedex 1', link: 'https://www.puy-de-dome.fr/fileadmin/user_upload/guideaide/pdf/948.pdf',
+pieces: ['Liste complète dans le guide des aides du Département (lien ci-dessous)']
+},
+{
+id: 'nor-video', org: 'Normandie', name: 'Soutien à la production de vidéomusiques',
+finance: ['clip', 'promo'], amount: '80 % du coût max, plafond 10 000 €',
+when: 'none', titresMin: 4, structure: true, member: 'CNM', region: 'nor', closed: true,
+deadlineLabel: 'Dépôts 2026 passés (16/03 et 15/06/2026). Dernière année du contrat de filière : 2027 pas encore publié',
+toCheck: ['Label ou producteur de spectacles (licence 2) qui a déjà sorti et vendu un EP ou un album', 'Structure établie et active en Normandie', 'Tu gères les droits audiovisuels du clip', 'Clip tiré d’un EP de 4 titres minimum ou d’un album'],
+where: 'Espace pro CNM (monespace.cnm.fr), aide au montage : NORMA', link: 'https://cnm.fr/wp-content/uploads/2025/05/Production-videomusiques.pdf',
+pieces: ['Liste complète dans l’appel à projets officiel (lien ci-dessous)']
 }
 ];
+const REGIONS = [['ara', 'Auvergne-Rhône-Alpes'], ['bfc', 'Bourgogne-Franche-Comté'], ['bre', 'Bretagne'], ['cvl', 'Centre-Val de Loire'], ['cor', 'Corse'], ['ge', 'Grand Est'], ['hdf', 'Hauts-de-France'], ['idf', 'Île-de-France'], ['nor', 'Normandie'], ['naq', 'Nouvelle-Aquitaine'], ['occ', 'Occitanie'], ['pdl', 'Pays de la Loire'], ['pac', 'Provence-Alpes-Côte d’Azur'], ['om', 'Outre-mer']];
+const DEPTS = { ara: [['63', 'Puy-de-Dôme'], ['autre', 'Un autre département']] };
 const DAY = 86400000;
 const fmt = (d) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const parseDay = (s) => new Date(s + 'T12:00:00');
@@ -290,7 +346,7 @@ const blockers = [];
 let when = aid.deadlineLabel;
 const release = p.release ? parseDay(p.release + '-01') : null;
 const released = release && release <= today;
-if (aid.rangMax && p.rang > aid.rangMax) blockers.push('Réservée aux 3 premiers disques');
+if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 if (release) {
 if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ton projet est déjà sorti');
 if (aid.when === 'before90') {
@@ -311,6 +367,7 @@ else if (release && !released) blockers.push('Aucune date de dépôt CNM avant t
 if (aid.deadline && (parseDay(aid.deadline) < today || (aid.when === 'after' && release && release > parseDay(aid.deadline)))) {
 when = (aid.when === 'after' && release ? when.split('. ')[0] + '. ' : '') + 'Prochaine commission SPPF pas encore publiée';
 }
+if (aid.until && parseDay(aid.until) < today) when = 'Date limite du ' + fmt(parseDay(aid.until)) + ' passée. Prochaine session pas encore publiée';
 if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
 }
@@ -324,11 +381,13 @@ if (aid.invest && !p.invest) missing.push('30 000 € investis en production l�
 const status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
 return { aid, status, missing, blockers, when };
 }
-function run(p, today) {
-const wanted = AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)));
-return wanted.map((a) => evaluate(a, p, today));
+function applicable(p) {
+return AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)) && (!a.region || a.region === p.region) && (!a.dept || a.dept === p.dept));
 }
-const api = { AIDS, evaluate, run, VERIFIED_ON };
+function run(p, today) {
+return applicable(p).map((a) => evaluate(a, p, today));
+}
+const api = { AIDS, REGIONS, DEPTS, applicable, evaluate, run, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -463,6 +522,8 @@ ${foot('Lancer l’analyse', 'analyse')}`;
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
 const FLOW = [
+{ id: 'region', q: 'Tu es basé dans quelle région ? Certaines aides sont réservées à un territoire.', opts: T.REGIONS },
+{ id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
@@ -475,13 +536,14 @@ const FLOW = [
 { id: 'entourage', q: 'Un pro peut te recommander ? Manager, éditeur, tourneur, salle ou dispositif d’accompagnement.', opts: [[true, 'Oui'], [false, 'Non']] },
 { id: 'invest', q: 'Ta structure a investi au moins 30 000 € en production l’an dernier (ou 50 000 € sur 3 ans) ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && p.months >= 12 }
 ];
+Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
 function startChat(pre) {
-p = { finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+p = { region: '', dept: '', finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
 chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
 screen = 'chat'; sheet = null; render();
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
-if (preLabel) { p.finance = [pre]; meSay(preLabel); chat.step = 0; save(); }
+if (preLabel) { p.finance = [pre]; chat.prefin = true; meSay(preLabel); save(); }
 botSay(preLabel ? 'OK. Je vais te dire quelles aides tu peux demander, quand déposer et quoi préparer. Tu réponds avec les boutons.' : 'Salut. Je vais te dire quelles aides tu peux demander pour ton projet, quand déposer et quoi préparer. Tu réponds avec les boutons.', nextQ);
 }
 function botSay(html, then, delay) {
@@ -500,7 +562,7 @@ if (m.shown >= words.length) { clearInterval(t); m.words = null; chat.streaming 
 function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
 function nextQ() {
 let i = chat.step + 1;
-while (i < FLOW.length && FLOW[i].when && !FLOW[i].when()) i++;
+while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (FLOW[i].id === 'finance' && chat.prefin))) i++;
 if (i >= FLOW.length) return chatAnalyse();
 chat.step = i; chat.sel = [];
 botSay(FLOW[i].q);
@@ -568,10 +630,10 @@ ${chatControls()}
 </div>`;
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
-const RULE_KEYS = ['titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
+const RULE_KEYS = ['region', 'dept', 'until', 'titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
 function criteriaCount(aid) { return RULE_KEYS.filter((k) => aid[k] !== undefined && aid[k] !== 0 && aid[k] !== 'none').length; }
 function analysisSteps() {
-const aids = T.AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)));
+const aids = T.applicable(p);
 const steps = [{ t: 'Lecture de ton profil', s: `${p.titres} titres · ${p.release ? 'sortie ' + p.release.split('-').reverse().join('/') : 'date de sortie libre'} · ${p.structure === 'none' ? 'sans structure' : 'avec structure'}` }];
 aids.forEach((a) => steps.push({ t: `${a.org} · ${a.name}`, s: `${criteriaCount(a)} critère${criteriaCount(a) > 1 ? 's' : ''} du règlement officiel comparé${criteriaCount(a) > 1 ? 's' : ''}`, n: criteriaCount(a) }));
 steps.push({ t: 'Calcul de ton calendrier de dépôt', s: 'Dates officielles et délais par rapport à ta sortie' });
@@ -690,6 +752,8 @@ async function saveEdit() {
 const { id, val } = sheet;
 if (id === 'finance' && !val.length) return;
 p[id] = val;
+if (!T.DEPTS[p.region]) p.dept = '';
+if (id === 'region' && T.DEPTS[p.region] && !T.DEPTS[p.region].some(([v]) => v === p.dept)) p.dept = 'autre';
 if (p.structure === 'none') { p.months = 0; p.invest = false; }
 if (p.months < 12) p.invest = false;
 save(); sheet = null; render();
@@ -796,17 +860,19 @@ return `${topBar(0, 'gate')}
 }
 /* ---------- Mon plan : profil mobile, listes groupées type iOS ---------- */
 let results = [], sources = [], tab = 'yes';
-const ORG_COLOR = { SPPF: '#2563EB', Adami: '#DB2777', SACEM: '#111827', CNM: '#059669', Spedidam: '#EA580C' };
+const ORG_COLOR = { SPPF: '#2563EB', Adami: '#DB2777', SACEM: '#111827', CNM: '#059669', Spedidam: '#EA580C', 'Île-de-France': '#7C3AED', 'Nouvelle-Aquitaine': '#0891B2', 'Auvergne-Rhône-Alpes': '#65A30D', 'Puy-de-Dôme': '#B45309', Normandie: '#BE123C' };
+const ORG_ABBR = { 'Île-de-France': 'IDF', 'Nouvelle-Aquitaine': 'NA', 'Auvergne-Rhône-Alpes': 'RA', 'Puy-de-Dôme': '63', Normandie: 'NO' };
 const SHORT = {
 'sppf-enregistrement': 'Enregistrement EP / album', 'sppf-promo': 'Promotion-marketing', 'sppf-video': 'Vidéomusique',
-'adami-2d3d': 'Production et promotion', 'sacem-autoprod': 'Autoproduction', 'cnm-phono': 'Production phonographique', 'spedidam-image': 'Promotion par l’image'
+'adami-2d3d': 'Production et promotion', 'sacem-autoprod': 'Autoproduction', 'cnm-phono': 'Production phonographique', 'spedidam-image': 'Promotion par l’image',
+'idf-forte-bourse': 'FoRTE bourse', 'idf-forte-structure': 'FoRTE structure', 'naq-labels': 'Labels indépendants', 'aura-emergence': 'Artistes émergents', 'pdd-disco': 'Production discographique', 'nor-video': 'Vidéomusiques'
 };
 const CHEV = '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#C4C4C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const FIN = { enregistrement: 'Enregistrement', promo: 'Promo', clip: 'Clip' };
 const STRUCT = { none: 'Aucune', asso: 'Association', soc: 'Société' };
 const DIST = { agg: 'Agrégateur', pro: 'Distributeur pro', none: 'Aucune' };
-function ico(org) { return `<span class="ico" style="background:${ORG_COLOR[org] || '#111827'}">${org.slice(0, 2).toUpperCase()}</span>`; }
+function ico(org) { return `<span class="ico" style="background:${ORG_COLOR[org] || '#111827'}">${ORG_ABBR[org] || org.slice(0, 2).toUpperCase()}</span>`; }
 function cell({ icon = '', title, sub = '', value = '', onclick = '', danger = false, href = '' }) {
 const inner = `${icon}<span class="tx"><b${danger ? ' style="color:#DC2626"' : ''}>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${value ? `<span class="val">${value}</span>` : ''}${danger ? '' : CHEV}`;
 if (!href && !onclick && !danger) return `<div class="cell" style="cursor:default">${inner.replace(CHEV, '')}</div>`;
@@ -840,6 +906,8 @@ return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button c
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
 <div class="igh">Ton projet</div>
 <div class="ig">
+${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [, 'À renseigner'])[1], onclick: "editField('region')" })}
+${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', '), onclick: "editField('finance')" })}
 ${cell({ title: 'Titres', value: String(p.titres), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
