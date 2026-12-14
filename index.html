@@ -144,6 +144,20 @@ footer{padding:24px 16px 32px}
 .avatar{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,#F6DDEA,#DCE4F7);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#0A0A0A}
 .pname{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px}
 .pmail{font-size:15px;color:#6B7280}
+.rv{position:fixed;inset:0;z-index:50;background:#0A0A0A;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.rvbar{display:flex;gap:6px}.rvbar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+.rvbar i.on{background:#fff}.rvbar i.cur::after{content:'';position:absolute;inset:0;background:#fff;transform-origin:left;animation:rvfill 2.6s linear forwards}
+@keyframes rvfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rvskip{align-self:flex-end;margin-top:12px;background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:15px;cursor:pointer}
+.rvc{flex:1;display:flex;flex-direction:column;justify-content:center;animation:rvin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rvin{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.rvk{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.55)}
+.rvbig{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1;margin:14px 0 18px;animation:rvin .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.rvof{font-size:34px;letter-spacing:-.8px;color:rgba(255,255,255,.45)}
+.rvt{font-size:22px;font-weight:600;line-height:1.35;animation:rvin .7s .35s cubic-bezier(.2,.8,.2,1) both}
+.rvhint{text-align:center;font-size:14px;color:rgba(255,255,255,.45)}
+.rv .rvcta{background:#fff;color:#0A0A0A}.rv .rvcta svg{stroke:#0A0A0A}
+@media (prefers-reduced-motion:reduce){.rvc,.rvbig,.rvt{animation:none}.rvbar i.cur::after{animation:none}}
 .hero{margin:8px 16px 0;background:#fff;border-radius:22px;padding:22px 18px 14px}
 .hbig{font-size:46px;font-weight:800;letter-spacing:-1.6px;line-height:1}
 .hbig span{font-size:24px;color:#9CA3AF;font-weight:700;letter-spacing:-.4px}
@@ -464,6 +478,18 @@ function budgetFor(base, p) {
 if (p['bud_' + base]) return BUDGETS[p['bud_' + base]] || null;
 return p.finance.length === 1 && p.finance[0] === base ? BUDGETS[p.budget] || null : null;
 }
+function share(aid, p) {
+const e = aid.est;
+if (!e) return null;
+const base = e.base || (p.finance.length === 1 ? p.finance[0] : null);
+if (!base) return null;
+const b = budgetFor(base, p);
+if (!b) return null;
+const lab = 'ton budget ' + FIN_LABEL[base];
+if (e.rate && !e.fixed) return 'jusqu’à ' + Math.round(e.rate * 100) + ' % de ' + lab;
+if (e.fixed && b[1] !== null) return e.fixed >= b[1] ? 'autant que ' + lab + ' (' + eur(b[0]).replace(' €', '') + ' à ' + eur(b[1]) + ')' : 'l’équivalent d’au moins ' + Math.round(e.fixed / b[1] * 100) + ' % de ' + lab;
+return null;
+}
 function estimate(aid, p) {
 const e = aid.est;
 if (!e) return null;
@@ -523,7 +549,7 @@ const a = r.aid, d = r.deposit && r.deposit.date;
 if (r.status === 'later' && r.missing.some((m) => !DOABLE.test(m))) return;
 const dep = r.deposit || {};
 if (r.status === 'wait' || (r.status === 'later' && !d && !dep.open && !dep.external)) {
-r.missing.forEach((m) => { const cur = pre.get(m); if (cur) cur.aids.push(short(a)); else pre.set(m, { kind: 'pre', date: null, title: toDo(m), aids: [short(a)], late: false }); });
+r.missing.forEach((m) => { const cur = pre.get(m); if (cur) { cur.aids.push(short(a)); cur.ids.push(a.id); } else pre.set(m, { kind: 'pre', date: null, title: toDo(m), aids: [short(a)], ids: [a.id], late: false }); });
 out.push({ kind: 'wait', date: null, title: 'Dates 2027 à venir : ' + short(a), detail: 'L’organisme n’a pas encore publié son calendrier. ' + (r.missing.length ? 'Fais les étapes avant pour être prêt.' : 'Tu coches les conditions.'), aid: a.id });
 return;
 }
@@ -531,8 +557,8 @@ r.missing.forEach((m) => {
 const lead = LEAD[m] || 0;
 const by = d ? new Date(d.getTime() - lead * DAY) : null;
 const cur = pre.get(m);
-if (!cur) pre.set(m, { kind: 'pre', date: by && by < today ? today : by, title: toDo(m), aids: [short(a)], late: !!(by && by < today) });
-else { cur.aids.push(short(a)); if (by && (!cur.date || by < cur.date)) { cur.date = by < today ? today : by; cur.late = cur.late || by < today; } }
+if (!cur) pre.set(m, { kind: 'pre', date: by && by < today ? today : by, title: toDo(m), aids: [short(a)], ids: [a.id], late: !!(by && by < today) });
+else { cur.aids.push(short(a)); cur.ids.push(a.id); if (by && (!cur.date || by < cur.date)) { cur.date = by < today ? today : by; cur.late = cur.late || by < today; } }
 });
 if (d) out.push({ kind: 'deposit', date: d, end: r.deposit.end || null, title: (r.deposit.after ? 'Déposer après ta sortie : ' : 'Déposer : ') + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (r.status === 'later' ? 'Seulement si tu as fait les étapes avant.' : r.verify.length ? 'Vérifie d’abord : ' + r.verify.join(', ').replace(/^./, (c) => c.toLowerCase()) + '.' : 'Tu coches les conditions.'), aid: a.id, ready: r.status === 'yes' });
 else if (dep.open || dep.external) out.push({ kind: 'deposit', date: null, title: 'Déposer : ' + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (dep.external ? dep.label + '.' : dep.label + '.') + (r.status === 'later' ? ' Seulement si tu as fait les étapes avant.' : ''), aid: a.id, ready: r.status === 'yes' });
@@ -546,7 +572,7 @@ clipOut.aids.push(short(a));
 if (a.depositBeforeShoot && d) out.push({ kind: 'warn', date: d, title: 'Ne tourne pas ton clip avant d’avoir déposé ton dossier complet', detail: 'Dépôt au plus tard le ' + fmt(d) + ' pour ' + short(a) + '.', aid: a.id });
 });
 if (clipOut) out.push({ kind: 'warn', date: clipOut.date, title: 'Ne sors pas ton clip avant le ' + fmt(clipOut.until), detail: 'Sinon tu perds : ' + clipOut.aids.join(', ') + '.' });
-pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail: 'Pour : ' + v.aids.join(', ') + (v.late ? '. Attention, c’est déjà juste : fais-le tout de suite.' : ''), late: v.late }));
+pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail: 'Pour : ' + v.aids.join(', ') + (v.late ? '. Attention, c’est déjà juste : fais-le tout de suite.' : ''), late: v.late, aid: v.ids[0] }));
 const rank = { pre: 0, warn: 1, deposit: 2, wait: 3 };
 return out.sort((x, y) => (x.date ? 0 : 1) - (y.date ? 0 : 1) || (x.date && y.date ? x.date - y.date : 0) || rank[x.kind] - rank[y.kind]);
 }
@@ -580,7 +606,7 @@ function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, share, estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -787,9 +813,8 @@ function previewHtml(left) {
 track('preview_view');
 const rs = T.run(p, new Date());
 const reg = (T.REGIONS.find(([v]) => v === p.region) || [, ''])[1];
-const top = rs.slice().sort((x, y) => maxOf(y.aid).n - maxOf(x.aid).n).slice(0, 3);
-const when = (r) => r.deposit && r.deposit.date ? 'prochain dépôt le ' + T.fmt(r.deposit.date) : r.aid.closed ? 'dates 2027 à venir' : 'dépôt possible toute l’année';
-return `Il existe <b>${rs.length} aide${rs.length > 1 ? 's' : ''}</b> pour ton projet${reg ? ' en ' + esc(reg) : ''}. Les plus grosses :<ul style="margin:8px 0;padding-left:18px">${top.map((r) => `<li><b>${esc(r.aid.org)}</b> : ${esc(maxOf(r.aid).t)}, ${when(r)}</li>`).join('')}</ul>Encore ${left} question${left > 1 ? 's' : ''} pour savoir lesquelles tu peux vraiment demander.`;
+const orgs = [...new Set(rs.map((r) => r.aid.org))];
+return `Il existe <b>${rs.length} aide${rs.length > 1 ? 's' : ''} officielle${rs.length > 1 ? 's' : ''}</b> pour ton projet${reg ? ' en ' + esc(reg) : ''}, chez ${esc(orgs.join(', ').replace(/, ([^,]*)$/, ' et $1'))}.<br><br>Voyons lesquelles sont pour toi. Encore ${left} question${left > 1 ? 's' : ''}.`;
 }
 function answer(k) {
 const f = FLOW[chat.step], [v, label] = f.opts[k];
@@ -831,8 +856,8 @@ clearInterval(t);
 const r = T.run(p, new Date());
 const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length, wait = r.filter((x) => x.status === 'wait').length;
 const sum = `J’ai trouvé <b>${yes + later + wait} aide${yes + later + wait > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer${wait ? `, ${wait} en attente des dates 2027` : ''}.`;
-if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('plan_view'); setTimeout(() => go('res'), 700); }), 400);
+if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; reveal = { step: 0 }; resave().then(() => go('res')); }), 400); return; }
+setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('plan_view'); reveal = { step: 0 }; setTimeout(() => go('res'), 700); }), 400);
 }
 }, 220);
 });
@@ -1233,11 +1258,53 @@ const tone = (a) => a.kind === 'warn' ? '#B91C1C' : a.kind === 'wait' ? '#6B7280
 const row = (a) => `<div class="cell" style="cursor:default;align-items:flex-start"><span style="flex:0 0 26px;height:26px;border-radius:999px;background:${a.kind === 'warn' ? '#FEE2E2' : '#F3F4F6'};color:${tone(a)};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-top:2px">${ACT_ICON[a.kind]}</span><span class="tx"><small style="font-weight:700;color:${a.date ? '#0A0A0A' : '#9CA3AF'}">${day(a.date)}</small><b style="color:${tone(a)}">${esc(a.title)}</b><small>${esc(a.detail)}</small></span></div>`;
 const list = allActs ? rest : rest.slice(0, 5);
 return `<div class="igh">Ta prochaine action</div>
-<div class="ig" style="padding:18px 16px;${first.kind === 'warn' ? 'border:2px solid #FCA5A5' : ''}"><div style="font-size:13px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">${first.date ? 'Avant le ' + T.fmt(first.date) : 'Dès que possible'}</div><div style="font-size:20px;font-weight:800;line-height:1.25;margin:6px 0;color:${tone(first)}">${esc(first.title)}</div><div style="font-size:15px;color:#4B5563;line-height:1.45">${esc(first.detail)}</div></div>
+<div class="ig" style="padding:18px 16px;${first.kind === 'warn' ? 'border:2px solid #FCA5A5' : ''}"><div style="font-size:13px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">${first.date ? 'Avant le ' + T.fmt(first.date) : 'Dès que possible'}</div><div style="font-size:20px;font-weight:800;line-height:1.25;margin:6px 0;color:${tone(first)}">${esc(first.title)}</div><div style="font-size:15px;color:#4B5563;line-height:1.45">${esc(first.detail)}</div>${first.aid && first.kind !== 'warn' ? `<button class="cta" style="margin-top:14px" onclick="openAid('${first.aid}')">${first.kind === 'pre' ? 'Voir la démarche' : first.kind === 'deposit' ? 'Préparer mon dossier' : 'Voir l’aide'}${ARROW}</button>` : ''}</div>
 ${rest.length ? `<div class="igh">Ensuite</div><div class="ig">${list.map(row).join('')}${rest.length > 5 ? `<button class="cell" onclick="allActs=!allActs;render()"><span class="tx"><b style="font-weight:600">${allActs ? 'Voir moins' : 'Voir les ' + rest.length + ' actions'}</b></span></button>` : ''}</div>` : ''}
 <div class="igf">Ton calendrier est recalculé dès que tu modifies ton projet en bas de page.</div>`;
 }
+/* Révélation en 3 temps : le résultat, l'info inattendue, ce que ça rend possible. Faits calculés uniquement. */
+let reveal = null, revealTimer = null;
+function revealNext() {
+clearTimeout(revealTimer);
+if (!reveal) return;
+if (reveal.step >= 2) { reveal = null; render(); window.scrollTo(0, 0); return; }
+reveal.step++; render();
+}
+function revealCards() {
+const rs = T.run(p, new Date()), today = new Date();
+const open = rs.filter((r) => r.status !== 'no'), closed = rs.filter((r) => r.status === 'no');
+const what = p.finance.map((f) => FIN_PH[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const reg = (T.REGIONS.find(([v]) => v === p.region) || [])[1];
+const s = (n) => n > 1 ? 's' : '';
+const hi = (r) => (r.estimate && (r.estimate.hi || r.estimate.lo)) || 0;
+const best = open.slice().sort((a, b) => hi(b) - hi(a))[0];
+const w = T.whatIf(p, today);
+const mo = (v) => { const [y, m] = v.split('-'); return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+m - 1] + ' ' + y; };
+const c1 = { k: 'Ton résultat', big: `<span class="rvn" data-to="${open.length}">0</span><span class="rvof"> sur ${rs.length}</span>`, t: `aide${s(rs.length)} officielle${s(rs.length)} pour ${what}${reg ? (p.region === 'om' ? ' en Outre-mer' : ' en ' + reg) : ''} ${open.length > 1 ? 'sont accessibles' : 'est accessible'} pour toi.` };
+let c2;
+if (w) c2 = { k: 'Ce que tu ne savais pas', big: `+${w.recovered.length}`, t: `${w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${w.recovered.length} aide${s(w.recovered.length)} : ${w.recovered.map(nameAmt).join(', ')}. Avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${mo(w.value)}, tu les récupères.` };
+else if (closed.length) { const c = {}; closed.forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; }); const [why, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; c2 = { k: 'Ce que tu ne savais pas', big: `${n}`, t: `aide${s(n)} fermée${s(n)} pour toi. ${esc(why.replace(' : ', '. ').replace(/\. (.)/, (m, x) => '. ' + x.toUpperCase()))}.` }; }
+else c2 = { k: 'Ce que tu ne savais pas', big: `${rs.length}`, t: `Aucune porte fermée : toutes les aides pour ton projet restent possibles.` };
+let c3;
+if (best) { const sh = T.share(best.aid, p); c3 = { k: 'Ce que ça rend possible', big: esc(best.estimate ? best.estimate.text.replace(/^Jusqu.à /, '') : best.aid.org), t: `${esc(best.aid.org)} · ${SHORT[best.aid.id] || esc(best.aid.name)}${sh ? ` : ${sh}` : best.estimate ? ' pour ton projet' : ''}. Ta première étape t’attend dans ton plan.` }; }
+else c3 = { k: 'La suite', big: '0', t: 'Rien n’est ouvert pour ce projet tel qu’il est. Ton plan te dit ce qui bloque et ce que tu peux changer.' };
+return [c1, c2, c3];
+}
+function revealHtml() {
+const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
+const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.big) })), c = cards[reveal.step];
+if (reveal.step < 2) revealTimer = setTimeout(revealNext, 2600);
+if (reveal.step === 0) setTimeout(() => { const el = document.querySelector('.rvn'); if (!el) return; const to = +el.dataset.to; let i = 0; const t = setInterval(() => { el.textContent = Math.min(++i, to); if (i >= to) clearInterval(t); }, Math.max(60, 500 / Math.max(to, 1))); }, 350);
+return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
+<div class="rvbar">${cards.map((_, i) => `<i class="${i < reveal.step || (i === 2 && reveal.step === 2) ? 'on' : i === reveal.step ? 'cur' : ''}"></i>`).join('')}</div>
+<button class="rvskip" onclick="reveal={step:2};revealNext()">Passer</button>
+<div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig">${c.big}</div><div class="rvt">${c.t}</div></div>
+${reveal.step === 2 ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : '<div class="rvhint">Touche pour continuer</div>'}
+</div>`;
+}
+function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
 function res() {
+if (reveal) return revealHtml();
 if (planLoading) return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div><div style="padding:80px 24px;text-align:center;color:#6B7280"><span class="pulse"></span><p>Chargement de ton plan…</p></div>`;
 results = T.run(p, new Date());
 sources = results.map((r) => r.aid);
