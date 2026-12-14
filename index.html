@@ -682,6 +682,18 @@ ${gateForm()}
 </div>
 <div style="height:24px"></div>`;
 }
+const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 4.1-5.1M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></svg>';
+function pwField(id, name, ac, ph, extra) {
+return `<div style="position:relative"><input id="${id}" ${name ? `name="${name}"` : ''} class="field" type="password" autocomplete="${ac}" ${extra || ''} placeholder="${ph}" style="padding-right:52px"><button type="button" aria-label="Afficher le mot de passe" onclick="togglePw(this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#6B7280;display:flex;align-items:center;justify-content:center;cursor:pointer">${EYE}</button></div>`;
+}
+function togglePw(b) {
+const i = b.previousElementSibling, show = i.type === 'password';
+i.type = show ? 'text' : 'password';
+b.innerHTML = show ? EYE_OFF : EYE;
+b.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+i.focus();
+}
 function gateForm() {
 return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
 <div class="lab">Crée ton espace pour voir ton plan</div>
@@ -690,7 +702,7 @@ return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
 <input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
 <div class="help" style="margin-top:-6px">C'est ici qu'on te tient au courant : ouverture d'une aide, date limite qui approche, nouvelle subvention pour ton profil.</div>
 <label for="pw">Mot de passe</label>
-<input id="pw" name="password" class="field" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="8 caractères minimum">
+${pwField('pw', 'password', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72" required')}
 <label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></span></label>
 ${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
 <button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Création…' : 'Créer mon espace'}${ARROW}</button>
@@ -803,7 +815,7 @@ return `${topBar(0, 'home')}
 <label for="lem">Email</label>
 <input id="lem" name="email" class="field" type="email" autocomplete="email" required value="${esc(loginEmail)}" placeholder="toi@exemple.com">
 <label for="lpw">Mot de passe</label>
-<input id="lpw" name="password" class="field" type="password" autocomplete="current-password" required placeholder="Ton mot de passe">
+${pwField('lpw', 'password', 'current-password', 'Ton mot de passe', 'required')}
 ${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
 <button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Connexion…' : 'Se connecter'}${ARROW}</button>
 <div class="help"><button type="button" class="link" onclick="loginEmail=document.getElementById('lem').value;forgot=true;sentTo='';formErr='';render()">Mot de passe oublié ?</button></div>
@@ -998,7 +1010,7 @@ const f = FLOW.find((x) => x.id === s.id);
 return wrap(f.q.replace(/ (Plusieurs choix possibles\.|Coche, puis valide\.)$/, ''), editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
 if (s.kind === 'pw') {
-return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label><input id="npw" class="field" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="8 caractères minimum">${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
+return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label>${pwField('npw', '', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72"')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
 }
 if (s.kind === 'sources') {
 return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16px">${sources.map((a, i) => `<a href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${T.VERIFIED_ON}</small></span></a>`).join('')}</div>`);
