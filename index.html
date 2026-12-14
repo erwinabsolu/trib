@@ -83,6 +83,32 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15
 .guide b{font-size:16px}
 .guide span{font-size:14px;color:#4B5563}
 footer{padding:24px 16px 32px}
+.chathead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 8px;background:rgba(243,244,246,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chathead .logo{width:42px;height:42px;font-size:19px}
+.chattitle{font-weight:800;font-size:17px}
+.chathead .topr{margin-left:auto}
+.thread{padding:8px 16px 120px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg.new{animation:up .3s ease both}
+.msg .av{width:28px;height:28px;border-radius:8px;background:#0A0A0A;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.msg.bot .av:empty{background:transparent}
+.msg.bot .bub{font-size:16px;line-height:1.55;color:#0A0A0A;flex:1;min-width:0}
+.msg.me{justify-content:flex-end}
+.msg.me .bub{background:#E5E7EB;border-radius:20px;padding:10px 16px;font-size:16px;line-height:1.45;max-width:80%}
+.form-bub{background:#fff;border-radius:16px;border:1px solid #E5E7EB}
+.form-bub .form{padding:16px}
+.qr{display:flex;flex-wrap:wrap;gap:8px;padding-left:38px}
+.qr .chip{border-radius:999px;min-height:42px}
+.qr .field{height:44px}
+.dots{display:inline-flex;gap:4px;padding:8px 0}
+.dots i{width:7px;height:7px;border-radius:999px;background:#9CA3AF;animation:blink 1.2s infinite both}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(243,244,246,0),#F3F4F6 35%);display:flex;gap:8px;align-items:center;box-sizing:border-box}
+.composer .fake{flex:1;background:#fff;border:1px solid #E5E7EB;border-radius:999px;padding:14px 18px;font-size:15px;color:#9CA3AF;box-shadow:0 2px 10px rgba(17,24,39,.06)}
+.composer .send{width:46px;height:46px;border-radius:999px;border:none;background:#D1D5DB;color:#fff;font-size:20px;font-weight:800}
+.legal{margin:28px 16px 32px;font-size:13px;color:#6B7280;text-align:center}
+.legal a{color:#6B7280}
 .phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 4px}
 .avatar{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,#F6DDEA,#DCE4F7);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#0A0A0A}
 .pname{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px}
@@ -336,9 +362,9 @@ return `<div class="home" style="min-height:100vh;min-height:100dvh;display:flex
 <h1>Quoi demander, quand et à qui pour <span style="background:#fff;padding:0 6px;border-radius:8px">ton EP</span>.</h1>
 <p class="lead">3 écrans de questions. À la fin, ton plan de financement.</p>
 </div>
-<button class="big" style="background:#0A0A0A;color:#fff;border-color:#0A0A0A;margin-bottom:12px" onclick="go('${account ? 'res' : 's1'}')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>${account ? 'Voir mon plan' : 'Voir mes aides'}</b><span style="font-size:20px">↗</span></button>
+<button class="big" style="background:#0A0A0A;color:#fff;border-color:#0A0A0A;margin-bottom:12px" onclick="${account ? "go('res')" : 'startChat()'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"/></svg><b>${account ? 'Voir mon plan' : 'Voir mes aides'}</b><span style="font-size:20px">↗</span></button>
 ${AVIS.map(([q, who, ctx]) => `<div class="quote">« ${q} »<small>${who} · ${ctx}</small></div>`).join('')}
-<div style="height:40px"></div>
+<p class="legal"><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></p>
 </div>`;
 }
 /* ---------- Questions ---------- */
@@ -390,13 +416,103 @@ ${p.structure !== 'none' && p.months >= 12 ? yesNo('invest', 'Ta structure a inv
 <div class="mint"><i></i>Étape 3 sur 3</div>
 ${foot('Lancer l’analyse', 'analyse')}`;
 }
+/* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
+const FLOW = [
+{ id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
+{ id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
+{ id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
+{ id: 'rang', q: 'C’est ton combientième disque ?', opts: [[1, '1er'], [2, '2e'], [3, '3e'], [4, '4e ou plus']] },
+{ id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Pas encore']] },
+{ id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => p.structure !== 'none' },
+{ id: 'distrib', q: 'Et ta distribution ?', opts: [['agg', 'Un agrégateur (DistroKid, TuneCore…)'], ['pro', 'Un distributeur pro'], ['none', 'Rien pour l’instant']] },
+{ id: 'members', q: 'Tu es déjà inscrit où ? Coche, puis valide.', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] },
+{ id: 'experience', q: 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', opts: [[true, 'Oui'], [false, 'Non']] },
+{ id: 'entourage', q: 'Un pro peut te recommander ? Manager, éditeur, tourneur, salle ou dispositif d’accompagnement.', opts: [[true, 'Oui'], [false, 'Non']] },
+{ id: 'invest', q: 'Ta structure a investi au moins 30 000 € en production l’an dernier (ou 50 000 € sur 3 ans) ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && p.months >= 12 }
+];
+let chat = null;
+function startChat() {
+p = { finance: [], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
+screen = 'chat'; sheet = null; render();
+botSay('Salut. Je vais te dire quelles aides tu peux demander pour ton projet, quand déposer et quoi préparer. Tu réponds avec les boutons.', nextQ);
+}
+function botSay(html, then, delay) {
+chat.typing = true; render(); scrollChat();
+setTimeout(() => { chat.typing = false; chat.log.push({ from: 'bot', html }); render(); scrollChat(); if (then) then(); }, delay || 650);
+}
+function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
+function nextQ() {
+let i = chat.step + 1;
+while (i < FLOW.length && FLOW[i].when && !FLOW[i].when()) i++;
+if (i >= FLOW.length) return chatAnalyse();
+chat.step = i; chat.sel = [];
+botSay(FLOW[i].q);
+}
+function answer(k) {
+const f = FLOW[chat.step], [v, label] = f.opts[k];
+p[f.id] = v; meSay(label); save(); chat.step_done = chat.step; nextQ();
+}
+function toggleSel(k) { chat.sel = chat.sel.includes(k) ? chat.sel.filter((x) => x !== k) : chat.sel.concat(k); render(); }
+function validateMulti(none) {
+const f = FLOW[chat.step];
+const vals = none ? [] : chat.sel.map((k) => f.opts[k][0]);
+if (!none && !vals.length) return;
+p[f.id] = vals; meSay(none ? f.none : chat.sel.map((k) => f.opts[k][1]).join(', ')); save(); nextQ();
+}
+function answerMonth(v) {
+p.release = v || '';
+meSay(v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date'); save(); nextQ();
+}
+function chatAnalyse() {
+chat.phase = 'an'; chat.an = 0; chat.step = -1;
+botSay('Merci. Je compare ton profil aux règlements officiels.', () => {
+chat.log.push({ from: 'bot', live: true }); render(); scrollChat();
+const n = analysisSteps().length;
+const t = setInterval(() => {
+chat.an++; render(); scrollChat();
+if (chat.an >= n) {
+clearInterval(t);
+const r = T.run(p, new Date());
+const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length;
+setTimeout(() => botSay(`J’ai trouvé <b>${yes + later} aide${yes + later > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer avec le chemin. Laisse ton email pour voir ton plan complet et recevoir les alertes avant chaque date limite.`, () => { chat.phase = 'gate'; render(); scrollChat(); }), 400);
+}
+}, 550);
+});
+}
+function liveAnalysis() {
+const steps = analysisSteps();
+const total = steps.reduce((n, s) => n + (s.n || 0), 0);
+const done = steps.slice(0, chat.an).reduce((n, s) => n + (s.n || 0), 0);
+return `<div class="counter" style="margin-bottom:8px">${done} / ${total} critères vérifiés</div><div class="bar" style="margin-bottom:10px"><i style="width:${Math.round(chat.an / steps.length * 100)}%"></i></div>
+${steps.map((s, i) => `<div class="st ${i < chat.an ? 'done' : i === chat.an ? 'on' : ''}" style="padding:6px 0"><span class="ic">${i < chat.an ? '<span class="ok">✓</span>' : i === chat.an ? '<span class="sp"></span>' : ''}</span><span class="tx">${esc(s.t)}<small>${esc(s.s)}</small></span></div>`).join('')}`;
+}
+function scrollChat() { requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); }
+function chatControls() {
+if (chat.typing) return '';
+if (chat.phase === 'gate') return `<div class="msg bot"><div class="av"></div><div class="bub form-bub">${gateForm()}</div></div>`;
+if (chat.phase !== 'q' || chat.step < 0) return '';
+const f = FLOW[chat.step];
+if (f.month) return `<div class="qr"><input id="mo" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
+if (f.multi) return `<div class="qr">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}<button class="chip on" ${chat.sel.length ? '' : 'disabled style="opacity:.35"'} onclick="validateMulti(false)">Valider</button></div>`;
+return `<div class="qr">${f.opts.map(([, l], k) => `<button class="chip" onclick="answer(${k})">${l}</button>`).join('')}</div>`;
+}
+function chatView() {
+return `<div class="chathead"><button class="logo" aria-label="Accueil" onclick="go('home')">t.</button><span class="chattitle">Tribartist</span><button class="topr" onclick="startChat()">Recommencer</button></div>
+<div class="thread">
+${chat.log.map((m, i) => (m.n = i === chat.log.length - 1 && !m.seen ? (m.seen = true, ' new') : '', m)).map((m) => m.from === 'me' ? `<div class="msg me${m.n}"><div class="bub">${m.html}</div></div>` : `<div class="msg bot${m.n}"><div class="av">t.</div><div class="bub">${m.live ? liveAnalysis() : m.html}</div></div>`).join('')}
+${chat.typing ? '<div class="msg bot"><div class="av">t.</div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div></div>' : ''}
+${chatControls()}
+</div>
+<div class="composer"><div class="fake">${chat.phase === 'q' ? 'Réponds avec les boutons ci-dessus' : chat.phase === 'gate' ? 'Laisse ton email ci-dessus' : 'Analyse en cours…'}</div><button class="send" disabled aria-label="Envoyer">↑</button></div>`;
+}
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
 const RULE_KEYS = ['titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
 function criteriaCount(aid) { return RULE_KEYS.filter((k) => aid[k] !== undefined && aid[k] !== 0 && aid[k] !== 'none').length; }
 function analysisSteps() {
 const aids = T.AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)));
 const steps = [{ t: 'Lecture de ton profil', s: `${p.titres} titres · ${p.release ? 'sortie ' + p.release.split('-').reverse().join('/') : 'date de sortie libre'} · ${p.structure === 'none' ? 'sans structure' : 'avec structure'}` }];
-aids.forEach((a) => steps.push({ t: `${a.org} · ${a.name}`, s: `${criteriaCount(a)} critères du règlement officiel comparés`, n: criteriaCount(a) }));
+aids.forEach((a) => steps.push({ t: `${a.org} · ${a.name}`, s: `${criteriaCount(a)} critère${criteriaCount(a) > 1 ? 's' : ''} du règlement officiel comparé${criteriaCount(a) > 1 ? 's' : ''}`, n: criteriaCount(a) }));
 steps.push({ t: 'Calcul de ton calendrier de dépôt', s: 'Dates officielles et délais par rapport à ta sortie' });
 return steps;
 }
@@ -439,7 +555,12 @@ return `${topBar(0, 's3')}
 <div class="kpis fade"><div class="kpi"><b>${yes.length}</b><span>à demander maintenant</span></div><div class="kpi"><b>${later.length}</b><span>à débloquer, avec le chemin</span></div></div>
 ${preview.length ? `<div class="blur" aria-hidden="true"><div class="card list veil">${preview.map((x) => `<button tabindex="-1"><span class="t"><b>${esc(x.aid.org)} · ${esc(x.aid.name)}</b><span>${esc(x.aid.amount)}</span></span>${ARROW}</button>`).join('')}</div></div>` : ''}
 <div class="card fade">
-<form class="form" onsubmit="event.preventDefault();submitGate(this)">
+${gateForm()}
+</div>
+<div style="height:24px"></div>`;
+}
+function gateForm() {
+return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
 <div class="lab">Débloque ton plan complet</div>
 <div class="help">Montants, dates de dépôt, pièces à fournir et sources officielles. On te prévient avant chaque date limite.</div>
 <label for="em">Email</label>
@@ -447,12 +568,10 @@ ${preview.length ? `<div class="blur" aria-hidden="true"><div class="card list v
 <div class="help" style="margin-top:-6px">C'est ici qu'on te tient au courant : ouverture d'une aide, date limite qui approche, nouvelle subvention pour ton profil.</div>
 <label for="tel">Téléphone <span style="font-weight:500;color:#6B7280">(facultatif)</span></label>
 <input id="tel" name="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78">
-<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email. <button type="button" class="link" onclick="go('privacy')">Mes données</button></span></label>
+<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></span></label>
 ${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
 <button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Enregistrement…' : 'Voir mon plan'}${ARROW}</button>
-</form>
-</div>
-<div style="height:24px"></div>`;
+</form>`;
 }
 function normPhone(v) {
 const d = v.replace(/[\s.\-()]/g, '');
@@ -481,7 +600,7 @@ try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e)
 busy = false; screen = 'res'; render(); window.scrollTo(0, 0);
 flash('Plan enregistré sur ton compte');
 } catch (e) {
-busy = false; formErr = 'Impossible d’enregistrer pour l’instant. Réessaie dans un instant.'; render();
+busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais avec cet email. Réessaie dans une heure.' : 'Impossible d’enregistrer pour l’instant. Réessaie dans un instant.'; render();
 }
 }
 function resave() {
@@ -603,7 +722,8 @@ ${cell({ title: 'Entourage pro', value: p.entourage ? 'Oui' : 'Non', onclick: "g
 <div class="ig">
 ${cell({ title: 'Email', value: account ? esc(account.email) : '', onclick: '' })}
 ${cell({ title: 'Sources officielles', value: String(sources.length), onclick: "openSources()" })}
-${cell({ title: 'Mes données', onclick: "go('privacy')" })}
+${cell({ title: 'Mes données', href: '/confidentialite' })}
+${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
 <div class="ig" style="margin-top:24px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>
 <p class="igf" style="margin-bottom:40px">On te dit si tu peux demander, jamais si tu vas obtenir : la décision revient à la commission. Données vérifiées le ${T.VERIFIED_ON}.</p>`;
@@ -633,7 +753,7 @@ ${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="inf
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener">Ouvrir la page officielle${ARROW}</a>`);
 }
 function render() {
-const views = { home, s1, s2, s3, analyse, gate, login, privacy, res };
+const views = { home, s1, s2, s3, analyse, gate, login, privacy, res, chat: chatView };
 app.innerHTML = views[screen]() + (sheet ? sheetHtml(sheet) : '') + (toast ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
 document.body.style.overflow = sheet ? 'hidden' : '';
 }
