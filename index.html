@@ -144,6 +144,18 @@ footer{padding:24px 16px 32px}
 .avatar{width:84px;height:84px;border-radius:999px;background:linear-gradient(135deg,#F6DDEA,#DCE4F7);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#0A0A0A}
 .pname{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px}
 .pmail{font-size:15px;color:#6B7280}
+.hero{margin:8px 16px 0;background:#fff;border-radius:22px;padding:22px 18px 14px}
+.hbig{font-size:46px;font-weight:800;letter-spacing:-1.6px;line-height:1}
+.hbig span{font-size:24px;color:#9CA3AF;font-weight:700;letter-spacing:-.4px}
+.hsub{font-size:17px;font-weight:700;margin-top:10px;line-height:1.3}
+.hctx{font-size:15px;color:#6B7280;margin:2px 0 8px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:left;background:none;border:0;border-top:1px solid #F0F0F2;padding:12px 0;font:inherit;color:#0A0A0A;cursor:pointer}
+.hrow b{font-size:17px;font-weight:800}
+.hrow small{flex-basis:100%;padding-left:20px;color:#6B7280;font-size:14px;line-height:1.4}
+.hdot{width:10px;height:10px;border-radius:99px;flex:0 0 10px}
+.hwhy{margin-top:10px;background:#F0FDF4;border-radius:14px;padding:14px;font-size:15px;line-height:1.45}
+.hwhy .link{display:block;margin-top:8px;font-weight:700}
+.hproof{display:block;margin-top:12px;font-size:13px;color:#9CA3AF;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:13px;cursor:pointer}
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 16px 0}
 .seg{background:#fff;border:none;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 1px 2px rgba(17,24,39,.05)}
 .seg b{font-size:24px;font-weight:800}
@@ -377,6 +389,7 @@ const verify = []; // conditions qu'on ne demande pas dans le chat : à vérifie
 let when = aid.deadlineLabel;
 const release = p.release ? parseDay(p.release + '-01') : null;
 const released = release && release <= today;
+const outTxt = release && release.getFullYear() === today.getFullYear() && release.getMonth() === today.getMonth() ? 'ta sortie est ce mois-ci' : 'ton projet est déjà sorti';
 if (aid.ageMin || aid.ageMax) {
 const range = aid.ageMin && aid.ageMax ? 'de ' + aid.ageMin + ' à ' + aid.ageMax + ' ans' : aid.ageMax ? 'de ' + aid.ageMax + ' ans maximum' : 'à partir de ' + aid.ageMin + ' ans';
 const age = ageOn(p.birth, today);
@@ -386,9 +399,9 @@ else if ((aid.ageMin && age < aid.ageMin) || (aid.ageMax && age > aid.ageMax)) b
 if (aid.rangMax && p.rang === undefined) verify.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 else if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 if (release) {
-if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ton projet est déjà sorti');
+if (aid.when === 'before' && released) blockers.push('À déposer avant la sortie : ' + outTxt);
 if (aid.when === 'before90') {
-if (released) blockers.push('À déposer au moins 3 mois avant la sortie : ton projet est déjà sorti');
+if (released) blockers.push('À déposer au moins 3 mois avant la sortie : ' + outTxt);
 else if ((release - today) / DAY < 90) missing.push('Décaler ta sortie après le ' + fmt(new Date(today.getTime() + 90 * DAY)) + ' (dépôt 3 mois avant minimum)');
 }
 if (aid.when === 'after') {
@@ -426,7 +439,7 @@ else if (p.labelAlbum !== true) missing.push('Confirmer que ta structure a déj�
 if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
 }
-if (aid.structure && p.structure === 'none') missing.push('Une structure (association ou société)');
+if (aid.structure && p.structure === 'none') missing.push(aid.structureMonths ? 'Une structure d’au moins ' + aid.structureMonths + ' mois' : 'Une structure (association ou société)');
 if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months === undefined) verify.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 else if (aid.structure && p.structure !== 'none' && aid.structureMonths && p.months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 if (aid.member && !p.members.includes(aid.member)) missing.push(MEMBER_LABEL[aid.member]);
@@ -510,7 +523,8 @@ const a = r.aid, d = r.deposit && r.deposit.date;
 if (r.status === 'later' && r.missing.some((m) => !DOABLE.test(m))) return;
 const dep = r.deposit || {};
 if (r.status === 'wait' || (r.status === 'later' && !d && !dep.open && !dep.external)) {
-out.push({ kind: 'wait', date: null, title: 'Attendre les dates 2027 : ' + short(a), detail: 'L’organisme n’a pas encore publié son calendrier. ' + (r.status === 'yes' || r.status === 'wait' ? 'Tu coches les conditions.' : 'En attendant : ' + r.missing.map((m) => toDo(m).replace(/^./, (c) => c.toLowerCase())).join(', ') + '.'), aid: a.id });
+r.missing.forEach((m) => { const cur = pre.get(m); if (cur) cur.aids.push(short(a)); else pre.set(m, { kind: 'pre', date: null, title: toDo(m), aids: [short(a)], late: false }); });
+out.push({ kind: 'wait', date: null, title: 'Dates 2027 à venir : ' + short(a), detail: 'L’organisme n’a pas encore publié son calendrier. ' + (r.missing.length ? 'Fais les étapes avant pour être prêt.' : 'Tu coches les conditions.'), aid: a.id });
 return;
 }
 r.missing.forEach((m) => {
@@ -536,6 +550,27 @@ pre.forEach((v) => out.push({ kind: 'pre', date: v.date, title: v.title, detail:
 const rank = { pre: 0, warn: 1, deposit: 2, wait: 3 };
 return out.sort((x, y) => (x.date ? 0 : 1) - (y.date ? 0 : 1) || (x.date && y.date ? x.date - y.date : 0) || rank[x.kind] - rank[y.kind]);
 }
+function whatIf(p, today) {
+today = today || new Date();
+const base = run(p, today), closed = base.filter((r) => r.status === 'no');
+if (!closed.length) return null;
+const ym = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+const now = ym(today), tries = [];
+for (let k = 1; k <= 12; k++) {
+const v = ym(new Date(today.getFullYear(), today.getMonth() + k, 1));
+if (p.release && p.release >= now && v > p.release) tries.push(['release', v]);
+if (p.shoot && p.shoot !== 'done' && p.shoot >= now && v > p.shoot) tries.push(['shoot', v]);
+}
+let best = null;
+tries.forEach(([f, v]) => {
+const rr = run(Object.assign({}, p, { [f]: v }), today);
+const st = (id) => (rr.find((x) => x.aid.id === id) || {}).status;
+if (base.some((r) => r.status !== 'no' && st(r.aid.id) === 'no')) return;
+const rec = closed.map((c) => rr.find((x) => x.aid.id === c.aid.id)).filter((x) => x && x.status !== 'no' && x.missing.every((m) => DOABLE.test(m) && !/^Décaler/.test(m)));
+if (rec.length && (!best || rec.length > best.recovered.length)) best = { field: f, value: v, recovered: rec, closed: closed.length };
+});
+return best;
+}
 function applicable(p) {
 return AIDS.filter((a) => a.finance.some((f) => p.finance.includes(f)) && (!a.region || a.region === p.region) && (!a.dept || a.dept === p.dept));
 }
@@ -545,7 +580,7 @@ function needsAge(p) { return applicable(p).some((a) => a.ageMin || a.ageMax); }
 function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
-const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, estimate, fmt, VERIFIED_ON };
+const api = { AIDS, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, whatIf, estimate, fmt, VERIFIED_ON };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -1130,7 +1165,7 @@ return `${topBar(0, 'gate')}
 <p class="lead">Tu peux demander à les consulter, les corriger ou les supprimer à tout moment en répondant à n'importe quel email de Tribartist.</p></div>`;
 }
 /* ---------- Mon plan : profil mobile, listes groupées type iOS ---------- */
-let results = [], sources = [], tab = 'yes';
+let results = [], sources = [], tab = null;
 const ORG_COLOR = { SPPF: '#2563EB', Adami: '#DB2777', SACEM: '#111827', CNM: '#059669', Spedidam: '#EA580C', 'Île-de-France': '#7C3AED', 'Nouvelle-Aquitaine': '#0891B2', 'Auvergne-Rhône-Alpes': '#65A30D', 'Puy-de-Dôme': '#B45309', Normandie: '#BE123C' };
 const ORG_ABBR = { 'Île-de-France': 'IDF', 'Nouvelle-Aquitaine': 'NA', 'Auvergne-Rhône-Alpes': 'RA', 'Puy-de-Dôme': '63', Normandie: 'NO' };
 const SHORT = {
@@ -1155,7 +1190,39 @@ if (r.status === 'later') return `Il te manque ${r.missing.length} chose${r.miss
 if (r.status === 'wait') return 'Dates 2027 pas encore publiées';
 return esc(r.estimate ? r.estimate.text + ' pour ton projet' : r.aid.amount);
 }
-function setTab(t) { tab = t; render(); }
+function setTab(t, go) { tab = t; render(); if (go) { const el = document.getElementById('lst'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+const FIN_PH = { enregistrement: 'l’enregistrement', promo: 'la promo', clip: 'le clip' };
+const amt = (r) => r.estimate ? r.estimate.text.replace(/^Jusqu.à/, 'jusqu’à').replace(/^Entre/, 'entre').replace(/^Plus/, 'plus') : '';
+const nameAmt = (r) => r.aid.org + (amt(r) ? ' ' + amt(r) : '');
+/* Révélation de la valeur : résultat, interprétation, contexte, diagnostic, preuve. Uniquement des faits calculés par le moteur. */
+function heroHtml() {
+const total = results.length, by = (k) => results.filter((r) => r.status === k);
+const open = total - by('no').length;
+const what = p.finance.map((f) => FIN_PH[f]).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const reg = (T.REGIONS.find(([v]) => v === p.region) || [])[1];
+const where = reg ? (p.region === 'om' ? ' en Outre-mer' : ' en ' + reg) : '';
+const s = (n) => n > 1 ? 's' : '';
+const list = (rs) => rs.slice().sort((a, b) => ((b.estimate && b.estimate.hi) || 0) - ((a.estimate && a.estimate.hi) || 0)).slice(0, 3).map(nameAmt).join(', ');
+const steps = (rs) => { const n = new Set(rs.flatMap((r) => r.missing)).size; return n ? ' · ' + n + ' étape' + s(n) + ' avant' : ''; };
+const why = (() => { const c = {}; by('no').forEach((r) => { const b = r.blockers[0] || ''; c[b] = (c[b] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; })();
+const row = (k, color, rs, label, extra) => rs.length ? `<button class="hrow" onclick="setTab('${k}',1)"><span class="hdot" style="background:${color}"></span><b>${rs.length}</b><span>${label}</span><small>${extra}</small></button>` : '';
+const sub = by('yes').length ? `Tu peux en demander ${by('yes').length} dès maintenant.` : open ? `${open} ${open > 1 ? 'sont accessibles' : 'est accessible'} pour toi. Ta première étape est juste en dessous.` : 'Aucune n’est accessible pour ce projet tel qu’il est.';
+const w = T.whatIf(p, new Date());
+const mo = (v) => { const [y, m] = v.split('-'); return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+m - 1] + ' ' + y; };
+const diag = w ? `<div class="hwhy"><b>${w.field === 'release' ? 'Ton projet n’est pas encore sorti ?' : 'Ton clip n’est pas encore tourné ?'}</b> Avec ${w.field === 'release' ? 'une sortie' : 'un tournage'} en ${mo(w.value)}, tu récupères ${w.recovered.length} aide${s(w.recovered.length)} : ${list(w.recovered)}.${steps(w.recovered) ? ' Il te restera' + steps(w.recovered).replace(' · ', ' ') + ' de déposer.' : ''}<button class="link" onclick="editField('${w.field}')">${w.field === 'release' ? 'Changer ma date de sortie' : 'Changer mon mois de tournage'}</button></div>` : '';
+const orgs = [...new Set(results.map((r) => r.aid.org))].join(', ');
+return `<div class="hero fade">
+<div class="hbig">${open} <span>sur ${total}</span></div>
+<div class="hsub">aide${s(total)} officielle${s(total)} pour ${what}${where}.</div>
+<div class="hctx">${sub}</div>
+${row('yes', '#16A34A', by('yes'), 'à demander maintenant', list(by('yes')))}
+${row('wait', '#2563EB', by('wait'), 'prête' + s(by('wait').length) + ', dates 2027 à venir', list(by('wait')))}
+${row('later', '#F59E0B', by('later'), 'à débloquer', list(by('later')) + steps(by('later')))}
+${row('no', '#D1D5DB', by('no'), 'fermée' + s(by('no').length) + ' pour ce projet', why ? esc(why[0]) : '')}
+${diag}
+<button class="hproof" onclick="openSources()">Calculé sur les règlements officiels ${esc(orgs)}, vérifiés le ${T.VERIFIED_ON}. Voir les sources</button>
+</div>`;
+}
 let allActs = false;
 const ACT_ICON = { pre: '✓', deposit: '↑', warn: '!', wait: '…' };
 function actionsHtml(acts) {
@@ -1175,23 +1242,19 @@ if (planLoading) return `<div class="chathead" style="background:rgba(243,244,24
 results = T.run(p, new Date());
 sources = results.map((r) => r.aid);
 const count = (st) => results.filter((r) => r.status === st).length;
-const shown = results.map((r, i) => [r, i]).filter(([r]) => r.status === tab);
-const initial = account && account.email ? account.email[0].toUpperCase() : 'T';
+const cur = tab || ['yes', 'wait', 'later', 'no'].find((k) => count(k)) || 'yes';
+const shown = results.map((r, i) => [r, i]).filter(([r]) => r.status === cur);
 const rel = p.release ? (() => { const [y, m] = p.release.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas de date';
-const seg = (k, label) => `<button class="seg${tab === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
-const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', wait: 'Aucune aide en attente de dates.', no: 'Aucune aide exclue.' }[tab];
+const seg = (k, label) => `<button class="seg${cur === k ? ' on' : ''}" onclick="setTab('${k}')"><b>${count(k)}</b><span>${label}</span></button>`;
+const empty = { yes: 'Aucune aide demandable pour l’instant. Regarde l’onglet « À débloquer ».', later: 'Rien à débloquer.', wait: 'Aucune aide en attente de dates.', no: 'Aucune aide exclue.' }[cur];
 const acts = T.actions(results, p, new Date());
 const firstDated = acts.find((x) => x.date && x.kind === 'deposit');
 return `<div class="chathead" style="background:rgba(243,244,246,.95)"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Mon plan</span><span style="width:40px"></span></div>
-<div class="phead fade">
-<div class="avatar">${initial}</div>
-<div class="pname">Mon plan</div>
-<div class="pmail">${account ? esc(account.email) : 'Plan pas encore sauvegardé'}</div>
-</div>
+${heroHtml()}
 ${actionsHtml(acts)}
 ${!account ? `<div class="ig" style="margin-top:12px;padding:16px"><div style="font-weight:700;font-size:16px">${firstDated ? 'Ne rate pas le ' + T.fmt(firstDated.date) : 'Garde ton plan'}</div><div class="help" style="margin:4px 0 12px">${firstDated ? 'On te prévient par email avant chaque date limite de ton plan.' : 'Ton plan est seulement sur ce téléphone pour l’instant.'}</div><button class="cta" onclick='openSignup(${firstDated ? JSON.stringify({ date: firstDated.date.toISOString() }) : 'null'})'>${firstDated ? 'Préviens-moi avant le ' + T.fmt(firstDated.date) : 'Sauvegarder mon plan'}${ARROW}</button><div class="help" style="margin-top:10px;text-align:center"><button class="link" onclick="go('login')">J’ai déjà un compte</button></div></div>` : ''}
 <div class="segs" role="tablist">${seg('yes', 'Éligibles')}${seg('later', 'À débloquer')}${seg('wait', 'En attente')}${seg('no', 'Exclues')}</div>
-<div class="igh">${tab === 'yes' ? 'Tu peux demander' : tab === 'later' ? 'À débloquer' : tab === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
+<div class="igh" id="lst" style="scroll-margin-top:70px">${cur === 'yes' ? 'Tu peux demander' : cur === 'later' ? 'À débloquer' : cur === 'wait' ? 'En attente des dates 2027' : 'Pas pour ce projet'}</div>
 <div class="ig">${shown.length ? shown.map(([r, i]) => cell({ icon: ico(r.aid.org), title: `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`, sub: relDate(r), onclick: `openSheet(${i})` })).join('') : `<div class="cell" style="cursor:default"><span class="tx"><small style="font-size:15px">${empty}</small></span></div>`}</div>
 <div class="igf">Touche une aide pour voir quand déposer, quoi préparer et la source officielle.</div>
 <div class="igh">Ton projet</div>
