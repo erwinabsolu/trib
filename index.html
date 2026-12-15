@@ -6,9 +6,8 @@
 <title>Tribartist : quoi demander, quand et à qui pour ton EP</title>
 <meta name="description" content="Réponds à quelques questions et découvre les aides musicales auxquelles tu peux prétendre, quand déposer et quoi préparer. Sources officielles uniquement.">
 <meta name="theme-color" content="#F3F4F6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="tribartist-version" content="parcours-public-1">
+<link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -280,6 +279,113 @@ sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;col
 .src a span small{display:block;color:#4B5563}
 .saved{margin:14px 16px 0;display:flex;align-items:center;gap:10px;font-size:14px;color:#2F5F56;background:#C9EEE4;border-radius:12px;padding:12px 14px}
 @media (prefers-reduced-motion: reduce){.st .ic .sp{animation:none}.fade{animation:none}.bar i{transition:none}}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;src:url(/plus.ttf) format('truetype');font-display:swap}
+:root{--accent:#095bdc;--ink:#15202e}
+.app:has(.artistHome){max-width:1096px;width:100%}
+.artistHome{color:var(--ink);padding:0 18px;font-size:16px;line-height:1.55}
+.artistHome button{cursor:pointer}
+.artistHome button:focus-visible,.guide button:focus-visible{outline:3px solid #3777ff;outline-offset:3px}
+.artistHome .mast{position:sticky;top:0;background:#fff;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 0 13px}
+.brand{font-size:24px;letter-spacing:-1.3px;font-weight:800;color:#0b0c0e;line-height:1}
+.brand span,.artistHome .under{color:var(--accent)}
+.artistHome .plain,.rates,.under{background:none;border:none;padding:0}
+.artistHome .plain{display:grid;place-items:center;min-height:42px}
+.spacer{flex:1}
+.rates{font-weight:600;font-size:14px;min-height:42px}
+.accessBtn,.primary,.access .cta{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);border:none;border-radius:99px;color:white;font-weight:650}
+.accessBtn{padding:9px 15px;font-size:14px}
+.primary,.access .cta{font-size:17px;width:100%;min-height:50px;padding:10px 12px}
+.primary:hover,.accessBtn:hover,.access .cta:hover{background:#0846ab}
+.artistHome .frame{border:1px solid #c5cdd5;border-radius:21px;padding:30px 24px;text-align:center;scroll-margin-top:78px;margin:0 auto 20px}
+.feature h1{font-size:clamp(26px,7vw,34px);line-height:1.23;letter-spacing:-.92px;font-weight:600;text-wrap:balance}
+.feature p{font-size:17px;line-height:1.47;margin:17px auto 23px;text-wrap:pretty}
+.under{text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.localPlan{margin-top:13px;font-size:14px}
+.portrait{position:relative;margin-top:30px}
+.portrait img{display:block;width:100%;height:auto;border-radius:10px}
+.sample{position:absolute;right:6%;bottom:12%;border:none;background:#fff;box-shadow:0 3px 20px #0001;border-radius:9px;padding:9px 11px;text-align:center;line-height:1.4}
+.sample strong{display:block;color:#126946;font-size:clamp(15px,4.2vw,20px);letter-spacing:-.45px}
+.sample small{display:block;font-size:10px;font-weight:600}
+.artistHome h2{font-size:24px;letter-spacing:-.65px;line-height:1.25;font-weight:650;margin:0;text-wrap:balance}
+.artistHome .access,.artistHome .proof,.voices{max-width:548px}
+.access .brand{color:var(--accent);margin-bottom:20px;font-size:28px}
+.access .form{padding:24px 0 0;text-align:left;gap:10px}
+.access .field{border:1px solid #8895a4}
+.access .help,.access>p{font-size:14px;line-height:1.5;text-align:center;color:#455062}
+.access>p{margin:18px 0 0}
+.access .cta{margin-top:7px}
+.access .cta svg{display:none}
+.access .help a{color:var(--accent)}
+.proof{background:#f3f7ff}
+.proof p{font-size:15px;line-height:1.6;text-align:left}
+.proof .primary{margin-top:22px}
+.voices{margin:44px auto 26px;text-align:center}
+.voices .frame{text-align:left;display:flex;flex-direction:column;min-height:290px;margin:24px auto 6px}
+.voices article>span{font:64px/.7 Georgia;color:var(--accent);height:34px}
+.voices blockquote{margin:0 0 23px;font-size:18px;line-height:1.5}
+.voices footer{font-size:14px;margin-top:auto;color:#526070}
+.voices footer b{display:block;color:var(--ink);font-size:16px}
+.turns{display:flex;align-items:center;justify-content:center;gap:18px;font-size:14px}
+.turns button{width:44px}
+.infoLinks{text-align:center;border-top:1px solid #dde3eb;padding:22px 0 34px;font-size:14px}
+.infoLinks div{margin-top:12px}
+@media(max-width:365px){.artistHome{padding:0 12px}.artistHome .mast{gap:8px}.brand{font-size:21px}.accessBtn{padding:9px 11px}.artistHome .frame{padding:24px 17px}.feature p{font-size:16px}}
+@media(max-width:335px){.rates{display:none}}
+@media(min-width:570px){.artistHome .frame{padding:36px 44px}.artistHome .feature{max-width:548px}.artistHome .mast{max-width:548px;margin:auto}}
+@media(min-width:880px){
+.artistHome .mast,.artistHome .feature{max-width:none}
+.artistHome .mast{gap:22px;padding:22px 0}
+.artistHome main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.artistHome .frame{margin:0;width:100%;scroll-margin-top:100px}
+.feature,.voices,.infoLinks,.proof:first-of-type,.feature+.proof{grid-column:1/-1}
+.feature{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
+.feature .copy{text-align:left}.feature h1{font-size:clamp(35px,3.8vw,46px);letter-spacing:-1.7px;line-height:1.15}
+.feature p{font-size:19px;margin:22px 0 30px}
+.feature .primary{max-width:335px}.portrait{margin:0}.sample{padding:13px 18px}.sample small{font-size:12px}
+.voices .frame{margin:26px auto 6px}.voices{width:100%}.feature+.proof{margin:auto}
+}
+.guide{color:var(--ink);display:flex;flex-direction:column;min-height:100dvh;padding:0 20px}
+.guide header{display:flex;align-items:center;justify-content:space-between;padding:15px 0}
+.guide header button{width:42px;height:42px;display:grid;place-items:center;background:white;border:none;font-size:23px}
+.guide header button:disabled{opacity:.3}
+.guide ol{display:flex;list-style:none;padding:0;margin:6px -9px 32px}
+.guide li{position:relative;text-align:center;flex:1;font-size:13px;font-weight:600;color:#626c77;padding-top:24px}
+.guide li:before,.guide li:after{content:'';position:absolute;top:7px;left:0;right:0;height:2px;background:#d9dfe5}
+.guide li:first-child:before{left:50%}.guide li:last-child:before{right:50%}
+.guide li:after{inset:2px auto auto calc(50% - 6px);width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px white}
+.guide li.passed{color:#146746}.guide li.passed:before,.guide li.passed:after{background:#147950}
+.guide li[aria-current]{color:var(--accent)}
+.guide li[aria-current]:before{background:linear-gradient(to right,#147950 50%,#d9dfe5 50%)}
+.guide li[aria-current]:first-child:before{background:#d9dfe5}
+.guide li[aria-current]:after{background:var(--accent);box-shadow:0 0 0 4px #dceaff}
+.guide main{flex:1}.guide h1{font-size:24px;line-height:1.32;letter-spacing:-.6px;font-weight:600;margin:0 0 24px}
+.guide .qr .chip{border:1px solid #96a4b4;border-radius:12px;min-height:46px;font-size:15px}
+.guide .qr .chip.on{background:var(--accent);border-color:var(--accent)}
+.guide .qr .chip.on[onclick^="validate"],.guide .qr .chip.on[onclick^="answerDate"]{width:100%;justify-content:center;border-radius:28px}
+.guide .field{border:1px solid #8997aa;max-width:100%}
+.guide summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:24px;font-size:15px}
+.guide p,.firstLook{font-size:16px;line-height:1.55}
+.firstLook{background:#f1f6ff;padding:14px 16px;border-radius:13px;margin:0 0 20px;font-size:15px}
+.guide footer{padding:40px 0 24px;text-align:center;font-size:12px;color:#516072}
+.guide header .brand{font-size:21px;color:#0b0c0e}
+.guide header .brand span{color:var(--accent)}
+@media(max-width:375px){.guide li{font-size:11px}}
+#prices{box-sizing:border-box;max-width:min(430px,94vw);max-height:92dvh;border:0;border-radius:20px;padding:24px;color:var(--ink)}
+#prices::backdrop{background:#121c34aa}
+#prices h2,#prices h3{margin:0 0 8px;letter-spacing:-.4px}
+#prices h3 small{font-size:12px;color:var(--accent);float:right;padding-top:4px}
+#prices p{margin:6px 0 16px;font-size:15px;line-height:1.55}
+#prices section{border:1px solid #c5cdd5;border-radius:16px;padding:16px;margin:12px 0}
+#prices section:last-child{border-color:var(--accent)}
+#prices section p{margin-bottom:0}
+.durations{display:flex;border-radius:14px;padding:3px;background:#f1f5fb}
+.durations button{font-size:14px;min-height:44px;background:transparent;flex:1;border:0;border-radius:12px;font-weight:600;cursor:pointer;padding:4px}
+.durations button[aria-pressed=true]{background:var(--accent);color:white}
+.rv{overflow-y:auto}.rvbig{overflow-wrap:anywhere}
+.rvbar,.rvcta{flex-shrink:0}
+@media(max-height:720px),(max-width:360px){.rvt{font-size:18px}.rvbig{font-size:60px}.rvbig.rvsm{font-size:26px}.rvc{padding:18px 0}}
+@media(max-width:365px){.durations button{font-size:12px}#prices{padding:16px}}
+@media(prefers-reduced-motion:reduce){.guide .qr{animation:none}}
 /* Offres, verrous, abonnement */
 .lockbox{margin-top:12px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.sheet .lockbox{margin:0;padding:0;box-shadow:none}
 .lockt{display:flex;align-items:center;gap:8px;font-size:17px}.lockbox ul{margin:12px 0 16px;padding:0;list-style:none}.lockbox li{position:relative;padding:5px 0 5px 22px;font-size:15px;line-height:1.4;color:#374151}.lockbox li:before{content:"";position:absolute;left:4px;top:13px;width:6px;height:6px;border-radius:50%;background:#9CA3AF}
@@ -302,6 +408,10 @@ sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;col
 .ofg{list-style:none;margin:18px 0 0;padding:16px 18px;background:#fff;border-radius:16px}.ofg li{font-size:14px;line-height:1.45;color:#4B5563;padding:7px 0}.ofg li+li{border-top:1px solid #F3F4F6}.ofg b{color:#0A0A0A}
 .watch{margin-top:12px;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.watch ul{list-style:none;margin:0;padding:0}.watch li{padding:9px 0;font-size:15px;line-height:1.4;color:#1F2937}.watch li+li{border-top:1px solid #F3F4F6}.watch li b{display:block}.watch li small{display:block;font-size:13px;color:#4B5563;margin-top:2px}.watch .crit{color:#B91C1C}
 .watch.lockw{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;text-align:left;cursor:pointer;color:#0A0A0A}.watch.lockw span{flex:1;font-size:15px;line-height:1.4}.watch.lockw small{display:block;color:#4B5563;font-size:13px}
+.ofval{display:flex;flex-direction:column;gap:4px}.ofval small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#4B5563}.ofamt{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.1}.ofval span{font-size:14px;line-height:1.5}
+.ofwhy{margin:0 18px;padding:10px 12px;border-radius:12px;background:#EEF4FF;font-size:13.5px;line-height:1.45}
+.ofgh{font-size:17px;margin:26px 2px 6px}
+.ofq{margin:22px 0 0;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #E5E7EB;font-size:15px;line-height:1.5;font-weight:600}.ofq small{display:block;margin-top:6px;font-size:12.5px;font-weight:500;color:#6B7280}
 </style>
 </head>
 <body>
@@ -653,7 +763,6 @@ const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); 
 function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
-const blankProfile = () => ({ finance: ['enregistrement'], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false });
 async function loadSpace(projectId, applyProfile) {
 if (!sb || !account) return null;
 const { data, error } = await sb.rpc('tribartist_space', { p_token: account.token, p_project: projectId || null });
@@ -689,7 +798,7 @@ if (account && !space) loadSpace(account.project, false).then(() => { if (screen
 function closeOffers() { go(p.done || account ? 'res' : 'home'); }
 const reasonOf = (r) => { const st = stateOf(r); return st === 'yes' ? 'D’après tes réponses, tu remplis les conditions que Tribartist peut vérifier.' : st === 'wait' ? 'Tu remplis les conditions vérifiables. L’organisme n’a pas encore publié ses prochaines dates.' : st === 'cond' ? 'Il te manque une condition : ' + low(T.toDo(r.missing[0]).replace(/ \(.*\)$/, '')) + '.' : st === 'info' ? 'Une réponse manque pour savoir si elle est pour toi.' : causeOf(r.blockers[0] || hardOf(r)[0] || 'Pas pour ce projet') + '.'; };
 function lockBox(title, items, from) {
-return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Voir les offres${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
+return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Débloquer mon plan${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
 }
 function freePlanView() {
 const X = decide(results), s = (n) => n > 1 ? 's' : '', st = results.map(stateOf);
@@ -721,7 +830,7 @@ if (r === best) return `<button class="acard" onclick="openSheet(${i})"><span cl
 return `<button class="acard locked" onclick="openOffers('aid')"><span class="acrow"><span class="ico lk">${LOCK}</span><span class="acn"><b>Aide réservée aux abonnés</b><small>Finance ${esc(finLabel(r))}</small></span>${CHEV}</span>${st === 'no' || !r.estimate ? '' : `<span class="aca">${amountLine(r)}</span>`}</button>`;
 };
 const body = G.map(([k, t]) => { const l = by(k); return l.length ? `<section class="grp"><h2 class="sec2"><span class="dot ${STATE[k][0]}" aria-hidden="true"></span>${t} <span class="cnt">${l.length}</span></h2>${k === 'no' && results.length > l.length ? `<p class="intro" style="margin:0 4px">La raison, aide par aide, est dans le plan complet.</p>` : l.map(card).join('')}</section>` : ''; }).join('');
-return `${head('Mes aides')}<main class="page"><p class="intro">${results.length} aides officielles comparées à ton projet. Le diagnostic est gratuit. Le nom, les conditions et les démarches de chaque aide sont réservés aux abonnés.</p>${body}<button class="cta" style="margin-top:20px" onclick="openOffers('aids')">Voir les offres${ARROW}</button></main>`;
+return `${head('Mes aides')}<main class="page"><p class="intro">${results.length} aides officielles comparées à ton projet. Le diagnostic est gratuit. Le nom, les conditions et les démarches de chaque aide sont réservés aux abonnés.</p>${body}<button class="cta" style="margin-top:20px" onclick="openOffers('aids')">Débloquer mon plan${ARROW}</button></main>`;
 }
 function freeAidSheet(r, wrap) {
 const a = r.aid, st = stateOf(r);
@@ -733,12 +842,21 @@ return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`, `<div class="sec"><spa
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
 /* ---------- Page des offres ---------- */
+function recommend() {
+if (!p.done || !T.AIDS.length) return { tier: 'pro', why: '' };
+const rs = T.run(p, new Date()), live = rs.filter((r) => stateOf(r) !== 'no');
+if (!live.length) return { tier: 'pro', why: 'Aucune aide n’est ouverte pour ton projet aujourd’hui : Pro te prévient si une aide rouvre ou si une nouvelle te correspond.' };
+const moving = live.filter((r) => r.aid.closed || stateOf(r) === 'wait' || r.aid.externalDates).length;
+const later = T.anticipate(p, new Date()).filter((a) => { const r = rs.find((x) => x.aid.id === a.aid); return r && stateOf(r) !== 'no'; }).length;
+if (moving || later) return { tier: 'pro', why: `${moving ? `${moving} de tes aides ${moving > 1 ? 'n’ont' : 'n’a'} pas encore de date de dépôt publiée` : ''}${moving && later ? ' et ' : ''}${later ? `${later} date${later > 1 ? 's' : ''} liée${later > 1 ? 's' : ''} à ta situation arrive${later > 1 ? 'nt' : ''}` : ''} : Pro te prévient par email.` };
+return { tier: 'essentiel', why: 'Tes aides ont des dates de dépôt connues : Essentiel te donne tout le plan et un rappel avant chaque date.' };
+}
 function offersHtml() {
-const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null;
+const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend();
 let line = '';
 if (p.done && T.AIDS.length) {
 const rs = T.run(p, new Date()), X = decide(rs), st = rs.map(stateOf), n = st.filter((x) => x !== 'no').length, b = X.best && stateOf(X.best) !== 'no' ? X.best : null;
-line = b ? `<div class="ofme"><b>${n} aide${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} pour ton projet.</b> La mieux placée : ${b.estimate ? nb(amountLine(b)) + ', ' : ''}si ta demande est acceptée.</div>`
+line = b ? `<div class="ofme ofval"><small>Ton diagnostic</small><b class="ofamt">${b.estimate ? (amountOf(b).pre ? amountOf(b).pre.replace(/^./, (c) => c.toUpperCase()) : '') + amountOf(b).val : n + ' aide' + (n > 1 ? 's' : '')}</b><span>${b.estimate ? `avec ${aidName(b)}, si ta demande est acceptée. ` : ''}${n} aide${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} pour ton projet. ${dueOf(b)}.</span></div>`
 : X.d === 'info' ? `<div class="ofme warn"><b>Ton diagnostic n’est pas terminé.</b> Réponds d’abord à la question en attente : elle décide si une aide est pour toi.</div>`
 : `<div class="ofme warn"><b>Aucune aide n’est accessible pour ce projet aujourd’hui.</b> Un abonnement ne change pas ce résultat. Pro te prévient si une aide rouvre ou si une nouvelle correspond à ton projet.</div>`;
 }
@@ -750,8 +868,9 @@ const eco = saving(t.id, m);
 const when = sub && !mine && !planned ? `<p class="ofwhen">${c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite. Le temps déjà payé et non utilisé est déduit.' : `Démarre le ${dfr(e.ends_at)}, à la fin de la période déjà payée.`}</p>` : '';
 const btn = planned ? `<div class="ofcur">${CHECK} Prévu le ${dfr(e.ends_at)}</div>` : mine && !nx ? `<div class="ofcur">${CHECK} Ton abonnement actuel</div>`
 : `<button class="cta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${t.id}')">${offer.busy === t.id ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour cette formule' : 'Choisir ' + t.name}${ARROW}</button>`;
-return `<section class="ofc${t.id === 'pro' ? ' hi' : ''}" aria-label="${t.name}">
-<div class="ofh"><span><b>${t.name}</b><small>${t.verb}</small></span>${t.id === 'pro' ? '<i class="oftag">Recommandé</i>' : ''}</div>
+return `<section class="ofc${t.id === rec.tier ? ' hi' : ''}" aria-label="${t.name}">
+<div class="ofh"><span><b>${t.name}</b><small>${t.verb}</small></span>${t.id === rec.tier ? `<i class="oftag">${p.done ? 'Conseillé pour toi' : 'Recommandé'}</i>` : ''}</div>
+${t.id === rec.tier && rec.why ? `<p class="ofwhy">${esc(rec.why)}</p>` : ''}
 <div class="ofb"><div class="ofprice"><b>${eurc(Math.round(c / m))}</b><span>par mois</span></div>
 <p class="ofeq"><b>${eurc(c)} prélevés ${P[2]}.</b>${eco ? ` ${eco} % de moins qu’en mensuel.` : ''}</p>
 <p class="ofpr">${t.promise}</p>${t.plus ? `<p class="ofpl">${t.plus}</p>` : ''}<ul class="ofl">${t.points.map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul>
@@ -768,7 +887,8 @@ ${line}${priced ? seg + cards : `<div class="ofme warn"><b>${priceState === 'loa
 ${offer.err ? `<div class="err" role="alert" style="margin-top:12px">${esc(offer.err)}</div>` : ''}
 ${sub ? `<p class="ofgap">${nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}. ` : ''}Stripe t’affiche le montant exact avant toute confirmation.</p>` : ''}
 ${priced ? `<button class="link2" onclick="offer.compare=!offer.compare;render()">${offer.compare ? 'Masquer le comparatif' : 'Comparer les offres en détail'}</button>${cmp}
-<ul class="ofg"><li><b>${m === 1 ? 'Sans durée d’engagement.' : `Conclu pour ${m === 3 ? 'trois mois' : 'un an'}, renouvelé automatiquement.`}</b> Prélèvement ${P[2]}, au même prix. Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''}</li><li><b>Résiliation en ligne à tout moment.</b> Bouton « Résilier mon abonnement » dans « Mon projet ». Tu gardes ton accès jusqu’à la fin de la période payée.</li><li><b>${days} jours pour renoncer.</b> Bouton « Renoncer au contrat » dans « Mon projet » : tu es remboursé en totalité, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
+<h2 class="ofgh">Nos engagements</h2><ul class="ofg"><li><b>Sources officielles uniquement.</b> Chaque aide vient du règlement de l’organisme, vérifié le ${T.VERIFIED_ON}. Si une information change ou s’avère fausse, ton plan est corrigé et tu es prévenu par email.</li><li><b>${m === 1 ? 'Sans durée d’engagement.' : `Conclu pour ${m === 3 ? 'trois mois' : 'un an'}, renouvelé automatiquement.`}</b> Prélèvement ${P[2]}, au même prix. Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''}</li><li><b>Résiliation en ligne à tout moment.</b> Bouton « Résilier mon abonnement » dans « Mon projet ». Tu gardes ton accès jusqu’à la fin de la période payée.</li><li><b>${days} jours pour renoncer.</b> Bouton « Renoncer au contrat » dans « Mon projet » : tu es remboursé en totalité, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
+<blockquote class="ofq">« ${AVIS[0][0]} »<small>${AVIS[0][1]} · ${AVIS[0][2]}</small></blockquote>
 <p class="fine">${T.AIDS.length} aides officielles pour l’enregistrement, la promo et le clip. Règlements vérifiés le ${T.VERIFIED_ON}. <a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a> · <button type="button" class="link" onclick="openCancel()">Résilier mon abonnement</button></p></main>`;
 }
 const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
@@ -932,6 +1052,7 @@ if (pro) sv = `<div class="watch"><div class="lbl">Surveillance</div><ul>${W.clo
 else if (tierReady('pro') && (W.live.length || W.closed.length)) sv = `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>Être prévenu par email</b><small>${W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : W.ants.length ? 'Sois prévenu si une aide change, et avant chacune de tes dates à venir.' : 'Sois prévenu si une date, une condition ou un montant change.'} Avec l’offre Pro.</small></span>${CHEV}</button>`;
 return ch + an + sv;
 }
+window.addEventListener('pageshow', (ev) => { if (ev.persisted && offer.busy) { offer.busy = ''; render(); } });
 </script>
 <script>
 const T = window.Tribartist;
@@ -945,7 +1066,8 @@ const ORGS = [
 ['S', 'SPPF', 'https://www.sppf.com/'], ['S', 'Spedidam', 'https://www.spedidam.fr/'],
 ['C', 'CNM', 'https://cnm.fr/aides-financieres/'], ['C', 'CNC', 'https://www.cnc.fr/']
 ];
-let p = { finance: ['enregistrement'], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false };
+const blankProfile=()=>({finance:[],titres:5,release:'',structure:'none',members:[]});
+let p=blankProfile();
 let screen = 'home', sheet = null, toast = '', account = null, formErr = '', busy = false, sentTo = '';
 let anIdx = 0, anTimer = null;
 try { const s = JSON.parse(localStorage.getItem('trib-profil') || 'null'); if (s) p = Object.assign(p, s); } catch (e) {}
@@ -968,6 +1090,7 @@ ant: ants.filter((a) => a.aid === x.aid.id && !a.closed).map((a) => ({ k: a.kind
 function curDiag() { try { return diagnose(T.run(p, new Date())).d; } catch (e) { return null; } }
 let planTracked = false;
 function go(s) {
+if(s==='home') otpReset('login');
 if (s === 'res' && !account && !p.done) { sentTo = ''; s = 'login'; }
 if (s === 'res' && account) loadPlan();
 screen = s; sheet = null; drawer = false; formErr = ''; save();
@@ -1000,31 +1123,73 @@ const AVIS = [
 ['Tu trouves vite l’info, t’as pas à chercher.', 'Artiste indépendante', 'Projet EP en finition'],
 ['Ça peut être un labyrinthe, mais toi tu t’occupes de tout rassembler au même endroit, ça facilite la tâche.', 'Acheteur du répertoire', 'Première demande de subvention']
 ];
+let quoteIdx = 0;
+const keyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>';
+function jumpHome(id) {
+const block = document.getElementById(id);
+block.scrollIntoView({block:'start'});
+block.querySelector('input,button')?.focus({preventScroll:true});
+}
+function quoteBody() {
+const [q,who,context] = AVIS[quoteIdx];
+return `<span aria-hidden="true">“</span><blockquote>${esc(q)}</blockquote><footer><b>${esc(who)}</b>${esc(context)}</footer>`;
+}
+function turnQuote(dir) {
+quoteIdx = (quoteIdx + dir + AVIS.length) % AVIS.length;
+document.querySelector('#quote').innerHTML = quoteBody();
+document.querySelector('#qindex').textContent = (quoteIdx+1)+' sur '+AVIS.length;
+}
+let swipe;
+function endSwipe(x) {
+if (swipe != null && Math.abs(x-swipe)>45) turnQuote(x<swipe?1:-1);
+swipe = null;
+}
 function home() {
-const sug = (title, sub, act) => `<button class="sug" onclick="${act}"><b>${title}</b><span>${sub}</span></button>`;
-const [q, who, ctx] = AVIS[quoteIdx % AVIS.length];
-return `<div class="gpt ghome">
-<div class="chathead"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Tribartist <span class="model">Aides EP</span></span><span style="width:40px"></span></div>
-<div class="hello">
-<h1>Quoi demander, quand et à qui pour ton EP ?</h1>
-<p class="hscope">Artistes musique en France et Outre-mer<br>${T.AIDS.length ? `${T.AIDS.length} aides officielles, vérifiées le ${T.VERIFIED_ON}` : 'Aides officielles, sources vérifiées'}</p>
-<div id="rq" class="rq">« ${q} »<small>${who} · ${ctx}</small></div>
+const saved = account && p.done;
+const cta = saved ? "view='plan';go('res')" : 'startChat()';
+const action = saved ? 'Voir mon plan' : 'Commencer gratuitement';
+const scope = T.AIDS.length ? `${T.AIDS.length} aides officielles` : 'des aides officielles';
+const sign = saved ? "view='project';go('res')" : account ? "openDrawer()" : "jumpHome('access')";
+return `<div class="artistHome">
+<header class="mast">
+<button class="plain" aria-label="Menu" onclick="openDrawer()"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+<span class="brand">tribartist<span>.</span></span>
+<div class="spacer"></div><button class="rates" onclick="openOffers('menu')">Tarifs</button>
+<button class="accessBtn" onclick="${sign}">${keyIcon}${saved?'Mon projet':account?'Compte':'Connexion'}</button>
+</header>
+<main>
+<section class="frame feature">
+<div class="copy">
+<h1>Trouve les aides pour financer ton EP, ta promo ou ton clip</h1>
+<p>Découvre combien tu peux demander, à qui et quand, à partir de <button type="button" class="under" onclick="jumpHome('proof')">${scope}</button>.</p>
+<button class="primary" onclick="${cta}">${action}</button>
+${!account && p.done ? '<button class="under localPlan" onclick="go(&quot;res&quot;)">Revoir mon diagnostic</button>':''}
 </div>
-<div class="composer">
-<div class="sugs">${account ? sug('Voir mon plan', 'tes aides et tes dates', "go('res')") : ''}${sug('Financer mon enregistrement', 'studio, mix, master', "startChat('enregistrement')")}${sug('Financer mon clip', 'tournage, montage', "startChat('clip')")}${sug('Financer ma promo', 'presse, pub, réseaux', "startChat('promo')")}</div>
-<button class="box live" onclick="startChat()"><span class="fake">Trouve les aides pour mon EP</span><span class="send on" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></button>
-<p class="disc"><button type="button" class="link" onclick="openOffers('menu')">${priceLine()}</button><br>Sources officielles uniquement · <a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></p>
+<div class="portrait"><img width="1402" height="1122" src="/studio.webp" fetchpriority="high" alt="Artiste en studio d’enregistrement">
+<button class="sample" onclick="jumpHome('proof')" aria-label="Comprendre cet exemple de financement"><small>Exemple · EP</small><strong>Jusqu’à 6 000 €</strong><small>Estimation sous conditions</small></button>
 </div>
+</section>
+${account?'':`<section class="frame access" id="access">
+<div class="brand">tribartist<span>.</span></div>
+<h2>${otp.step==='code'?'Entre ton code':otp.step==='choose'?'Choisis ton plan':'Retrouve ton plan'}</h2>
+${gateForm()}
+${otp.step==='email'?`<p>Première visite ? <button class="under" onclick="startChat()">Faire le diagnostic gratuit</button></p>`:''}
+</section>`}
+<section class="frame proof" id="proof">
+<h2>Comment estime-t-on tes aides ?</h2>
+<p>Pour un EP avec 15 000 € de dépenses éligibles, une aide couvrant jusqu’à 40 % du budget représenterait au maximum 6 000 €. Il faut aussi remplir les conditions de l’organisme. Sa commission décide.</p>
+<p>Ton diagnostic compare ton projet aux règlements officiels en France et en Outre-mer.${T.VERIFIED_ON?' Dernière vérification le '+esc(T.VERIFIED_ON)+'.':''}</p>
+<button class="primary" onclick="${cta}">${action}</button>
+</section>
+<section class="voices" aria-label="Témoignages">
+<h2>Ils parlent de Tribartist</h2>
+<article class="frame" aria-live="polite" id="quote" ontouchstart="swipe=event.touches[0].clientX" ontouchend="endSwipe(event.changedTouches[0].clientX)">${quoteBody()}</article>
+<div class="turns"><button class="plain" onclick="turnQuote(-1)" aria-label="Témoignage précédent">${BACK}</button><span id="qindex">${quoteIdx+1} sur ${AVIS.length}</span><button class="plain" onclick="turnQuote(1)" aria-label="Témoignage suivant">${ARROW}</button></div>
+</section>
+<footer class="infoLinks"><button class="under" onclick="openOffers('menu')">${priceLine()}</button><div><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></div></footer>
+</main>
 </div>`;
 }
-let quoteIdx = 0;
-setInterval(() => {
-const el = document.getElementById('rq'); if (!el) return;
-quoteIdx++; const [q, who, ctx] = AVIS[quoteIdx % AVIS.length];
-el.style.opacity = 0;
-setTimeout(() => { el.innerHTML = `« ${q} »<small>${who} · ${ctx}</small>`; el.style.opacity = 1; }, 300);
-}, 4500);
-/* ---------- Questions ---------- */
 function s1() {
 return `${topBar(1, 'home')}
 <div class="pad"><h1>Ton projet</h1><p class="lead">Dis-nous ce que tu prépares. On s'en sert pour trouver les aides qui collent à ton projet.</p></div>
@@ -1075,17 +1240,17 @@ ${foot('Lancer l’analyse', 'analyse')}`;
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
 const BUDGET_OPTS = [['b1', 'Moins de 2 000 €'], ['b2', '2 000 à 5 000 €'], ['b3', '5 000 à 15 000 €'], ['b4', 'Plus de 15 000 €'], ['nsp', 'Je ne sais pas encore']];
 const FLOW = [
-{ id: 'region', q: 'Tu es basé dans quelle région ? Certaines aides sont réservées à un territoire.', opts: T.REGIONS.concat([['abroad', 'Hors de France']]) },
+{ id: 'region', q: 'Dans quelle région es-tu basé ?', opts: T.REGIONS.concat([['abroad', 'Hors de France']]) },
 { id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
 { id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
-{ id: 'budget', q: 'Ton budget pour ce que tu veux financer, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS },
+{ id: 'budget', q: 'Quel budget prévois-tu pour ces dépenses ?', opts: BUDGET_OPTS },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3'], [4, '4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
 { id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
 { id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Pas encore']] },
 { id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => T.needsMonths(p) },
-{ id: 'labelAlbum', q: 'Ta structure a déjà sorti un album avec un distributeur, pas seulement un agrégateur comme DistroKid ? La SPPF l’exige.', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
+{ id: 'labelAlbum', q: 'Ta structure a-t-elle déjà sorti un album avec un distributeur professionnel ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
 { id: 'members', q: 'Tu es déjà inscrit où ? Coche, puis valide.', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] }
 ];
 const EXTRA = [
@@ -1104,24 +1269,23 @@ function startChat(pre) {
 if (aidsState !== 'ok') return needAids(() => startChat(pre));
 p = { region: '', dept: '', birth: '', budget: '', shoot: '', finance: [], titres: 5, release: '', structure: 'none', members: [] };
 track('chat_start');
-chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
-screen = 'chat'; sheet = null; render();
+chat = { log: [], history: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
+screen = 'chat'; sheet = null; drawer=false; window.scrollTo(0,0);
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
 if (preLabel) { p.finance = [pre]; chat.prefin = true; meSay(preLabel); save(); }
-botSay((preLabel ? 'OK. ' : 'Salut. ') + `Je compare ton projet aux ${T.AIDS.length} aides officielles pour la musique en France : tu sauras lesquelles tu peux demander, combien, quand déposer et quoi préparer. Tu réponds avec les boutons.`, nextQ);
+nextQ();
 }
 function botSay(html, then, delay) {
-chat.typing = true; render(); scrollChat();
-setTimeout(() => {
-chat.typing = false;
-const words = html.replace(/<[^>]+>/g, '').split(' ');
-const m = { from: 'bot', html, words, shown: 0 };
-chat.log.push(m); chat.streaming = true;
-const t = setInterval(() => {
-m.shown += 3; render(); scrollChat();
-if (m.shown >= words.length) { clearInterval(t); m.words = null; chat.streaming = false; render(); scrollChat(); if (then) then(); }
-}, 30);
-}, delay || 300);
+const session = chat;
+const finish = () => {
+if (session !== chat || screen !== 'chat') return;
+chat.typing=false;
+chat.log.push({from:'bot',html});
+if (then) {then(); if (chat.phase==='done') render();}
+else {render();scrollChat();}
+};
+if (delay && chat.phase==='an') setTimeout(finish,delay);
+else finish();
 }
 function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
 function nextQ() {
@@ -1130,9 +1294,8 @@ while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (FLOW[i].id === 
 if (i >= FLOW.length) return chatAnalyse();
 const fi = FLOW.findIndex((x) => x.id === 'finance'), ri = FLOW.findIndex((x) => x.id === 'dept');
 if (!chat.previewed && i > Math.max(fi, ri) && p.region && p.finance.length) {
-chat.previewed = true; chat.step = i; chat.sel = [];
-const left = FLOW.slice(i).filter((x) => !x.when || x.when()).length;
-return botSay(previewHtml(left), () => botSay(FLOW[i].q), 300);
+chat.previewed = true;
+chat.log.push({from:'bot',preview:true,html:previewHtml()});
 }
 chat.step = i; chat.sel = [];
 botSay(FLOW[i].q);
@@ -1144,16 +1307,18 @@ if (e.cap) return { n: e.cap, t: 'jusqu’à ' + e.cap.toLocaleString('fr-FR').r
 if (e.rate) return { n: 1, t: Math.round(e.rate * 100) + ' % de ton budget' };
 return { n: 0, t: a.amount };
 }
-function previewHtml(left) {
+function previewHtml() {
 track('preview_view');
 const rs = T.run(p, new Date());
 const reg = (T.REGIONS.find(([v]) => v === p.region) || [, ''])[1];
+if (!rs.length) return "Aucun dispositif recensé pour cette sélection. Tu peux revenir en arrière pour vérifier tes réponses.";
 const orgs = [...new Set(rs.map((r) => r.aid.org))];
-return `<b>${rs.length} aide${rs.length > 1 ? 's' : ''} officielle${rs.length > 1 ? 's' : ''}</b> existe${rs.length > 1 ? 'nt' : ''} pour ce type de projet${reg ? ' en ' + esc(reg) : ''}, chez ${esc(orgs.join(', ').replace(/, ([^,]*)$/, ' et $1'))}. Rien n’est encore vérifié pour toi.<br><br>Voyons lesquelles sont pour toi. Encore ${left} question${left > 1 ? 's' : ''}.`;
+return `<b>${rs.length} aide${rs.length > 1 ? 's' : ''} officielle${rs.length > 1 ? 's' : ''}</b> existe${rs.length > 1 ? 'nt' : ''} pour ce type de projet${reg ? ' en ' + esc(reg) : ''}, chez ${esc(orgs.join(', ').replace(/, ([^,]*)$/, ' et $1'))}. Rien n’est encore vérifié pour toi.`;
 }
 function answer(k) {
+rememberQuestion();
 const f = FLOW[chat.step], [v, label] = f.opts[k];
-if (f.id === 'region' && v === 'abroad') { meSay(label); chat.phase = 'abroad'; chat.step = -1; return botSay(`Tribartist analyse seulement des aides françaises, et je ne sais pas vérifier leurs conditions pour un artiste basé hors de France. Je préfère te le dire que de te donner un faux plan. Les ${T.AIDS.length} règlements officiels sont accessibles ci-dessous si tu veux les lire toi-même.`); }
+if (f.id === 'region' && v === 'abroad') { meSay(label); chat.phase = 'abroad'; chat.step = -1; return botSay(`Tribartist analyse seulement des aides françaises, et je ne sais pas vérifier leurs conditions pour un artiste basé hors de France. Je préfère te le dire que de te donner un faux plan. Tu peux consulter les règlements officiels ci-dessous.`); }
 p[f.id] = v; if (f.id === 'titres') p.titresLabel = label; meSay(label); save(); chat.step_done = chat.step; nextQ();
 }
 function toggleSel(k) { chat.sel = chat.sel.includes(k) ? chat.sel.filter((x) => x !== k) : chat.sel.concat(k); render(); }
@@ -1161,7 +1326,7 @@ function validateMulti(none) {
 const f = FLOW[chat.step];
 const vals = none ? [] : chat.sel.map((k) => f.opts[k][0]);
 if (!none && !vals.length) return;
-p[f.id] = vals; meSay(none ? f.none : chat.sel.map((k) => f.opts[k][1]).join(', ')); save(); nextQ();
+rememberQuestion(); p[f.id] = vals; meSay(none ? f.none : chat.sel.map((k) => f.opts[k][1]).join(', ')); save(); nextQ();
 }
 function validBirth(v) {
 if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return false;
@@ -1172,28 +1337,29 @@ const fmtBirth = (v) => v ? v.split('-').reverse().join('/') : 'À renseigner';
 const todayIso = () => new Date().toISOString().slice(0, 10);
 function answerDate(v) {
 if (!validBirth(v)) { flash('Entre une date de naissance valide'); return; }
-p.birth = v; meSay(fmtBirth(v)); save(); nextQ();
+rememberQuestion(); p.birth = v; meSay(fmtBirth(v)); save(); nextQ();
 }
 const fmtShoot = (v) => v === 'done' ? 'Déjà tourné' : v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date';
-function answerShoot(v) { p.shoot = v || ''; meSay(fmtShoot(v)); save(); nextQ(); }
+function answerShoot(v) { rememberQuestion(); p.shoot = v || ''; meSay(fmtShoot(v)); save(); nextQ(); }
 function answerMonth(v) {
+rememberQuestion();
 p.release = v || '';
 meSay(v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date'); save(); nextQ();
 }
 function chatAnalyse() {
-chat.phase = 'an'; chat.an = 0; chat.step = -1;
+const activeChat = chat; chat.phase = 'an'; chat.an = 0; chat.step = -1;
 botSay('Merci. Je compare ton profil aux règlements officiels.', () => {
 chat.log.push({ from: 'bot', live: true }); render(); scrollChat();
 const n = analysisSteps().length;
 const t = setInterval(() => {
+if (chat!==activeChat || screen!=='chat') return clearInterval(t);
 chat.an++; render(); scrollChat();
 if (chat.an >= n) {
 clearInterval(t);
 const r = T.run(p, new Date());
-const yes = r.filter((x) => x.status === 'yes').length, later = r.filter((x) => x.status === 'later').length, wait = r.filter((x) => x.status === 'wait').length;
-const sum = `J’ai trouvé <b>${yes + later + wait} aide${yes + later + wait > 1 ? 's' : ''}</b> pour ton projet : ${yes} à demander maintenant, ${later} à débloquer${wait ? `, ${wait} en attente des dates 2027` : ''}.`;
-if (account) { setTimeout(() => botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; reveal = { step: 0 }; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('chat_done', curDiag()); reveal = { step: 0 }; setTimeout(() => go('res'), 700); }), 400);
+const sum = resultSummary(r);
+if (account) { setTimeout(() => chat===activeChat && screen==='chat' && botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; p.done=true; save(); reveal = { step: 0 }; resave().then(() => go('res')); }), 400); return; }
+setTimeout(() => chat===activeChat && screen==='chat' && botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('chat_done', curDiag()); reveal = { step: 0 }; setTimeout(() => { if (chat===activeChat && screen==='chat') go('res'); }, 1700); }), 400);
 }
 }, 220);
 });
@@ -1202,10 +1368,10 @@ function liveAnalysis() {
 const steps = analysisSteps();
 const total = steps.reduce((n, s) => n + (s.n || 0), 0);
 const done = steps.slice(0, chat.an).reduce((n, s) => n + (s.n || 0), 0);
-return `<div class="counter" style="margin-bottom:8px">${done} / ${total} critères vérifiés</div><div class="bar" style="margin-bottom:10px"><i style="width:${Math.round(chat.an / steps.length * 100)}%"></i></div>
+return `<div class="counter" style="margin-bottom:8px">${done} / ${total} critères comparés</div><div class="bar" style="margin-bottom:10px"><i style="width:${Math.round(chat.an / steps.length * 100)}%"></i></div>
 ${steps.map((s, i) => `<div class="st ${i < chat.an ? 'done' : i === chat.an ? 'on' : ''}" style="padding:6px 0"><span class="ic">${i < chat.an ? '<span class="ok">✓</span>' : i === chat.an ? '<span class="sp"></span>' : ''}</span><span class="tx">${esc(s.t)}<small>${esc(s.s)}</small></span></div>`).join('')}`;
 }
-function scrollChat() { requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); }
+function scrollChat() { window.scrollTo(0,0); }
 function chatControls() {
 if (chat.typing || chat.streaming) return '';
 if (chat.phase === 'gate') return `<div class="form-bub">${gateForm()}</div>`;
@@ -1219,24 +1385,62 @@ if (f.month) return `<div class="qr${an}"><input id="mo" class="field" type="mon
 if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}${chat.sel.length ? '<button class="chip on" onclick="validateMulti(false)">Valider</button>' : ''}</div>`;
 return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip" onclick="answer(${k})">${l}</button>`).join('')}</div>`;
 }
+const questionHelp = {
+finance: 'Plusieurs choix possibles. Choisis uniquement les dépenses prévues pour ce projet.',
+structure: 'La structure porte le projet et peut déposer certaines demandes pour toi.',
+months: 'Quelques aides exigent une durée minimale d’existence. Tu pourras préciser la date de création dans Mon projet.',
+labelAlbum: 'Un agrégateur comme DistroKid met la musique sur les plateformes. La SPPF demande ici un album déjà sorti avec un distributeur professionnel.',
+members: 'Sélectionne les organismes dont tu es déjà membre. Pour le CNM, indique une affiliation effective.',
+budget: 'Une fourchette suffit pour estimer les montants. Tu pourras la modifier dans Mon projet.'
+};
+function rememberQuestion() {
+chat.history.push({step:chat.step, profile:JSON.parse(JSON.stringify(p)), log:chat.log.length, sel:chat.sel.slice(), previewed:chat.previewed});
+}
+function previousAnswer() {
+if (chat.typing || chat.streaming) return;
+const prev = chat.history.pop();
+if (!prev) return go('home');
+const field = FLOW[prev.step], last = p[field.id];
+p = prev.profile;
+chat.log.length = prev.log;
+Object.assign(chat,{phase:'q',step:prev.step,sel:prev.sel,previewed:prev.previewed});
+save(); render();
+const input = document.querySelector('.guide input');
+if (input && last && last !== 'done') input.value = last;
+if (!field.multi && field.opts) {
+const idx = field.opts.findIndex(x=>x[0]===last);
+document.querySelectorAll('.guide .qr button')[idx]?.classList.add('on');
+}
+window.scrollTo(0,0);
+}
 function chatView() {
-const bot = (inner) => `<div class="msg bot"><div class="bub">${inner}</div></div>`, botQ = (inner) => `<div class="msg bot qact"><div class="bub">${inner}</div></div>`;
-return `<div class="gpt">
-<div class="chathead"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Tribartist <span class="model">Aides EP</span></span><span style="width:40px"></span></div>
-<div class="thread">
-${chat.log.map((m, k) => m.from === 'me' ? `<div class="msg me"><div class="bub">${m.html}</div></div>` : (k === chat.log.length - 1 && chat.phase === 'q' && !m.words ? botQ : bot)(m.live ? liveAnalysis() : m.words ? esc(m.words.slice(0, m.shown).join(' ')) + '<span class="cursor"></span>' : m.html)).join('')}
-${chat.typing ? bot('<span class="pulse"></span>') : ''}
-${chatControls()}
-</div>
-<div class="composer cdisc"><p class="disc">Tribartist s’appuie uniquement sur les règlements officiels. Vérifie toujours avant de déposer.</p></div>
-</div>`;
+const f = FLOW[chat.step], done = chat.phase === 'done', checking = chat.phase === 'an' || done;
+const phase = checking ? (done?3:2) : chat.step > 2 ? 1 : 0;
+const progress = ['Projet','Précisions','Analyse','Résultat'].map((step,i)=>`<li class="${i<=phase?'passed':''}" ${i===phase?'aria-current="step"':''}>${step}</li>`).join('');
+const last = chat.log.at(-1), loading = chat.typing || chat.streaming;
+const prev = chat.log.at(-2);
+const showPreview = !loading && f && prev?.preview;
+const question = !loading && f ? f.q : '';
+const body = checking ? `<h1>Ton diagnostic</h1>${chat.log.some(m=>m.live)?liveAnalysis():'<span class="pulse"></span>'}${last && !last.live && !loading?'<p>'+last.html+'</p>':''}`
+: chat.phase==='abroad' ? `<h1>Hors de France</h1>${loading?'':`<p>${last.html}</p>${chatControls()}`}`
+: loading ? '<span class="pulse"></span>' : `${showPreview?`<div class="firstLook">${prev.html}</div>`:''}<h1>${esc(question)}</h1>${chatControls()}${questionHelp[f?.id]?`<details><summary>Besoin d’une précision ?</summary><p>${esc(questionHelp[f.id])}</p></details>`:''}`;
+return `<div class="guide"><header><button aria-label="Retour" onclick="previousAnswer()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><button aria-label="Menu" onclick="openDrawer()">☰</button></header><ol>${progress}</ol><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.</footer></div>`;
+}
+function resultSummary(rows) {
+const states = rows.map(stateOf);
+const parts = [];
+for (const [k,label] of [['yes','à examiner maintenant'],['wait','en attente de dates'],['cond','sous condition'],['info','à préciser'],['no','hors critères']]) {
+const n = states.filter(v=>v===k).length;
+if (n) parts.push(n+' '+(n>1?'aides':'aide')+' '+label);
+}
+return parts.length ? parts.join(' · ')+'.' : 'Aucune aide à comparer.';
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
 const RULE_KEYS = ['region', 'dept', 'ageMax', 'until', 'titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
 function criteriaCount(aid) { return RULE_KEYS.filter((k) => aid[k] !== undefined && aid[k] !== 0 && aid[k] !== 'none').length; }
 function analysisSteps() {
 const aids = T.applicable(p);
-const steps = [{ t: 'Lecture de ton profil', s: `${p.titres} titres · ${p.release ? 'sortie ' + p.release.split('-').reverse().join('/') : 'date de sortie libre'} · ${p.structure === 'none' ? 'sans structure' : 'avec structure'}` }];
+const steps = [{ t: 'Lecture de ton profil', s: `${esc(p.titresLabel || p.titres)} titres · ${p.release ? 'sortie ' + p.release.split('-').reverse().join('/') : 'date de sortie libre'} · ${p.structure === 'none' ? 'sans structure' : 'avec structure'}` }];
 const paid = has('essentiel'), seen = {};
 aids.forEach((a) => steps.push({ t: paid ? `${a.org} · ${a.name}` : `Règlement ${a.org}${(seen[a.org] = (seen[a.org] || 0) + 1) > 1 ? ' (' + seen[a.org] + ')' : ''}`, s: `${criteriaCount(a)} critère${criteriaCount(a) > 1 ? 's' : ''} du règlement officiel comparé${criteriaCount(a) > 1 ? 's' : ''}`, n: criteriaCount(a) }));
 steps.push({ t: 'Calcul de ton calendrier de dépôt', s: 'Dates officielles et délais par rapport à ta sortie' });
@@ -1299,7 +1503,7 @@ i.focus();
 }
 /* ---------- Connexion par code à 6 chiffres envoyé par email ----------
 Le code se tape dans le navigateur où se trouve le plan : passer de TikTok à l'app Mail ne perd rien. */
-let otp = { step: 'email', email: '', intent: 'save', err: '', info: '', busy: false, sentAt: 0, data: null };
+let otp = { step: 'email', email: '', intent: 'login', err: '', info: '', busy: false, sentAt: 0, data: null };
 function otpReset(intent) { otp = { step: 'email', email: account ? account.email : (otp.email || ''), intent, err: '', info: '', busy: false, sentAt: 0, data: null }; }
 function gateForm() {
 const wait = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000));
@@ -1315,7 +1519,7 @@ if (otp.step === 'code') return `<form class="form" onsubmit="event.preventDefau
 <input id="otpc" name="code" class="field otpin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6);if(this.value.length===6)this.form.requestSubmit()">
 ${otp.info ? `<div class="help" role="status">${esc(otp.info)}</div>` : ''}${otp.err ? `<div class="err" role="alert">${esc(otp.err)}</div>` : ''}
 <button class="cta" type="submit" ${otp.busy ? 'disabled' : ''}>${otp.busy ? 'Vérification…' : 'Valider'}${ARROW}</button>
-<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render()">Modifier l’adresse</button></div>
+<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render();if(screen==='home')jumpHome('access')">Modifier l’adresse</button></div>
 </form>`;
 return `<form class="form" onsubmit="event.preventDefault();otp.email=this.email.value.trim().toLowerCase();otpSend()">
 <label for="em">Ton email</label>
@@ -1339,7 +1543,7 @@ else if (data && data.reason === 'email') otp.err = 'Cet email ne semble pas val
 else otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.';
 } catch (e) { otp.busy = false; otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.'; }
 clearInterval(otpTick); otpTick = setInterval(() => { if (otp.step !== 'code' || Date.now() - otp.sentAt > 61000) clearInterval(otpTick); const b = document.querySelector('.otpl .link'); if (b && otp.step === 'code') { const w = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000)); b.disabled = !!w; b.textContent = w ? `Renvoyer le code (${w} s)` : 'Renvoyer le code'; } }, 1000);
-render(); const c = document.getElementById('otpc'); if (c) c.focus();
+render(); const c = document.getElementById('otpc'); if (c) { if(screen==='home') jumpHome('access'); c.focus(); }
 }
 async function otpVerify(f) {
 const code = (f.code.value || '').replace(/\D/g, '');
@@ -1358,9 +1562,9 @@ if (data.new) track('email_confirmed', curDiag());
 track('auth_ok', curDiag());
 otp.data = data;
 const mine = p.done ? JSON.stringify(T.run(p, new Date()).map((r) => r.aid.id + r.status)) : '';
-const theirs = data.plan && data.plan.profile ? JSON.stringify(T.run(Object.assign({}, p, data.plan.profile), new Date()).map((r) => r.aid.id + r.status)) : '';
+const theirs = data.plan && data.plan.profile ? JSON.stringify(T.run(Object.assign(blankProfile(), data.plan.profile), new Date()).map((r) => r.aid.id + r.status)) : '';
 if (p.done && theirs && mine !== theirs) { otp.step = 'choose'; return render(); }
-return otpFinish(p.done ? 'local' : 'server');
+return otpFinish(otp.intent === 'login' && data.plan?.profile ? 'server' : p.done ? 'local' : 'server');
 } catch (e) { otp.busy = false; otp.err = 'Vérification impossible pour l’instant. Réessaie.'; render(); }
 }
 async function otpFinish(choice) {
@@ -1368,7 +1572,7 @@ const data = otp.data, email = otp.email, token = data.token, intent = otp.inten
 setAccount({ email, token, reminders: data.reminders });
 try {
 await loadSpace(null, false);
-if (choice === 'server' && data.plan && data.plan.profile) { p = Object.assign(p, data.plan.profile); p.done = true; save(); }
+if (choice === 'server' && data.plan && data.plan.profile) { p = Object.assign(blankProfile(), data.plan.profile); p.done = true; save(); }
 else if (p.done) {
 await saveProject();
 track('plan_saved', curDiag()); if (data.new) track('signup_done', curDiag());
@@ -1525,7 +1729,7 @@ if (error) throw error;
 busy = false;
 if (!data || !data.token) { formErr = 'Email ou mot de passe incorrect.'; return render(); }
 setAccount({ email: data.email, token: data.token });
-if (data.profile) p = Object.assign(p, data.profile);
+if (data.profile) p = Object.assign(blankProfile(), data.profile);
 save(); go('res'); flash('Connecté');
 } catch (e) {
 busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais. Réessaie dans 15 minutes ou clique sur « Mot de passe oublié ».' : 'Connexion impossible pour l’instant. Réessaie dans un instant.'; render();
@@ -1566,7 +1770,7 @@ try {
 const { data, error } = await sb.rpc('tribartist_open_plan', { p_token: tok });
 if (error || !data || !data.email) { flash('Lien expiré. Redemande-le.'); return; }
 setAccount({ email: data.email, token: tok });
-if (data.profile) p = Object.assign(p, data.profile);
+if (data.profile) p = Object.assign(blankProfile(), data.profile);
 save(); go('res');
 if (reset || data.has_password === false) openPw(true);
 } catch (e) {}
@@ -1737,7 +1941,7 @@ return C;
 }
 const e = b.estimate, a = amountOf(b), bb = b.aid.est && b.aid.est.base && b.aid.est.rate ? T.budgetFor(b.aid.est.base, p) : null;
 const share = e && e.hi !== null && bb && bb[1] ? ` Jusqu’à ${Math.min(100, Math.round(e.hi / bb[1] * 100))} % de ton budget ${FIN_LABEL_APP[b.aid.est.base] || ''} financé.` : e && b.aid.est && b.aid.est.fixed ? ' Montant fixe.' : '';
-C.push({ k: { yes: 'Tu peux demander', cond: 'À ta portée', info: 'Peut-être pour toi', wait: 'Tu pourras demander' }[stateOf(b)], big: e ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(b) || aidName(b)), small: !e, t: `avec ${aidName(b)}.${share} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` });
+C.push({ k: { yes: 'Tu peux demander', cond: 'À ta portée', info: 'Peut-être pour toi', wait: 'Tu pourras demander' }[stateOf(b)], big: e ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(b) || aidName(b)), small: !e, t: `avec ${aidName(b)}.${share}${b.verify?.length ? ' À vérifier · '+esc(low(b.verify[0]))+'.' : ''} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` });
 const others = rs.filter((x) => x !== b && stateOf(x) !== 'no').sort((x, y) => x.missing.length - y.missing.length || hiOf(y) - hiOf(x));
 if (stateOf(b) === 'info') C.push({ k: 'Une seule réponse décide', big: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Ton âge' : 'Une question', small: 1, t: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Cette aide est réservée à une tranche d’âge. Indique ta date de naissance dans ton plan pour savoir si elle est pour toi.' : esc((X.info ? X.info.m : '').replace(/^Confirmer que /, 'Confirme que ')) + '.' });
 else if (others.length) C.push({ k: 'Et ce n’est pas tout', big: `+${others.length} aide${s(others.length)}`, t: paid ? others.slice(0, 2).map((x) => `${aidName(x)} : ${amountLine(x)}, ${said(x)}.`).join(' ') : `${others.length > 1 ? 'D’autres aides sont ouvertes' : 'Une autre aide est ouverte'} pour ton projet. ${others.length > 1 ? 'Leurs noms, leurs montants et leurs conditions sont' : 'Son nom, son montant et ses conditions sont'} dans le plan complet.` });
@@ -1762,7 +1966,7 @@ return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()
 <div class="rvbar">${cards.map((_, i) => `<i class="${i <= reveal.step ? 'on' : ''}"></i>`).join('')}</div>
 <div class="rvnav">${reveal.step ? '<button class="rvskip" onclick="reveal.step--;render()">Retour</button>' : '<span></span>'}<button class="rvskip" onclick="reveal=null;render();scrollTo(0,0)">Voir mon plan</button></div>
 <div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig${c.small ? ' rvsm' : ''}">${c.big}</div><div class="rvt">${c.t}</div></div>
-${reveal.step === cards.length - 1 ? (c.cta === 'offers' ? `<button class="cta rvcta" onclick="openOffers('reveal')">Voir les offres${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon résultat d’abord</button>` : c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant mes dates' : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
+${reveal.step === cards.length - 1 ? (c.cta === 'offers' ? `<button class="cta rvcta" onclick="openOffers('reveal')">Débloquer mon plan${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon résultat d’abord</button>` : c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant mes dates' : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
 </div>`;
 }
 function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
