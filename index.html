@@ -110,20 +110,7 @@ footer{padding:24px 16px 32px}
 .composer .send{width:36px;height:36px;border-radius:999px;border:none;background:#D4D4D4;display:flex;align-items:center;justify-content:center}
 .disc{margin:8px 0 0;font-size:11.5px;color:#6B7280;text-align:center}
 .disc a{color:#6B7280}
-.dscrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);animation:fadein .2s ease both}
-.drawer{position:absolute;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#F9F9F9;display:flex;flex-direction:column;padding:14px 10px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;animation:slidein .25s ease both}
-@keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.dtop{display:flex;align-items:center;gap:10px;padding:6px 10px 14px;font-size:17px}
-.dlogo{width:30px;height:30px;border-radius:9px;background:#0D0D0D;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
-.ditem{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;border-radius:12px;padding:12px 10px;font-size:16px;text-align:left;cursor:pointer}
-.ditem:active{background:#ECECEC}
-.ditem.danger{color:#DC2626}
-.dsp{flex:1}
-.dlink{display:block;padding:8px 10px;font-size:14px;color:#4B5563;text-decoration:none}
-.dacc{display:flex;align-items:center;gap:10px;padding:14px 10px 4px;border-top:1px solid #E5E5E5;margin-top:8px}
-.dav{width:32px;height:32px;border-radius:999px;background:#0D0D0D;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
-.dem{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ghome{display:flex;flex-direction:column}
 .hello{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px 230px}
 .hello h1{font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-.4px;margin:0 0 18px;color:#0D0D0D}
@@ -389,6 +376,7 @@ sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;col
 /* Offres, verrous, abonnement */
 .lockbox{margin-top:12px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.sheet .lockbox{margin:0;padding:0;box-shadow:none}
 .lockt{display:flex;align-items:center;gap:8px;font-size:17px}.lockbox ul{margin:12px 0 16px;padding:0;list-style:none}.lockbox li{position:relative;padding:5px 0 5px 22px;font-size:15px;line-height:1.4;color:#374151}.lockbox li:before{content:"";position:absolute;left:4px;top:13px;width:6px;height:6px;border-radius:50%;background:#9CA3AF}
+.p0src{display:block;margin-top:8px;font-size:14px;color:#4B5563}.p0 .p1c{margin:14px 0 16px}
 .locks{margin:10px 0 0;font-size:13px;color:#4B5563;text-align:center}
 .acard.locked .acn b{color:#374151}.ico.lk{background:#E5E7EB;color:#374151}
 .ofpage{padding-bottom:calc(40px + env(safe-area-inset-bottom))}.oft{font-size:26px;line-height:1.18;font-weight:800;letter-spacing:-.5px;margin:10px 4px 8px}.ofs{font-size:15px;line-height:1.5;color:#374151;margin:0 4px 16px}
@@ -716,17 +704,12 @@ points: ['Toutes tes aides : conditions, montants et sources officielles', 'Tes 
 { id: 'pro', name: 'Pro', verb: 'Être prévenu', promise: 'Tribartist surveille tes aides et te prévient quand quelque chose change.', plus: 'Tout Essentiel, et en plus :',
 points: ['Un email dès qu’une aide de ton plan rouvre ou publie une date', 'Un email quand une condition ou un montant est modifié', 'Un email quand une nouvelle aide correspond à ton projet', 'Un email avant chaque date liée à ta situation : ancienneté atteinte, délai qui se termine, limite d’âge'] }
 ];
-const COMPARE = [
-['Diagnostic et montant potentiel', 1, 1], ['Nom, conditions et source officielle de chaque aide', 1, 1], ['Démarches dans l’ordre et justificatifs officiels', 1, 1],
-['Dates de dépôt, délais, ancienneté et limite d’âge', 1, 1], ['Rappels avant chaque date de dépôt', 1, 1], ['Simulation de dates de sortie et de tournage', 1, 1], ['Corrections importantes', 1, 1], ['Projets successifs', 1, 1],
-['Email de réouverture, de nouvelle date, de condition ou de montant modifié', 0, 1], ['Email de nouvelle aide pour ton projet', 0, 1], ['Email avant les dates liées à ta situation', 0, 1]
-];
 const PERIODS = [[1, 'Mensuel', 'chaque mois'], [3, 'Trimestriel', 'tous les 3 mois'], [12, 'Annuel', 'chaque année']];
 const periodOf = (m) => PERIODS.find((x) => x[0] === Number(m)) || PERIODS[2];
 const LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 let cfg = null, aidsState = 'loading', priceState = 'loading', space = null;
-let offer = { months: 12, busy: '', err: '', from: '', compare: false, pending: '' };
+let offer = { months: 12, busy: '', err: '', from: '', picked: '' };
 let pendingProject = null; // { name } : le prochain enregistrement crée un nouveau projet
 const ent = () => (account && account.ent) || { tier: 'free' };
 const has = (t) => TIER_RANK[ent().tier] >= TIER_RANK[t];
@@ -763,15 +746,16 @@ const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); 
 function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
+function endSession() { account = null; space = null; T.attach(null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
 async function loadSpace(projectId, applyProfile) {
 if (!sb || !account) return null;
 const { data, error } = await sb.rpc('tribartist_space', { p_token: account.token, p_project: projectId || null });
 if (error) throw error;
-if (!data) return null;
+if (!data) { endSession(); return null; }
 space = data;
 setAccount(Object.assign({}, account, { email: data.email, reminders: data.reminders, ent: data.ent, project: data.project || null }));
 T.attach(data.fiches || null);
-if (applyProfile && data.profile) { p = projectId ? Object.assign(blankProfile(), data.profile) : Object.assign(p, data.profile); save(); }
+if (applyProfile && data.profile) { p = projectId ? Object.assign(blankProfile(), data.profile) : Object.assign(p, data.profile); p.done = true; save(); }
 resyncIfDue();
 return data;
 }
@@ -793,73 +777,92 @@ if (np) { pendingProject = null; track('project_new', curDiag()); if (space) spa
 return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
-function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy = ''; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; drawer = false; reveal = null; screen = 'offers'; render(); window.scrollTo(0, 0); track('offers_view', curDiag());
+function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy = ''; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; reveal = null; screen = 'offers'; nav(); render(); window.scrollTo(0, 0); track('offers_view', curDiag());
 if (account && !space) loadSpace(account.project, false).then(() => { if (screen === 'offers') render(); }).catch(() => {}); }
-function closeOffers() { go(p.done || account ? 'res' : 'home'); }
+function closeOffers() { goBack(p.done || account ? 'res' : 'home'); }
 const reasonOf = (r) => { const st = stateOf(r); return st === 'yes' ? 'D’après tes réponses, tu remplis les conditions que Tribartist peut vérifier.' : st === 'wait' ? 'Tu remplis les conditions vérifiables. L’organisme n’a pas encore publié ses prochaines dates.' : st === 'cond' ? 'Il te manque une condition : ' + low(T.toDo(r.missing[0]).replace(/ \(.*\)$/, '')) + '.' : st === 'info' ? 'Une réponse manque pour savoir si elle est pour toi.' : causeOf(r.blockers[0] || hardOf(r)[0] || 'Pas pour ce projet') + '.'; };
 function lockBox(title, items, from) {
 return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Débloquer mon plan${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
 }
 function freePlanView() {
-const X = decide(results), s = (n) => n > 1 ? 's' : '', st = results.map(stateOf);
+const X = decide(results), s = (n) => n > 1 ? 's' : '', st = results.map(stateOf), b = X.best || null, today = new Date();
 const nOk = st.filter((x) => x === 'yes' || x === 'wait').length, nCond = st.filter((x) => x === 'cond' || x === 'info').length, nNo = st.filter((x) => x === 'no').length;
-const b = X.best || null;
+const pills = `<div class="p1c">${nOk ? `<span class="pill ok">${nOk} accessible${s(nOk)}</span>` : ''}${nCond ? `<span class="pill warn">${nCond} avec une condition</span>` : ''}${nNo ? `<span class="pill no">${nNo} fermée${s(nNo)}</span>` : ''}</div>`;
+const unlock = (label) => `<button class="cta" onclick="openOffers('plan')">${label}${ARROW}</button><p class="locks">${priceLine()}</p>`;
 let p0;
-if (X.info && (!X.next || X.d === 'info')) {
+if (X.d === 'info' && X.info) {
 const f = INFO_FIELD(X.info.m), age = /^Indiquer ta date/.test(X.info.m);
-p0 = `<div class="p0"><div class="lbl warn">Une info à compléter</div><div class="p0t">${age ? 'Indique ta date de naissance' : 'Réponds à une question'}</div><div class="p0w">${age ? 'Une aide est réservée à une tranche d’âge' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que '))}. Ta réponse termine ton diagnostic.</div>${f ? `<button class="cta" onclick="editField('${f}')">${age ? 'Indiquer ma date de naissance' : 'Répondre'}${ARROW}</button>` : ''}</div>`;
+p0 = `<div class="p0"><div class="lbl warn">Une info à compléter</div><div class="p0t">${age ? 'Indique ta date de naissance' : 'Réponds à une question'}</div><div class="p0w">${age ? 'Une aide est réservée à une tranche d’âge' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que '))}. Ta réponse termine ton diagnostic.</div>${pills}${f ? `<button class="cta" onclick="editField('${f}')">${age ? 'Indiquer ma date de naissance' : 'Répondre'}${ARROW}</button>` : ''}</div>`;
 } else if (b && stateOf(b) !== 'no') {
 const a = amountOf(b);
-p0 = `<div class="p0"><div class="lbl ${stateOf(b) === 'yes' ? 'ok' : 'warn'}">${DIAG_K[X.d]}</div><div class="p0t">${b.estimate ? `${a.pre ? a.pre : ''}${nb(a.val)}` : aidName(b)}</div><div class="p0w">${b.estimate ? `avec ${aidName(b)}, si ta demande est acceptée. ` : ''}${esc(reasonOf(b))}</div><a class="cta2" href="${b.aid.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Lire le règlement officiel</a></div>`;
+p0 = `<div class="p0"><div class="lbl ${stateOf(b) === 'yes' ? 'ok' : 'warn'}">${stateOf(b) === 'wait' ? 'Tu pourras demander' : DIAG_K[X.d]}</div><div class="p0t">${b.estimate ? `${a.pre ? a.pre : ''}${nb(a.val)}` : aidName(b)}</div><div class="p0w">${b.estimate ? `avec ${aidName(b)}, si ta demande est acceptée. ` : ''}${esc(reasonOf(b))} <span class="p0src">Source : <a class="link" href="${b.aid.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">règlement officiel ${esc(b.aid.org)}</a>, vérifié le ${b.aid.verifiedOn || T.VERIFIED_ON}.</span></div>${pills}${unlock('Débloquer mon plan')}</div>`;
+} else if (X.d === 'later' && b) {
+const hd = hardOf(b);
+p0 = `<div class="p0"><div class="lbl warn">Pas possible pour cette session</div><div class="p0t">${aidName(b)}</div><div class="p0w">Il te manque : ${esc(low(hd[0]))}. Ça ne se règle pas avant la date limite. Si l’aide est reconduite, Pro te prévient dès qu’elle rouvre ou publie ses dates.</div>${pills}${unlock('Être prévenu de la prochaine session')}</div>`;
 } else {
 const r0 = results.find((r) => r.blockers[0]) || results.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : '';
-p0 = `<div class="p0"><div class="lbl no">Aucune aide accessible pour l’instant</div><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce projet'))}</div><div class="p0w">C’est le résultat de la comparaison avec ${results.length} règlement${s(results.length)} officiel${s(results.length)}. Un abonnement ne change pas ce résultat.</div></div>`;
+const w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
+p0 = `<div class="p0"><div class="lbl no">Aucune aide accessible pour l’instant</div><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce projet'))}</div><div class="p0w">${w ? `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, ${w.recovered.length} aide${s(w.recovered.length)} rouvre${w.recovered.length > 1 ? 'nt' : ''}. Le mois à viser est dans le plan complet.` : `${pv ? esc(pv) + '. ' : ''}C’est le résultat de la comparaison avec ${results.length} règlement${s(results.length)} officiel${s(results.length)}. Un abonnement ne change pas ce résultat.`}</div>${pills}${w ? unlock('Débloquer mon plan') : `<button class="cta" onclick="setView('aids')">Voir pourquoi, aide par aide${ARROW}</button>`}</div>`;
 }
-const counts = `<button class="p1" onclick="setView('aids')"><div class="lbl">Ton diagnostic</div><div class="p1c">${nOk ? `<span class="pill ok">${nOk} accessible${s(nOk)}</span>` : ''}${nCond ? `<span class="pill warn">${nCond} avec une condition</span>` : ''}${nNo ? `<span class="pill no">${nNo} fermée${s(nNo)}</span>` : ''}</div><span class="more">Voir le détail ${CHEV}</span></button>`;
-const lock = nOk + nCond ? lockBox('Ton plan complet', ['Ta prochaine action, avec sa date', 'Le nom, les conditions et la source de chaque aide', 'Tes démarches dans l’ordre et tes justificatifs', 'Un rappel avant chaque date de dépôt'], 'plan') : '';
-const keep = !account ? `<div class="follow"><div><b>Garde ton diagnostic</b><small>Il n’est que sur ce téléphone.</small></div><button class="cta2" onclick="openSignup()">Sauvegarder</button></div>` : '';
-return `${head('Mon plan')}<main class="page">${p0}${counts}${lock}${keep}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
+const ended = account && space && space.ended ? `<div class="alert" role="note"><b>Abonnement terminé</b>Ton abonnement a pris fin le ${dfr(space.ended)}. Ton diagnostic reste gratuit.</div>` : '';
+const keep = !account ? `<button class="link2" onclick="openSignup()">Retrouver ce diagnostic sur un autre appareil</button>` : '';
+return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
 }
 function freeAidsView() {
-const X = decide(results), best = X.best || null;
+const X = decide(results), best = X.best || null, open = X.d === 'no' && !T.whatIf(p, new Date()), rec = recommend();
 const G = [['yes', 'Tu peux faire une demande'], ['cond', 'Il te manque une condition'], ['info', 'Une information à compléter'], ['wait', 'Dates pas encore publiées'], ['no', 'Pas possible pour ce projet']];
 const by = (k) => results.filter((r) => stateOf(r) === k).sort((a, b) => (b === best) - (a === best) || hiOf(b) - hiOf(a));
 const card = (r) => {
 const st = stateOf(r), i = results.indexOf(r);
+if (open) return `<div class="acard"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${r.aid.short || esc(r.aid.name)}</b><small>${esc(r.aid.org)} · finance ${esc(finLabel(r))}</small></span></span><span class="acs no">${esc(reasonOf(r))}</span></div>`;
 if (r === best) return `<button class="acard" onclick="openSheet(${i})"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${r.aid.short || esc(r.aid.name)}</b><small>${esc(r.aid.org)} · finance ${esc(finLabel(r))}</small></span>${CHEV}</span>${st === 'no' ? '' : `<span class="aca">${amountLine(r)}</span>`}<span class="acs ${STATE[st][0]}">${esc(reasonOf(r))}</span></button>`;
 return `<button class="acard locked" onclick="openOffers('aid')"><span class="acrow"><span class="ico lk">${LOCK}</span><span class="acn"><b>Aide réservée aux abonnés</b><small>Finance ${esc(finLabel(r))}</small></span>${CHEV}</span>${st === 'no' || !r.estimate ? '' : `<span class="aca">${amountLine(r)}</span>`}</button>`;
 };
-const body = G.map(([k, t]) => { const l = by(k); return l.length ? `<section class="grp"><h2 class="sec2"><span class="dot ${STATE[k][0]}" aria-hidden="true"></span>${t} <span class="cnt">${l.length}</span></h2>${k === 'no' && results.length > l.length ? `<p class="intro" style="margin:0 4px">La raison, aide par aide, est dans le plan complet.</p>` : l.map(card).join('')}</section>` : ''; }).join('');
-return `${head('Mes aides')}<main class="page"><p class="intro">${results.length} aides officielles comparées à ton projet. Le diagnostic est gratuit. Le nom, les conditions et les démarches de chaque aide sont réservés aux abonnés.</p>${body}<button class="cta" style="margin-top:20px" onclick="openOffers('aids')">Débloquer mon plan${ARROW}</button></main>`;
+const body = G.map(([k, t]) => { const l = by(k); return l.length ? `<section class="grp"><h2 class="sec2"><span class="dot ${STATE[k][0]}" aria-hidden="true"></span>${t} <span class="cnt">${l.length}</span></h2>${k === 'no' && !open && results.length > l.length ? `<p class="intro" style="margin:0 4px">La raison, aide par aide, est dans le plan complet.</p>` : l.map(card).join('')}</section>` : ''; }).join('');
+return `${head('Mes aides')}<main class="page"><p class="intro">${results.length} aides officielles comparées à ton projet. ${open ? 'Aucune n’est accessible pour ce projet : voici pourquoi, aide par aide.' : 'Le diagnostic est gratuit. Le nom, les conditions et les démarches de chaque aide sont réservés aux abonnés.'}</p>${body}${rec ? `<button class="cta" style="margin-top:20px" onclick="openOffers('aids')">Débloquer mon plan${ARROW}</button>` : ''}</main>`;
 }
 function freeAidSheet(r, wrap) {
 const a = r.aid, st = stateOf(r);
 return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`, `<div class="sec"><span class="pill ${STATE[st][0]}">${STATE[st][1]}</span><div class="help" style="margin-top:6px">${esc(a.name)}</div><div class="help" style="margin-top:2px">${esc(a.org)} · ${esc(orgWhat(a.org))}</div></div>
 <div class="sec"><div class="lab">Montant</div>${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">Si ta demande est acceptée. La commission décide.</div>` : `<div class="val">${esc(a.amount)}</div>`}</div>
 <div class="sec"><div class="lab">Pourquoi cette aide</div><div class="help">${esc(reasonOf(r))}</div></div>
-<div class="sec">${lockBox('Dans la fiche complète', ['Les conditions à vérifier toi-même', 'Les étapes et les justificatifs', 'Les échéances et ce qui se passe après l’accord'], 'fiche')}</div>
+${recommend() ? `<div class="sec">${lockBox('Dans la fiche complète', ['Les conditions à vérifier toi-même', 'Les étapes et les justificatifs', 'Les échéances et ce qui se passe après l’accord'], 'fiche')}</div>` : ''}
 <div class="sec"><div class="info">Règlement officiel vérifié le ${a.verifiedOn || T.VERIFIED_ON}. On te dit si tu peux demander, la commission décide.</div></div>`,
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
 /* ---------- Page des offres ---------- */
 function recommend() {
-if (!p.done || !T.AIDS.length) return { tier: 'pro', why: '' };
-const rs = T.run(p, new Date()), live = rs.filter((r) => stateOf(r) !== 'no');
-if (!live.length) return { tier: 'pro', why: 'Aucune aide n’est ouverte pour ton projet aujourd’hui : Pro te prévient si une aide rouvre ou si une nouvelle te correspond.' };
+if (!p.done || !T.AIDS.length) return null;
+const today = new Date(), rs = T.run(p, today), X = decide(rs);
+if (X.d === 'info') return null;
+if (X.d === 'later') return { tier: 'pro', why: 'Ton aide n’est pas possible pour cette session : Pro te prévient dès qu’elle rouvre ou publie ses dates.' };
+if (X.d === 'no') return T.whatIf(p, today) ? { tier: 'essentiel', why: 'En décalant une date, des aides rouvrent : Essentiel te donne le mois à viser et tout ton plan.' } : null;
+const live = rs.filter((r) => stateOf(r) !== 'no');
 const moving = live.filter((r) => r.aid.closed || stateOf(r) === 'wait' || r.aid.externalDates).length;
-const later = T.anticipate(p, new Date()).filter((a) => { const r = rs.find((x) => x.aid.id === a.aid); return r && stateOf(r) !== 'no'; }).length;
+const later = T.anticipate(p, today).filter((a) => { const r = rs.find((x) => x.aid.id === a.aid); return r && stateOf(r) !== 'no'; }).length;
 if (moving || later) return { tier: 'pro', why: `${moving ? `${moving} de tes aides ${moving > 1 ? 'n’ont' : 'n’a'} pas encore de date de dépôt publiée` : ''}${moving && later ? ' et ' : ''}${later ? `${later} date${later > 1 ? 's' : ''} liée${later > 1 ? 's' : ''} à ta situation arrive${later > 1 ? 'nt' : ''}` : ''} : Pro te prévient par email.` };
 return { tier: 'essentiel', why: 'Tes aides ont des dates de dépôt connues : Essentiel te donne tout le plan et un rappel avant chaque date.' };
 }
-function offersHtml() {
-const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend();
-let line = '';
-if (p.done && T.AIDS.length) {
-const rs = T.run(p, new Date()), X = decide(rs), st = rs.map(stateOf), n = st.filter((x) => x !== 'no').length, b = X.best && stateOf(X.best) !== 'no' ? X.best : null;
-line = b ? `<div class="ofme ofval"><small>Ton diagnostic</small><b class="ofamt">${b.estimate ? (amountOf(b).pre ? amountOf(b).pre.replace(/^./, (c) => c.toUpperCase()) : '') + amountOf(b).val : n + ' aide' + (n > 1 ? 's' : '')}</b><span>${b.estimate ? `avec ${aidName(b)}, si ta demande est acceptée. ` : ''}${n} aide${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} pour ton projet. ${dueOf(b)}.</span></div>`
-: X.d === 'info' ? `<div class="ofme warn"><b>Ton diagnostic n’est pas terminé.</b> Réponds d’abord à la question en attente : elle décide si une aide est pour toi.</div>`
-: `<div class="ofme warn"><b>Aucune aide n’est accessible pour ce projet aujourd’hui.</b> Un abonnement ne change pas ce résultat. Pro te prévient si une aide rouvre ou si une nouvelle correspond à ton projet.</div>`;
+function unlockList() {
+const today = new Date(), rs = T.run(p, today), X = decide(rs), s = (n) => n > 1 ? 's' : '', n = rs.filter((r) => stateOf(r) !== 'no').length;
+const w = X.d === 'no' ? T.whatIf(p, today) : null, dates = X.steps.filter((a) => a.date).length, li = [];
+if (n) li.push(`<b>${n} aide${s(n)}</b> avec ${n > 1 ? 'leurs noms, montants, conditions et sources' : 'son nom, son montant, ses conditions et sa source'}`);
+if (X.steps.length) li.push(`<b>${X.steps.length} démarche${s(X.steps.length)}</b> dans l’ordre, avec les justificatifs`);
+if (dates) li.push(`<b>${dates} date${s(dates)}</b> à respecter, dans ton calendrier`);
+if (w) li.push(`<b>${w.recovered.length} aide${s(w.recovered.length)}</b> qui rouvre${w.recovered.length > 1 ? 'nt' : ''} en décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, avec le mois à viser`);
+if (X.d === 'later' && X.best) li.push(`<b>Une alerte</b> dès que ${aidName(X.best)} rouvre ou publie ses dates, avec Pro`);
+return li;
 }
+function offersHtml() {
+const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend(), hi = offer.picked || (rec && rec.tier);
+let line = '';
+if (!sub && p.done && T.AIDS.length) {
+const X = decide(T.run(p, new Date()));
+line = X.d === 'info' ? `<div class="ofme warn"><b>Ton diagnostic n’est pas terminé.</b> Réponds d’abord à la question en attente : elle décide si une aide est pour toi.</div>`
+: !rec ? `<div class="ofme warn"><b>Aucune aide n’est accessible pour ce projet aujourd’hui.</b> Un abonnement ne change pas ce résultat. La raison de chaque aide est gratuite dans « Mes aides ».</div>`
+: `<div class="ofme ofval"><small>Ce que tu débloques</small><ul class="ofl">${unlockList().map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul></div>`;
+}
+const links = [!p.done ? `<button type="button" class="link" onclick="startChat()">Commence par le diagnostic gratuit</button>` : '', !account ? `<button type="button" class="link" onclick="requireLogin('plan')">Déjà abonné ? Se connecter</button>` : ''].filter(Boolean);
 const seg = `<div class="ofseg" role="radiogroup" aria-label="Facturation">${PERIODS.map(([k, l]) => `<button role="radio" aria-checked="${m === k}" class="${m === k ? 'on' : ''}" onclick="offer.months=${k};render()">${l}${k > 1 && saving('pro', k) ? `<small>-${saving('pro', k)} %</small>` : ''}</button>`).join('')}</div>`;
 const cards = TIERS.filter((t) => tierReady(t.id)).map((t) => {
 const c = priceOf(t.id, m), mine = sub && e.tier === t.id && Number(e.months) === m, planned = !!nx && nx.tier === t.id && Number(nx.months) === m;
@@ -868,9 +871,10 @@ const eco = saving(t.id, m);
 const when = sub && !mine && !planned ? `<p class="ofwhen">${c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite. Le temps déjà payé et non utilisé est déduit.' : `Démarre le ${dfr(e.ends_at)}, à la fin de la période déjà payée.`}</p>` : '';
 const btn = planned ? `<div class="ofcur">${CHECK} Prévu le ${dfr(e.ends_at)}</div>` : mine && !nx ? `<div class="ofcur">${CHECK} Ton abonnement actuel</div>`
 : `<button class="cta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${t.id}')">${offer.busy === t.id ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour cette formule' : 'Choisir ' + t.name}${ARROW}</button>`;
-return `<section class="ofc${t.id === rec.tier ? ' hi' : ''}" aria-label="${t.name}">
-<div class="ofh"><span><b>${t.name}</b><small>${t.verb}</small></span>${t.id === rec.tier ? `<i class="oftag">${p.done ? 'Conseillé pour toi' : 'Recommandé'}</i>` : ''}</div>
-${t.id === rec.tier && rec.why ? `<p class="ofwhy">${esc(rec.why)}</p>` : ''}
+const tag = rec && t.id === rec.tier;
+return `<section class="ofc${t.id === hi ? ' hi' : ''}" aria-label="${t.name}">
+<div class="ofh"><span><b>${t.name}</b><small>${t.verb}</small></span>${tag ? '<i class="oftag">Conseillé pour toi</i>' : ''}</div>
+${tag && rec.why ? `<p class="ofwhy">${esc(rec.why)}</p>` : ''}
 <div class="ofb"><div class="ofprice"><b>${eurc(Math.round(c / m))}</b><span>par mois</span></div>
 <p class="ofeq"><b>${eurc(c)} prélevés ${P[2]}.</b>${eco ? ` ${eco} % de moins qu’en mensuel.` : ''}</p>
 <p class="ofpr">${t.promise}</p>${t.plus ? `<p class="ofpl">${t.plus}</p>` : ''}<ul class="ofl">${t.points.map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul>
@@ -879,16 +883,13 @@ ${btn}${when}</div>
 }).join('');
 const priced = !!(cfg && cfg.offers && cfg.refund_days), days = priced ? cfg.refund_days : 0;
 const renew = new Date(); renew.setMonth(renew.getMonth() + m);
-const shown = TIERS.filter((t) => tierReady(t.id));
-const cmp = offer.compare ? `<div class="ofcmp"><table><thead><tr><th></th>${shown.map((t) => `<th>${t.name}</th>`).join('')}</tr></thead><tbody>${COMPARE.map((r) => `<tr><td>${r[0]}</td>${shown.map((t) => `<td>${r[TIER_RANK[t.id]] ? CHECK : '<span class="ofno">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
-return `<div class="chathead apphead"><button class="hbtn" aria-label="Retour" onclick="closeOffers()">${BACK}</button><span class="chattitle">Les offres</span><span style="width:40px"></span></div>
-<main class="page ofpage"><h1 class="oft">Finance ton EP, ta promo et ton clip sans rater une date.</h1><p class="ofs">Le diagnostic est gratuit. L’abonnement te donne le plan complet, les rappels et, avec Pro, les alertes.</p>
+return `<div class="chathead apphead"><button class="hbtn" aria-label="Retour" onclick="closeOffers()">${BACK}</button><span class="chattitle">Tarifs</span><span style="width:40px"></span></div>
+<main class="page ofpage">${sub ? '' : '<h1 class="oft">Finance ton EP, ta promo et ton clip sans rater une date.</h1>'}${links.length ? `<p class="ofs">${links.join(' · ')}</p>` : ''}
 ${line}${priced ? seg + cards : `<div class="ofme warn"><b>${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles pour l’instant.'}</b> ${priceState === 'loading' ? '' : 'Vérifie ta connexion.'}</div>${priceState === 'loading' ? '' : '<button class="cta2" onclick="retryAids()">Réessayer</button>'}`}
 ${offer.err ? `<div class="err" role="alert" style="margin-top:12px">${esc(offer.err)}</div>` : ''}
 ${sub ? `<p class="ofgap">${nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}. ` : ''}Stripe t’affiche le montant exact avant toute confirmation.</p>` : ''}
-${priced ? `<button class="link2" onclick="offer.compare=!offer.compare;render()">${offer.compare ? 'Masquer le comparatif' : 'Comparer les offres en détail'}</button>${cmp}
-<h2 class="ofgh">Nos engagements</h2><ul class="ofg"><li><b>Sources officielles uniquement.</b> Chaque aide vient du règlement de l’organisme, vérifié le ${T.VERIFIED_ON}. Si une information change ou s’avère fausse, ton plan est corrigé et tu es prévenu par email.</li><li><b>${m === 1 ? 'Sans durée d’engagement.' : `Conclu pour ${m === 3 ? 'trois mois' : 'un an'}, renouvelé automatiquement.`}</b> Prélèvement ${P[2]}, au même prix. Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''}</li><li><b>Résiliation en ligne à tout moment.</b> Bouton « Résilier mon abonnement » dans « Mon projet ». Tu gardes ton accès jusqu’à la fin de la période payée.</li><li><b>${days} jours pour renoncer.</b> Bouton « Renoncer au contrat » dans « Mon projet » : tu es remboursé en totalité, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
-<blockquote class="ofq">« ${AVIS[0][0]} »<small>${AVIS[0][1]} · ${AVIS[0][2]}</small></blockquote>
+${priced ? `<h2 class="ofgh">Nos engagements</h2><ul class="ofg"><li><b>Sources officielles uniquement.</b> Chaque aide vient du règlement de l’organisme, vérifié le ${T.VERIFIED_ON}. Si une information change ou s’avère fausse, ton plan est corrigé et tu es prévenu par email.</li><li><b>${m === 1 ? 'Sans durée d’engagement.' : `Conclu pour ${m === 3 ? 'trois mois' : 'un an'}, renouvelé automatiquement.`}</b> Prélèvement ${P[2]}, au même prix. Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''}</li><li><b>Résiliation en ligne à tout moment.</b> Bouton « Résilier mon abonnement » dans « Mon projet ». Tu gardes ton accès jusqu’à la fin de la période payée.</li><li><b>${days} jours pour renoncer.</b> Bouton « Renoncer au contrat » dans « Mon projet » : tu es remboursé en totalité, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
+${sub ? '' : `<blockquote class="ofq">« ${AVIS[0][0]} »<small>${AVIS[0][1]} · ${AVIS[0][2]}</small></blockquote>`}
 <p class="fine">${T.AIDS.length} aides officielles pour l’enregistrement, la promo et le clip. Règlements vérifiés le ${T.VERIFIED_ON}. <a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a> · <button type="button" class="link" onclick="openCancel()">Résilier mon abonnement</button></p></main>`;
 }
 const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
@@ -899,51 +900,74 @@ return data || {};
 }
 async function startCheckout(tier) {
 track('offer_' + tier, curDiag());
-offer.busy = tier; offer.err = ''; render();
+offer.busy = tier; offer.err = ''; offer.picked = tier; render();
 try {
-const d = await payCall({ action: !account ? 'guest_checkout' : has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout', tier, months: offer.months });
-if (d.url) { track('checkout_start', curDiag()); location.href = d.url; return; }
+const action = !account ? 'guest_checkout' : has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout';
+const d = await payCall(Object.assign({ action, tier, months: offer.months }, action === 'guest_checkout' && p.done ? { profile: p, results: savedResults() } : {}));
+if (d.url) { try { localStorage.setItem('trib-offer', JSON.stringify({ tier, months: offer.months })); } catch (e) {} track('checkout_start', curDiag()); location.href = d.url; return; }
 if (d.ok && d.kept) { await loadSpace(account.project, false); offer.busy = ''; render(); return flash('Changement annulé : tu gardes ta formule'); }
+if (d.reason === 'session') { offer.busy = ''; endSession(); return requireLogin('offers', 'Ta session a expiré. Reconnecte-toi pour continuer.'); }
 offer.err = payMsg(d.reason);
 } catch (e) { offer.err = payMsg(''); }
 offer.busy = ''; render();
 }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let pay = null;
 async function openFromPayment() {
 const qs = new URLSearchParams(location.search), paid = qs.get('paid'), sid = qs.get('session_id');
-if (paid === null) return false;
-try { history.replaceState(null, '', location.pathname); } catch (e) {}
-if (!sb) return false;
-if (paid === '0') { track('checkout_cancel', curDiag()); screen = 'offers'; render(); return true; }
+if (!sb) return go(p.done ? 'res' : 'home', { replace: true });
+if (paid === '0') {
+track('checkout_cancel', curDiag());
+try { const o = JSON.parse(localStorage.getItem('trib-offer') || 'null'); if (o && TIER_RANK[o.tier] && periodOf(o.months)[0] === Number(o.months)) { offer.months = Number(o.months); offer.picked = o.tier; } } catch (e) {}
+screen = 'offers'; nav(true); render(); return true;
+}
 if (!account) return claimPayment(sid);
-planLoading = true; screen = 'res'; view = 'plan'; render();
-let ok = false;
-try { const d = await payCall({ action: 'sync', session_id: sid && /^cs_[A-Za-z0-9_]+$/.test(sid) ? sid : null }); ok = !!d.ok; await loadSpace(account.project, true); } catch (e) {}
-planLoading = false; render();
-if (ok && has('essentiel')) { if (paid === '1') track('checkout_done', curDiag()); flash(paid === '2' ? 'Ton abonnement est à jour' : 'Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif'); }
-else flash('Paiement en cours de confirmation. Recharge dans un instant.');
-return true;
+return confirmPaid(paid, sid);
 }
-async function claimPayment(sid) {
-if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) return false;
-planLoading = true; screen = 'res'; view = 'plan'; render();
+function payView() {
+const late = pay && pay.late;
+return `<div class="chathead apphead"><span style="width:40px"></span><span class="chattitle">Paiement</span><span style="width:40px"></span></div><main class="page">${late
+? `<div class="p0"><div class="lbl warn">Confirmation en attente</div><div class="p0t">Stripe n’a pas encore confirmé ton paiement</div><div class="p0w">Rien n’est perdu. Dès que Stripe confirme, ton abonnement s’active et tu reçois un email avec l’accès à ton plan, même si tu fermes cette page.</div><button class="cta" onclick="retryPay()">Vérifier maintenant${ARROW}</button></div>${p.done ? '<button class="link2" onclick="pay=null;go(&quot;res&quot;)">Voir mon diagnostic</button>' : ''}`
+: `<div style="padding:80px 24px;text-align:center;color:#4B5563"><span class="pulse"></span><p>Confirmation de ton paiement…</p></div>`}</main>`;
+}
+function retryPay() { const x = pay; if (!x) return; if (x.logged) confirmPaid(x.paid, x.sid, true); else claimPayment(x.sid, true); }
+async function claimPayment(sid, again) {
+if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
+pay = { sid, late: false, logged: false }; screen = 'pay'; nav(!again); render();
 let d = {};
-for (let i = 0; i < 3; i++) { try { d = await payCall({ action: 'claim', session_id: sid }); } catch (e) { d = {}; } if (d.ok) break; await new Promise((r) => setTimeout(r, 2000)); }
-planLoading = false;
-if (d.ok && d.token) {
+for (let i = 0; i < 10; i++) { try { d = await payCall({ action: 'claim', session_id: sid }); } catch (e) { d = {}; } if (d.ok) break; await sleep(i < 3 ? 1500 : 3000); }
+if (!d.ok) { pay.late = true; render(); return true; }
+pay = null; track('checkout_done', curDiag());
+if (d.token) {
 setAccount({ email: d.email, token: d.token });
-try { await loadSpace(null, false); if (p.done) await saveProject(); } catch (e) {}
-track('checkout_done', curDiag());
-if (!p.done) { go('home'); render(); return flash('Abonnement ' + tierName(ent().tier) + ' actif. Fais le test pour obtenir ton plan.'), true; }
-go('res'); render(); flash('Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
+try { await loadSpace(null, false); if (p.done && !(space && space.project)) await saveProject(); } catch (e) {}
+if (!p.done) { startChat(); flash('Abonnement ' + tierName(ent().tier) + ' actif. Réponds aux questions pour obtenir ton plan.'); return true; }
+view = 'plan'; go('res', { replace: true, noload: true }); flash('Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
 return true;
 }
-if (d.ok && d.login) {
-track('checkout_done', curDiag());
-otpReset('login'); otp.email = d.email; sheet = { kind: 'signup' }; render(); otpSend();
-flash('Paiement reçu. Entre le code envoyé à ' + d.email + ' pour ouvrir ton espace.');
+otpReset('login'); otp.email = d.email; otp.dest = 'plan'; go('login', { replace: true }); otpSend();
+flash(d.duplicate ? 'Tu avais déjà un abonnement : ce second paiement est remboursé. Entre le code reçu par email.' : 'Paiement reçu. Entre le code envoyé à ' + d.email + ' pour ouvrir ton espace.');
 return true;
 }
-render(); flash('Paiement en cours de confirmation. Recharge la page dans un instant.');
+async function confirmPaid(paid, sid, again) {
+pay = { sid, paid, late: false, logged: true }; screen = 'pay'; nav(!again); render();
+const cs = sid && /^cs_[A-Za-z0-9_]+$/.test(sid) ? sid : null, tries = paid === '2' ? 2 : 10;
+let ok = false;
+for (let i = 0; i < tries && !ok; i++) {
+try {
+const d = await payCall({ action: 'sync', session_id: cs });
+if (d.reason === 'session' || !account) { pay = null; endSession(); requireLogin(paid === '2' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true); return true; }
+if (!(await loadSpace(account.project, true))) { pay = null; requireLogin(paid === '2' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true); return true; }
+ok = !!d.ok && (paid === '2' || has('essentiel'));
+} catch (e) {}
+if (!ok && i < tries - 1) await sleep(i < 3 ? 1500 : 3000);
+}
+if (!ok && paid !== '2') { pay.late = true; render(); return true; }
+pay = null;
+if (paid === '1') track('checkout_done', curDiag());
+if (!p.done) { startChat(); flash('Abonnement actif. Réponds aux questions pour obtenir ton plan.'); return true; }
+view = paid === '2' ? 'project' : 'plan'; go('res', { replace: true, noload: true });
+flash(paid === '2' ? 'Ton abonnement est à jour' : 'Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
 return true;
 }
 /* ---------- Mon projet : abonnement et projets ---------- */
@@ -965,10 +989,10 @@ ${stripe ? (e.cancel ? cell({ title: 'Annuler la résiliation', onclick: "subAct
 </div>`;
 }
 async function openCancel() {
-if (!account) { flash('Connecte-toi pour résilier ton abonnement'); return go('login'); }
+if (!account) return requireLogin('abonnement', 'Connecte-toi pour résilier ton abonnement.');
 try { await loadSpace(account.project, false); } catch (err) {}
 const e = ent(), can = e.source === 'stripe' && !e.cancel && !e.legacy && e.tier !== 'free';
-go('res'); view = 'project'; sheet = can ? { kind: 'confirm', act: 'cancel', busy: false, err: '' } : null; render();
+view = 'project'; go('res', { noload: true }); sheet = can ? { kind: 'confirm', act: 'cancel', busy: false, err: '' } : null; render();
 if (!can) flash(e.cancel ? 'Ta résiliation est déjà enregistrée' : 'Aucun abonnement à résilier');
 }
 function askSub(kind) { sheet = { kind: 'confirm', act: kind, busy: false, err: '' }; render(); }
@@ -1008,20 +1032,16 @@ planLoading = true; render();
 try { await loadSpace(id, true); await saveProject(); } catch (e) { flash('Projet indisponible. Réessaie.'); }
 planLoading = false; view = 'plan'; render(); window.scrollTo(0, 0);
 }
-function askNewProject() { sheet = { kind: 'newproject', err: '' }; render(); }
+function askNewProject() { pendingProject = { name: 'Projet ' + (((space && space.projects) || []).length + 1) }; startChat({ reuse: true }); }
 function renameProject(id) { const x = ((space && space.projects) || []).find((y) => y.id === id); sheet = { kind: 'newproject', rename: id, name: x ? x.name : '', err: '' }; render(); }
 function newProjectSheet(s, wrap) {
-return wrap(s.rename ? 'Nom du projet' : 'Nouveau projet', `<form class="form" style="padding:16px" onsubmit="event.preventDefault();submitNewProject(this)"><label for="pjn">Nom du projet</label><input id="pjn" name="name" class="field" maxlength="60" required placeholder="Mon prochain EP" value="${esc(s.name || '')}">${s.rename ? '' : '<div class="help">Tu réponds de nouveau aux questions pour ce projet. Tes projets précédents restent dans « Mon projet ».</div>'}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit" style="margin-top:8px">${s.rename ? 'Enregistrer' : 'Commencer'}${ARROW}</button></form>`);
+return wrap('Nom du projet', `<form class="form" style="padding:16px" onsubmit="event.preventDefault();submitNewProject(this)"><label for="pjn">Nom du projet</label><input id="pjn" name="name" class="field" maxlength="60" required value="${esc(s.name || '')}">${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit" style="margin-top:8px">Enregistrer${ARROW}</button></form>`);
 }
 async function submitNewProject(f) {
-const name = f.name.value.trim();
-if (!name) return;
-if (sheet.rename) {
-const id = sheet.rename;
+const name = f.name.value.trim(), id = sheet && sheet.rename;
+if (!name || !id) return;
 try { const { data } = await sb.rpc('tribartist_rename_project', { p_token: account.token, p_project: id, p_name: name }); if (data) { const x = space.projects.find((y) => y.id === id); if (x) x.name = name.slice(0, 60); sheet = null; render(); return flash('Nom enregistré'); } } catch (e) {}
-sheet.err = 'Pas enregistré. Réessaie.'; return render();
-}
-pendingProject = { name }; sheet = null; startChat();
+sheet.err = 'Pas enregistré. Réessaie.'; render();
 }
 /* ---------- Dates liées à la situation de l'artiste (tous les abonnés). Pro : alertes et emails avant ces dates. ---------- */
 const CHANGE_K = { correction: 'Correction', date: 'Nouvelle date', condition: 'Condition modifiée', reouverture: 'Réouverture', fermeture: 'Fermeture', nouvelle: 'Nouvelle aide' };
@@ -1068,8 +1088,7 @@ const ORGS = [
 ];
 const blankProfile=()=>({finance:[],titres:5,release:'',structure:'none',members:[]});
 let p=blankProfile();
-let screen = 'home', sheet = null, toast = '', account = null, formErr = '', busy = false, sentTo = '';
-let anIdx = 0, anTimer = null;
+let screen = 'home', sheet = null, toast = '', account = null;
 try { const s = JSON.parse(localStorage.getItem('trib-profil') || 'null'); if (s) p = Object.assign(p, s); } catch (e) {}
 try { account = JSON.parse(localStorage.getItem('trib-account') || 'null'); } catch (e) {}
 if (account && !account.token) { account = null; try { localStorage.removeItem('trib-account'); } catch (e) {} }
@@ -1089,32 +1108,39 @@ ant: ants.filter((a) => a.aid === x.aid.id && !a.closed).map((a) => ({ k: a.kind
 }
 function curDiag() { try { return diagnose(T.run(p, new Date())).d; } catch (e) { return null; } }
 let planTracked = false;
-function go(s) {
-if(s==='home') otpReset('login');
-if (s === 'res' && !account && !p.done) { sentTo = ''; s = 'login'; }
-if (s === 'res' && account) loadPlan();
-screen = s; sheet = null; drawer = false; formErr = ''; save();
-if (anTimer) { clearInterval(anTimer); anTimer = null; }
+function go(s, o) {
+o = o || {};
+if (s === 'res' && !account && !p.done) s = 'home';
+if (s === 'home') otpReset('login');
+if (s !== 'res') reveal = null;
+screen = s; sheet = null; save();
+if (s === 'res' && account && !o.noload) loadPlan();
+nav(o.replace);
 render(); window.scrollTo(0, 0);
-if (s === 'analyse') runAnalysis();
 }
-function set(k, v) { p[k] = v; save(); render(); }
-function toggle(k, v) { const a = p[k]; p[k] = a.includes(v) ? a.filter((x) => x !== v) : a.concat(v); save(); render(); }
+/* ---------- Historique : chaque écran et chaque fiche a son entrée. Le geste retour du téléphone reste dans Tribartist. ---------- */
+let popping = false, skipPop = false;
+function nav(replace, extra) {
+if (popping) return;
+try {
+const cur = history.state || {}, st = Object.assign({ s: screen, v: view, n: cur.n || 0 }, extra || {});
+if (replace || (cur.s === st.s && cur.v === st.v && cur.q === st.q && !cur.sh)) history.replaceState(st, '', location.pathname);
+else { st.n = (cur.n || 0) + 1; history.pushState(st, '', location.pathname); }
+} catch (e) {}
+}
+const canBack = () => !!(history.state && history.state.n > 0);
+function goBack(fallback) { if (canBack()) history.back(); else go(fallback); }
+function syncSheet() {
+if (popping) return;
+const st = history.state || {};
+try {
+if (sheet && !st.sh) history.pushState(Object.assign({}, st, { sh: 1, n: (st.n || 0) + 1 }), '', location.pathname);
+else if (!sheet && st.sh && !skipPop) { skipPop = true; history.back(); }
+} catch (e) {}
+}
 function flash(msg) { toast = msg; render(); setTimeout(() => { toast = ''; render(); }, 2400); }
-function chip(k, v, label, multi) {
-const on = multi ? p[k].includes(v) : p[k] === v;
-const fn = multi ? `toggle('${k}','${v}')` : `set('${k}',${typeof v === 'string' ? `'${v}'` : v})`;
-return `<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="${fn}">${on && multi ? '✓ ' : ''}${label}</button>`;
-}
-function opt(k, v, title, sub) {
-const on = p[k] === v;
-return `<button type="button" class="opt${on ? ' on' : ''}" aria-pressed="${on}" onclick="set('${k}','${v}')"><b>${title}</b><span>${sub}</span></button>`;
-}
 function topBar(step, back) {
-return `<div class="top">${back ? `<button class="logo" aria-label="Retour" onclick="go('${back}')">${BACK}</button>` : `<button class="logo" aria-label="Accueil" onclick="go('home')">t.</button>`}${step ? `<span class="step">Étape ${step} sur 3</span>` : ''}</div>`;
-}
-function foot(label, target, disabled) {
-return `<div class="grow"></div><div class="foot"><button class="cta" ${disabled ? 'disabled' : ''} onclick="go('${target}')">${label}${ARROW}</button></div>`;
+return `<div class="top">${back ? `<button class="logo" aria-label="Retour" onclick="goBack('${back}')">${BACK}</button>` : `<button class="logo" aria-label="Accueil" onclick="go('home')">t.</button>`}</div>`;
 }
 /* ---------- Accueil ---------- */
 const AVIS = [
@@ -1145,17 +1171,15 @@ if (swipe != null && Math.abs(x-swipe)>45) turnQuote(x<swipe?1:-1);
 swipe = null;
 }
 function home() {
-const saved = account && p.done;
-const cta = saved ? "view='plan';go('res')" : 'startChat()';
-const action = saved ? 'Voir mon plan' : 'Commencer gratuitement';
+const resume = !p.done && !!loadChat(), mine = p.done || account;
+const cta = mine ? "view='plan';go('res')" : 'startChat()';
+const action = mine ? 'Voir mon plan' : resume ? 'Reprendre mon diagnostic' : 'Commencer gratuitement';
 const scope = T.AIDS.length ? `${T.AIDS.length} aides officielles` : 'des aides officielles';
-const sign = saved ? "view='project';go('res')" : account ? "openDrawer()" : "jumpHome('access')";
 return `<div class="artistHome">
 <header class="mast">
-<button class="plain" aria-label="Menu" onclick="openDrawer()"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
 <span class="brand">tribartist<span>.</span></span>
 <div class="spacer"></div><button class="rates" onclick="openOffers('menu')">Tarifs</button>
-<button class="accessBtn" onclick="${sign}">${keyIcon}${saved?'Mon projet':account?'Compte':'Connexion'}</button>
+${account ? '' : `<button class="accessBtn" onclick="requireLogin('plan')">${keyIcon}Se connecter</button>`}
 </header>
 <main>
 <section class="frame feature">
@@ -1163,21 +1187,14 @@ return `<div class="artistHome">
 <h1>Trouve les aides pour financer ton EP, ta promo ou ton clip</h1>
 <p>Découvre combien tu peux demander, à qui et quand, à partir de <button type="button" class="under" onclick="jumpHome('proof')">${scope}</button>.</p>
 <button class="primary" onclick="${cta}">${action}</button>
-${!account && p.done ? '<button class="under localPlan" onclick="go(&quot;res&quot;)">Revoir mon diagnostic</button>':''}
 </div>
 <div class="portrait"><img width="1402" height="1122" src="/studio.webp" fetchpriority="high" alt="Artiste en studio d’enregistrement">
 <button class="sample" onclick="jumpHome('proof')" aria-label="Comprendre cet exemple de financement"><small>Exemple · EP</small><strong>Jusqu’à 6 000 €</strong><small>Estimation sous conditions</small></button>
 </div>
 </section>
-${account?'':`<section class="frame access" id="access">
-<div class="brand">tribartist<span>.</span></div>
-<h2>${otp.step==='code'?'Entre ton code':otp.step==='choose'?'Choisis ton plan':'Retrouve ton plan'}</h2>
-${gateForm()}
-${otp.step==='email'?`<p>Première visite ? <button class="under" onclick="startChat()">Faire le diagnostic gratuit</button></p>`:''}
-</section>`}
 <section class="frame proof" id="proof">
 <h2>Comment estime-t-on tes aides ?</h2>
-<p>Pour un EP avec 15 000 € de dépenses éligibles, une aide couvrant jusqu’à 40 % du budget représenterait au maximum 6 000 €. Il faut aussi remplir les conditions de l’organisme. Sa commission décide.</p>
+<p>Pour un EP avec 15 000 € de dépenses éligibles, une aide couvrant jusqu’à 40 % du budget représenterait au maximum 6 000 €. Il faut aussi remplir les conditions de l’organisme. Sa commission décide.</p>
 <p>Ton diagnostic compare ton projet aux règlements officiels en France et en Outre-mer.${T.VERIFIED_ON?' Dernière vérification le '+esc(T.VERIFIED_ON)+'.':''}</p>
 <button class="primary" onclick="${cta}">${action}</button>
 </section>
@@ -1189,53 +1206,6 @@ ${otp.step==='email'?`<p>Première visite ? <button class="under" onclick="start
 <footer class="infoLinks"><button class="under" onclick="openOffers('menu')">${priceLine()}</button><div><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></div></footer>
 </main>
 </div>`;
-}
-function s1() {
-return `${topBar(1, 'home')}
-<div class="pad"><h1>Ton projet</h1><p class="lead">Dis-nous ce que tu prépares. On s'en sert pour trouver les aides qui collent à ton projet.</p></div>
-<div class="card">
-<div class="sec"><div class="lab">Tu veux financer</div><div class="help">Plusieurs choix possibles.</div>
-<div class="chips">${chip('finance', 'enregistrement', 'Enregistrement', 1)}${chip('finance', 'promo', 'Promo', 1)}${chip('finance', 'clip', 'Clip / vidéo', 1)}</div></div>
-<div class="sec"><label class="lab" for="titres">Nombre de titres</label><div class="help">Beaucoup d'aides demandent au moins 5 titres.</div>
-<div class="stepper"><input id="titres" class="field" inputmode="numeric" value="${p.titres}" onchange="set('titres',Math.max(1,parseInt(this.value)||1))"><button class="sq" aria-label="Ajouter un titre" onclick="set('titres',p.titres+1)">+</button><button class="sq" aria-label="Retirer un titre" onclick="set('titres',Math.max(1,p.titres-1))">−</button></div></div>
-<div class="sec"><label class="lab" for="sortie">Date de sortie</label><div class="help">Prévue ou passée. Une date approximative suffit : elle sert à calculer ton calendrier.</div>
-<div class="stepper"><input id="sortie" class="field" type="month" value="${p.release}" onchange="set('release',this.value)"><span class="unit">mois</span></div></div>
-<div class="sec"><div class="lab">C'est ton combientième disque ?</div>
-<div class="chips">${chip('rang', 1, '1er')}${chip('rang', 2, '2e')}${chip('rang', 3, '3e')}${chip('rang', 4, '4e ou plus')}</div></div>
-</div>
-<div class="mint"><i></i>Étape 1 sur 3</div>
-${foot('Suivant', 's2', !p.finance.length)}`;
-}
-function s2() {
-return `${topBar(2, 's1')}
-<div class="pad"><h1>Ta structure</h1><p class="lead">La plupart des aides passent par une association ou une société. Pas de panique si tu n'en as pas encore.</p></div>
-<div class="card">
-<div class="sec"><div class="lab">Tu sors ta musique avec…</div>
-${opt('structure', 'asso', 'Une association', 'Loi 1901')}${opt('structure', 'soc', 'Une société', 'SAS, SARL, EURL…')}${opt('structure', 'none', 'Pas encore', 'Je sors ma musique en mon nom')}
-${p.structure !== 'none' ? `<div class="lab" style="margin-top:14px">Elle existe depuis</div><div class="chips">${chip('months', 0, 'Moins de 6 mois')}${chip('months', 6, '6 à 12 mois')}${chip('months', 12, 'Plus de 12 mois')}</div>` : ''}
-</div>
-<div class="sec"><div class="lab">Ta distribution</div>
-${opt('distrib', 'agg', 'Un agrégateur', 'DistroKid, TuneCore, iMusician…')}${opt('distrib', 'pro', 'Un distributeur pro', 'Contrat de distribution signé')}${opt('distrib', 'none', 'Rien pour l’instant', 'Pas encore distribué')}
-${p.distrib !== 'pro' ? `<div class="info">Un agrégateur seul ne suffit pas pour l'Adami, la SPPF et le CNM : il faut un contrat avec un distributeur professionnel.</div>` : ''}
-</div>
-<div class="sec"><div class="lab">Tes adhésions</div><div class="help">Coche celles que tu as déjà.</div>
-<div class="chips">${chip('members', 'SACEM', 'SACEM', 1)}${chip('members', 'Adami', 'Adami', 1)}${chip('members', 'SPPF', 'SPPF', 1)}${chip('members', 'CNM', 'Affiliation CNM', 1)}</div></div>
-</div>
-<div class="mint"><i></i>Étape 2 sur 3</div>
-${foot('Suivant', 's3')}`;
-}
-function yesNo(k, q, help) {
-return `<div class="sec"><div class="lab">${q}</div>${help ? `<div class="help">${help}</div>` : ''}<div class="chips">${chip(k, true, 'Oui')}${chip(k, false, 'Non')}</div></div>`;
-}
-function s3() {
-return `${topBar(3, 's2')}
-<div class="pad"><h1>Ton parcours</h1><p class="lead">Dernières questions. Certaines aides demandent de l'expérience ou un entourage pro.</p></div>
-<div class="card">
-${yesNo('experience', 'Tu as déjà sorti 10 titres ou 40 min en distribution pro ?', 'Hors agrégateur seul. Demandé par l’Adami.')}
-${yesNo('entourage', 'Un pro peut te recommander ?', 'Manager, éditeur, tourneur, salle ou dispositif d’accompagnement. Demandé par la SACEM.')}
-</div>
-<div class="mint"><i></i>Étape 3 sur 3</div>
-${foot('Lancer l’analyse', 'analyse')}`;
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
 const BUDGET_OPTS = [['b1', 'Moins de 2 000 €'], ['b2', '2 000 à 5 000 €'], ['b3', '5 000 à 15 000 €'], ['b4', 'Plus de 15 000 €'], ['nsp', 'Je ne sais pas encore']];
@@ -1265,15 +1235,30 @@ const run0 = T.run; T.run = (pp, t) => run0(pp, t).map((r) => { const l = pp.tit
 const ALLQ = FLOW.concat(EXTRA, [['enregistrement', 'l’enregistrement'], ['clip', 'le clip'], ['promo', 'la promo']].map(([k, l]) => ({ id: 'bud_' + k, q: `Ton budget pour ${l}, à peu près ?`, opts: BUDGET_OPTS })));
 Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
-function startChat(pre) {
-if (aidsState !== 'ok') return needAids(() => startChat(pre));
-p = { region: '', dept: '', birth: '', budget: '', shoot: '', finance: [], titres: 5, release: '', structure: 'none', members: [] };
-track('chat_start');
-chat = { log: [], history: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
-screen = 'chat'; sheet = null; drawer=false; window.scrollTo(0,0);
-const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
-if (preLabel) { p.finance = [pre]; chat.prefin = true; meSay(preLabel); save(); }
+const ARTIST = ['region', 'dept', 'birth', 'structure', 'months', 'labelAlbum', 'members', 'distrib', 'experience', 'entourage', 'structureDate', 'invest'];
+const PROJECT_Q = ['finance', 'budget', 'titres', 'release', 'shoot'];
+function loadChat() { try { const c = JSON.parse(localStorage.getItem('trib-chat') || 'null'); return c && Array.isArray(c.history) && (c.history.length || c.reuse) && ['q', 'an', 'abroad'].includes(c.phase) ? c : null; } catch (e) { return null; } }
+function saveChat() { try { if (chat && chat.phase !== 'done') localStorage.setItem('trib-chat', JSON.stringify({ log: chat.log.filter((m) => !m.live), history: chat.history, step: chat.step, phase: chat.phase, previewed: !!chat.previewed, reuse: !!chat.reuse, pending: pendingProject })); else localStorage.removeItem('trib-chat'); } catch (e) {} }
+function startChat(o) {
+o = o && typeof o === 'object' && !o.type ? o : {};
+if (aidsState !== 'ok') return needAids(() => startChat(o));
+const saved = !o.fresh && !o.reuse && loadChat();
+if (saved) return resumeChat(saved);
+const keep = {};
+if (o.reuse) ARTIST.forEach((k) => { if (p[k] !== undefined && p[k] !== '') keep[k] = JSON.parse(JSON.stringify(p[k])); });
+else pendingProject = null;
+p = Object.assign({ region: '', dept: '', birth: '', budget: '', shoot: '', finance: [], titres: 5, release: '', structure: 'none', members: [] }, keep);
+save(); track('chat_start');
+chat = { log: [], history: [], step: -1, typing: false, sel: [], phase: 'q', an: 0, reuse: !!o.reuse, baseQ: 0 };
+screen = 'chat'; sheet = null; reveal = null; window.scrollTo(0, 0);
 nextQ();
+}
+function resumeChat(c, replace) {
+chat = Object.assign({ typing: false, sel: [], an: 0 }, c, { baseQ: c.history.length }); pendingProject = c.pending || null;
+screen = 'chat'; sheet = null; reveal = null;
+nav(replace, { q: chat.history.length });
+if (chat.phase === 'an') return finishChat();
+render(); window.scrollTo(0, 0);
 }
 function botSay(html, then, delay) {
 const session = chat;
@@ -1290,7 +1275,7 @@ else finish();
 function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
 function nextQ() {
 let i = chat.step + 1;
-while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (FLOW[i].id === 'finance' && chat.prefin))) i++;
+while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (chat.reuse && !PROJECT_Q.includes(FLOW[i].id)))) i++;
 if (i >= FLOW.length) return chatAnalyse();
 const fi = FLOW.findIndex((x) => x.id === 'finance'), ri = FLOW.findIndex((x) => x.id === 'dept');
 if (!chat.previewed && i > Math.max(fi, ri) && p.region && p.finance.length) {
@@ -1298,6 +1283,7 @@ chat.previewed = true;
 chat.log.push({from:'bot',preview:true,html:previewHtml()});
 }
 chat.step = i; chat.sel = [];
+nav(false, { q: chat.history.length });
 botSay(FLOW[i].q);
 }
 function maxOf(a) {
@@ -1352,17 +1338,18 @@ botSay('Merci. Je compare ton profil aux règlements officiels.', () => {
 chat.log.push({ from: 'bot', live: true }); render(); scrollChat();
 const n = analysisSteps().length;
 const t = setInterval(() => {
-if (chat!==activeChat || screen!=='chat') return clearInterval(t);
+if (chat !== activeChat || screen !== 'chat') return clearInterval(t);
 chat.an++; render(); scrollChat();
-if (chat.an >= n) {
-clearInterval(t);
-const r = T.run(p, new Date());
-const sum = resultSummary(r);
-if (account) { setTimeout(() => chat===activeChat && screen==='chat' && botSay(`${sum} Je mets à jour ton plan.`, () => { chat.phase = 'done'; p.done=true; save(); reveal = { step: 0 }; resave().then(() => go('res')); }), 400); return; }
-setTimeout(() => chat===activeChat && screen==='chat' && botSay(`${sum} Voici ton plan.`, () => { chat.phase = 'done'; p.done = true; save(); track('chat_done', curDiag()); reveal = { step: 0 }; setTimeout(() => { if (chat===activeChat && screen==='chat') go('res'); }, 1700); }), 400);
-}
+if (chat.an >= n) { clearInterval(t); finishChat(); }
 }, 220);
 });
+}
+function finishChat() {
+chat.phase = 'done'; p.done = true; save(); saveChat(); track('chat_done', curDiag());
+reveal = { step: 0 }; view = 'plan';
+if (!account) return go('res');
+planLoading = true; screen = 'res'; render();
+resave().then(() => { planLoading = false; go('res', { noload: true }); });
 }
 function liveAnalysis() {
 const steps = analysisSteps();
@@ -1374,8 +1361,7 @@ ${steps.map((s, i) => `<div class="st ${i < chat.an ? 'done' : i === chat.an ? '
 function scrollChat() { window.scrollTo(0,0); }
 function chatControls() {
 if (chat.typing || chat.streaming) return '';
-if (chat.phase === 'gate') return `<div class="form-bub">${gateForm()}</div>`;
-if (chat.phase === 'abroad') return `<div class="qr">${has('essentiel') ? `<button class="chip on" onclick="sources=T.AIDS;openSources()">Voir les ${T.AIDS.length} règlements officiels</button>` : ''}<button class="chip" onclick="startChat()">Je suis basé en France</button></div>`;
+if (chat.phase === 'abroad') return `<div class="qr">${has('essentiel') ? `<button class="chip on" onclick="sources=T.AIDS;openSources()">Voir les ${T.AIDS.length} règlements officiels</button>` : ''}<button class="chip" onclick="startChat({fresh:true})">Je suis basé en France</button></div>`;
 if (chat.phase !== 'q' || chat.step < 0) return '';
 const f = FLOW[chat.step];
 const an = chat.qrAnim === chat.step ? ' still' : (chat.qrAnim = chat.step, '');
@@ -1399,7 +1385,10 @@ chat.history.push({step:chat.step, profile:JSON.parse(JSON.stringify(p)), log:ch
 function previousAnswer() {
 if (chat.typing || chat.streaming) return;
 const prev = chat.history.pop();
-if (!prev) return go('home');
+if (!prev) {
+if (chat.reuse) { chat = null; pendingProject = null; try { localStorage.removeItem('trib-chat'); } catch (e) {} view = 'project'; return go('res'); }
+return go('home');
+}
 const field = FLOW[prev.step], last = p[field.id];
 p = prev.profile;
 chat.log.length = prev.log;
@@ -1413,6 +1402,7 @@ document.querySelectorAll('.guide .qr button')[idx]?.classList.add('on');
 }
 window.scrollTo(0,0);
 }
+function chatBack() { const st = history.state || {}; if (chat.phase === 'q' && st.s === 'chat' && st.q > chat.baseQ) history.back(); else previousAnswer(); }
 function chatView() {
 const f = FLOW[chat.step], done = chat.phase === 'done', checking = chat.phase === 'an' || done;
 const phase = checking ? (done?3:2) : chat.step > 2 ? 1 : 0;
@@ -1423,17 +1413,8 @@ const showPreview = !loading && f && prev?.preview;
 const question = !loading && f ? f.q : '';
 const body = checking ? `<h1>Ton diagnostic</h1>${chat.log.some(m=>m.live)?liveAnalysis():'<span class="pulse"></span>'}${last && !last.live && !loading?'<p>'+last.html+'</p>':''}`
 : chat.phase==='abroad' ? `<h1>Hors de France</h1>${loading?'':`<p>${last.html}</p>${chatControls()}`}`
-: loading ? '<span class="pulse"></span>' : `${showPreview?`<div class="firstLook">${prev.html}</div>`:''}<h1>${esc(question)}</h1>${chatControls()}${questionHelp[f?.id]?`<details><summary>Besoin d’une précision ?</summary><p>${esc(questionHelp[f.id])}</p></details>`:''}`;
-return `<div class="guide"><header><button aria-label="Retour" onclick="previousAnswer()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><button aria-label="Menu" onclick="openDrawer()">☰</button></header><ol>${progress}</ol><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.</footer></div>`;
-}
-function resultSummary(rows) {
-const states = rows.map(stateOf);
-const parts = [];
-for (const [k,label] of [['yes','à examiner maintenant'],['wait','en attente de dates'],['cond','sous condition'],['info','à préciser'],['no','hors critères']]) {
-const n = states.filter(v=>v===k).length;
-if (n) parts.push(n+' '+(n>1?'aides':'aide')+' '+label);
-}
-return parts.length ? parts.join(' · ')+'.' : 'Aucune aide à comparer.';
+: loading ? '<span class="pulse"></span>' : `${chat.reuse && !chat.history.length ? '<p class="firstLook">Ta région, ta structure et tes adhésions sont reprises. Tu peux les changer dans Mon projet.</p>' : ''}${showPreview?`<div class="firstLook">${prev.html}</div>`:''}<h1>${esc(question)}</h1>${chatControls()}${questionHelp[f?.id]?`<details><summary>Besoin d’une précision ?</summary><p>${esc(questionHelp[f.id])}</p></details>`:''}`;
+return `<div class="guide"><header><button aria-label="Retour" onclick="chatBack()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><span style="width:44px" aria-hidden="true"></span></header><ol>${progress}</ol><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.</footer></div>`;
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
 const RULE_KEYS = ['region', 'dept', 'ageMax', 'until', 'titresMin', 'rangMax', 'structure', 'structureMonths', 'member', 'distribPro', 'experience', 'entourage', 'invest', 'when', 'sessions', 'deadline'];
@@ -1445,61 +1426,6 @@ const paid = has('essentiel'), seen = {};
 aids.forEach((a) => steps.push({ t: paid ? `${a.org} · ${a.name}` : `Règlement ${a.org}${(seen[a.org] = (seen[a.org] || 0) + 1) > 1 ? ' (' + seen[a.org] + ')' : ''}`, s: `${criteriaCount(a)} critère${criteriaCount(a) > 1 ? 's' : ''} du règlement officiel comparé${criteriaCount(a) > 1 ? 's' : ''}`, n: criteriaCount(a) }));
 steps.push({ t: 'Calcul de ton calendrier de dépôt', s: 'Dates officielles et délais par rapport à ta sortie' });
 return steps;
-}
-function analyse() {
-const steps = analysisSteps();
-const total = steps.reduce((n, s) => n + (s.n || 0), 0);
-const done = steps.slice(0, anIdx).reduce((n, s) => n + (s.n || 0), 0);
-const pct = Math.round((anIdx / steps.length) * 100);
-return `${topBar(0, 's3')}
-<div class="an">
-<div class="eyebrow">Analyse en cours</div>
-<h1>On passe ton projet au crible des règlements officiels.</h1>
-<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-<div class="counter" aria-live="polite">${done} / ${total} critères vérifiés</div>
-<div class="steps">${steps.map((s, i) => {
-const st = i < anIdx ? 'done' : i === anIdx ? 'on' : '';
-const ic = i < anIdx ? '<span class="ok">✓</span>' : i === anIdx ? '<span class="sp"></span>' : '';
-return `<div class="st ${st}"><span class="ic">${ic}</span><span class="tx">${esc(s.t)}<small>${esc(s.s)}</small></span></div>`;
-}).join('')}</div>
-<p class="muted">Sources : règlements publiés par chaque organisme, vérifiés le ${T.VERIFIED_ON}.</p>
-</div>`;
-}
-function runAnalysis() {
-anIdx = 0;
-const n = analysisSteps().length;
-const ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 650;
-anTimer = setInterval(() => {
-anIdx++;
-if (anIdx > n) { clearInterval(anTimer); anTimer = null; if (account) { resave().then(() => go('res')); return; } screen = 'gate'; render(); window.scrollTo(0, 0); return; }
-render();
-}, ms);
-}
-/* ---------- Accès : email + téléphone ---------- */
-function gate() {
-const r = T.run(p, new Date());
-const yes = r.filter((x) => x.status === 'yes'), later = r.filter((x) => x.status === 'later');
-const preview = r.filter((x) => x.status !== 'no').slice(0, 3);
-return `${topBar(0, 's3')}
-<div class="pad fade"><div class="eyebrow">Ton plan est prêt</div><h1>On a trouvé ${yes.length + later.length} aide${yes.length + later.length > 1 ? 's' : ''} pour ton projet.</h1></div>
-<div class="kpis fade"><div class="kpi"><b>${yes.length}</b><span>à demander maintenant</span></div><div class="kpi"><b>${later.length}</b><span>à débloquer, avec le chemin</span></div></div>
-${preview.length ? `<div class="blur" aria-hidden="true"><div class="card list veil">${preview.map((x) => `<button tabindex="-1"><span class="t"><b>${esc(x.aid.org)} · ${esc(x.aid.name)}</b><span>${esc(x.aid.amount)}</span></span>${ARROW}</button>`).join('')}</div></div>` : ''}
-<div class="card fade">
-${gateForm()}
-</div>
-<div style="height:24px"></div>`;
-}
-const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 4.1-5.1M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></svg>';
-function pwField(id, name, ac, ph, extra) {
-return `<div style="position:relative"><input id="${id}" ${name ? `name="${name}"` : ''} class="field" type="password" autocomplete="${ac}" ${extra || ''} placeholder="${ph}" style="padding-right:52px"><button type="button" aria-label="Afficher le mot de passe" onclick="togglePw(this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#4B5563;display:flex;align-items:center;justify-content:center;cursor:pointer">${EYE}</button></div>`;
-}
-function togglePw(b) {
-const i = b.previousElementSibling, show = i.type === 'password';
-i.type = show ? 'text' : 'password';
-b.innerHTML = show ? EYE_OFF : EYE;
-b.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
-i.focus();
 }
 /* ---------- Connexion par code à 6 chiffres envoyé par email ----------
 Le code se tape dans le navigateur où se trouve le plan : passer de TikTok à l'app Mail ne perd rien. */
@@ -1519,7 +1445,7 @@ if (otp.step === 'code') return `<form class="form" onsubmit="event.preventDefau
 <input id="otpc" name="code" class="field otpin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6);if(this.value.length===6)this.form.requestSubmit()">
 ${otp.info ? `<div class="help" role="status">${esc(otp.info)}</div>` : ''}${otp.err ? `<div class="err" role="alert">${esc(otp.err)}</div>` : ''}
 <button class="cta" type="submit" ${otp.busy ? 'disabled' : ''}>${otp.busy ? 'Vérification…' : 'Valider'}${ARROW}</button>
-<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render();if(screen==='home')jumpHome('access')">Modifier l’adresse</button></div>
+<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render()">Modifier l’adresse</button></div>
 </form>`;
 return `<form class="form" onsubmit="event.preventDefault();otp.email=this.email.value.trim().toLowerCase();otpSend()">
 <label for="em">Ton email</label>
@@ -1543,7 +1469,7 @@ else if (data && data.reason === 'email') otp.err = 'Cet email ne semble pas val
 else otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.';
 } catch (e) { otp.busy = false; otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.'; }
 clearInterval(otpTick); otpTick = setInterval(() => { if (otp.step !== 'code' || Date.now() - otp.sentAt > 61000) clearInterval(otpTick); const b = document.querySelector('.otpl .link'); if (b && otp.step === 'code') { const w = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000)); b.disabled = !!w; b.textContent = w ? `Renvoyer le code (${w} s)` : 'Renvoyer le code'; } }, 1000);
-render(); const c = document.getElementById('otpc'); if (c) { if(screen==='home') jumpHome('access'); c.focus(); }
+render(); const c = document.getElementById('otpc'); if (c) c.focus();
 }
 async function otpVerify(f) {
 const code = (f.code.value || '').replace(/\D/g, '');
@@ -1568,70 +1494,26 @@ return otpFinish(otp.intent === 'login' && data.plan?.profile ? 'server' : p.don
 } catch (e) { otp.busy = false; otp.err = 'Vérification impossible pour l’instant. Réessaie.'; render(); }
 }
 async function otpFinish(choice) {
-const data = otp.data, email = otp.email, token = data.token, intent = otp.intent;
+const data = otp.data, email = otp.email, token = data.token, intent = otp.intent, dest = otp.dest;
 setAccount({ email, token, reminders: data.reminders });
 try {
 await loadSpace(null, false);
 if (choice === 'server' && data.plan && data.plan.profile) { p = Object.assign(blankProfile(), data.plan.profile); p.done = true; save(); }
 else if (p.done) {
+if (data.plan && data.plan.profile && has('essentiel') && !ent().legacy) pendingProject = { name: 'Projet ' + (((space && space.projects) || []).length + 1) };
 await saveProject();
 track('plan_saved', curDiag()); if (data.new) track('signup_done', curDiag());
 }
-if (intent === 'remind' && has('essentiel')) {
-await sb.rpc('tribartist_set_reminders', { p_token: token, p_on: true });
-setAccount(Object.assign({}, account, { reminders: true })); track('reminders_on', curDiag());
-try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
-}
-} catch (e) { /* La session est valide : le plan reste sur ce téléphone et sera renvoyé à la prochaine modification. */ }
-sheet = null; reveal = null; otpReset('save');
-if (intent === 'pay') { const t = offer.pending; offer.pending = ''; screen = 'offers'; render(); if (t && !has(t)) startCheckout(t); else flash('Te revoilà'); return; }
-if (!p.done) { go('home'); flash('Aucun plan gardé avec cet email : fais le test.'); return; }
-go('res'); flash(intent === 'remind' && has('essentiel') ? 'Rappels activés' : p.done ? 'Ton plan est sauvegardé' : 'Te revoilà');
+} catch (e) { /* La session est valide : le diagnostic reste sur l'appareil et sera renvoyé à la prochaine modification. */ }
+sheet = null; reveal = null; otpReset('login');
+if (!p.done) { startChat(); flash('Connecté. Réponds aux questions pour obtenir ton plan.'); return; }
+if (intent === 'save') { render(); flash('Ton diagnostic est sauvegardé'); return; }
+openDest(dest || 'plan'); flash('Connecté');
 }
 async function setReminders(on) {
 if (!account || !sb) return;
 const { data } = await sb.rpc('tribartist_set_reminders', { p_token: account.token, p_on: on });
 if (data) { setAccount(Object.assign({}, account, { reminders: on })); if (on) track('reminders_on', curDiag()); flash(on ? 'Rappels activés' : 'Rappels désactivés'); }
-}
-function normPhone(v) {
-const d = v.replace(/[\s.\-()]/g, '');
-if (/^0[1-9]\d{8}$/.test(d)) return '+33' + d.slice(1);
-if (/^\+\d{8,15}$/.test(d)) return d;
-if (/^00\d{8,15}$/.test(d)) return '+' + d.slice(2);
-return null;
-}
-async function submitGate(f) {
-const email = f.email.value.trim().toLowerCase();
-const pw = f.password.value;
-formErr = '';
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { formErr = 'Cet email ne semble pas valide.'; return render(); }
-if (pw.length < 8 || pw.length > 72) { formErr = 'Ton mot de passe doit faire au moins 8 caractères.'; return render(); }
-if (!f.consent.checked) { formErr = 'Coche la case pour créer ton espace.'; return render(); }
-busy = true; render();
-try {
-const results = savedResults();
-if (!sb) throw new Error('backend');
-const { data, error } = await sb.rpc('tribartist_signup', { p_email: email, p_password: pw, p_phone: '', p_profile: p, p_results: results, p_consent: true, p_source: location.hostname });
-if (error) throw error;
-busy = false;
-if (data && data.status === 'ok') {
-try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
-setAccount({ email, token: data.token });
-track('signup_done', curDiag()); sheet = null;
-go('res'); flash('Ton plan est sauvegardé');
-return;
-}
-if (data && data.status === 'nopw') {
-try { sb.functions.invoke('tribartist-welcome', { body: { link: email } }); } catch (e) {}
-formErr = 'Tu as déjà un plan avec cet email, sans mot de passe. On vient de t’envoyer un email pour en créer un.';
-} else {
-loginEmail = email; formErr = '';
-go('login'); flash('Tu as déjà un compte. Connecte-toi.'); return;
-}
-if (screen === 'chat') { chat.phase = 'done'; botSay(formErr); formErr = ''; } else render();
-} catch (e) {
-busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais avec cet email. Réessaie dans une heure.' : 'Impossible de créer ton espace pour l’instant. Réessaie dans un instant.'; render();
-}
 }
 async function resave() {
 if (!sb || !account) return;
@@ -1678,143 +1560,27 @@ return `<div class="ig" style="margin:12px 16px 8px">${f.opts.map(([v, l], k) =>
 async function loadPlan() {
 if (!sb || !account) return;
 planLoading = true;
-try {
-const data = await loadSpace(account.project, true);
-if (!data) { account = null; space = null; T.attach(null); try { localStorage.removeItem('trib-account'); } catch (e) {} planLoading = false; go('login'); return; }
-} catch (e) {}
-planLoading = false; if (screen === 'res' || screen === 'offers') render();
+let data;
+try { data = await loadSpace(account.project, true); }
+catch (e) { planLoading = false; if (screen === 'res') { if (!p.done) return go('home', { replace: true }); render(); } return; }
+planLoading = false;
+if (!data) return requireLogin(view === 'project' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true);
+if (!p.done && screen === 'res') return startChat();
+if (screen === 'res' || screen === 'offers') render();
 }
-/* ---------- Connexion par lien magique ---------- */
-let forgot = false, loginEmail = '';
-let pwLogin = false;
+function requireLogin(dest, msg, replace) { otpReset('login'); otp.dest = dest || 'plan'; go('login', { replace }); if (msg) flash(msg); }
+function openDest(d) { if (d === 'offers') return openOffers('login'); view = d === 'abonnement' ? 'project' : 'plan'; go('res', { replace: screen === 'login' }); }
 function login() {
-if (!pwLogin && !forgot) { if (otp.intent !== 'login') otpReset('login');
-return `${topBar(0, 'home')}<div class="pad"><h1>Retrouver mon plan</h1><p class="lead">Entre l’email avec lequel tu as gardé ton plan. On t’envoie un code.</p></div><div class="card">${gateForm()}<div class="help" style="padding:0 16px 16px"><button type="button" class="link" onclick="pwLogin=true;formErr='';render()">Se connecter avec un mot de passe</button></div></div>`; }
-if (forgot) return `${topBar(0, 'home')}
-<div class="pad"><h1>Mot de passe oublié</h1><p class="lead">On t'envoie un email pour en choisir un nouveau.</p></div>
-<div class="card">
-${sentTo ? `<div class="form"><div class="lab">C'est parti</div><div class="help">Si un compte existe pour <b>${esc(sentTo)}</b>, tu vas recevoir un email. Pense à regarder dans les spams.</div><button class="link" onclick="forgot=false;sentTo='';render()">Retour à la connexion</button></div>` :
-`<form class="form" onsubmit="event.preventDefault();sendLink(this)">
-<label for="lem">Email</label>
-<input id="lem" name="email" class="field" type="email" autocomplete="email" required value="${esc(loginEmail)}" placeholder="toi@exemple.com">
-${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
-<button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Envoi…' : 'Recevoir l’email'}${ARROW}</button>
-<div class="help"><button type="button" class="link" onclick="forgot=false;formErr='';render()">Retour à la connexion</button></div>
-</form>`}
-</div>`;
-return `${topBar(0, 'home')}
-<div class="pad"><h1>Connexion</h1><p class="lead">Accède à ton espace et à ton plan.</p></div>
-<div class="card">
-<form class="form" onsubmit="event.preventDefault();doLogin(this)">
-<label for="lem">Email</label>
-<input id="lem" name="email" class="field" type="email" autocomplete="email" required value="${esc(loginEmail)}" placeholder="toi@exemple.com">
-<label for="lpw">Mot de passe</label>
-${pwField('lpw', 'password', 'current-password', 'Ton mot de passe', 'required')}
-${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
-<button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Connexion…' : 'Se connecter'}${ARROW}</button>
-<div class="help"><button type="button" class="link" onclick="loginEmail=document.getElementById('lem').value;forgot=true;sentTo='';formErr='';render()">Mot de passe oublié ?</button></div>
-<div class="help">Pas encore de compte ? <button type="button" class="link" onclick="startChat()">Faire le test</button></div>
-</form>
-</div>`;
+if (otp.intent !== 'login') { const d = otp.dest; otpReset('login'); otp.dest = d; }
+return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div><div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Faire le diagnostic gratuit</button></p>` : ''}`;
 }
-async function doLogin(f) {
-const email = f.email.value.trim().toLowerCase(), pw = f.password.value;
-loginEmail = email; formErr = '';
-if (!email || !pw) { formErr = 'Remplis ton email et ton mot de passe.'; return render(); }
-busy = true; render();
-try {
-if (!sb) throw new Error('backend');
-const { data, error } = await sb.rpc('tribartist_login', { p_email: email, p_password: pw });
-if (error) throw error;
-busy = false;
-if (!data || !data.token) { formErr = 'Email ou mot de passe incorrect.'; return render(); }
-setAccount({ email: data.email, token: data.token });
-if (data.profile) p = Object.assign(blankProfile(), data.profile);
-save(); go('res'); flash('Connecté');
-} catch (e) {
-busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’essais. Réessaie dans 15 minutes ou clique sur « Mot de passe oublié ».' : 'Connexion impossible pour l’instant. Réessaie dans un instant.'; render();
-}
-}
-let signupAct = null;
-function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; otpReset(act ? 'remind' : 'save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
-function openPw(first) { sheet = { kind: 'pw', first: !!first }; render(); }
-async function savePw() {
-const v = (document.getElementById('npw') || {}).value || '';
-if (v.length < 8 || v.length > 72) { sheet.err = 'Au moins 8 caractères.'; return render(); }
-sheet.busy = true; render();
-try {
-const { data, error } = await sb.rpc('tribartist_set_password', { p_token: account.token, p_password: v });
-if (error || !data) throw error || new Error('ko');
-sheet = null; render(); flash('Mot de passe enregistré');
-} catch (e) { sheet.busy = false; sheet.err = 'Pas enregistré. Réessaie.'; render(); }
-}
-async function sendLink(f) {
-const email = f.email.value.trim().toLowerCase();
-formErr = '';
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { formErr = 'Cet email ne semble pas valide.'; return render(); }
-busy = true; render();
-try {
-if (!sb) throw new Error('backend');
-const { error } = await sb.functions.invoke('tribartist-welcome', { body: { link: email } });
-if (error) throw error;
-sentTo = email;
-} catch (e) { formErr = 'Envoi impossible pour l’instant. Réessaie dans quelques minutes.'; }
-busy = false; render();
-}
-async function openPlanFromLink() {
-const qs = new URLSearchParams(location.search), tok = qs.get('plan'), reset = qs.get('reset') === '1';
-if (!tok) return;
-try { history.replaceState(null, '', location.pathname); } catch (e) {}
-if (!sb || !/^[0-9a-f-]{36}$/i.test(tok)) return;
-try {
-const { data, error } = await sb.rpc('tribartist_open_plan', { p_token: tok });
-if (error || !data || !data.email) { flash('Lien expiré. Redemande-le.'); return; }
-setAccount({ email: data.email, token: tok });
-if (data.profile) p = Object.assign(blankProfile(), data.profile);
-save(); go('res');
-if (reset || data.has_password === false) openPw(true);
-} catch (e) {}
-}
-let drawer = false;
-function openDrawer() { drawer = true; render(); }
-function closeDrawer() { drawer = false; render(); }
-function drawerHtml() {
-const item = (label, act, icon) => `<button class="ditem" onclick="drawer=false;${act}">${icon}<span>${label}</span></button>`;
-const I = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-return `<div class="dscrim" onclick="if(event.target===this)closeDrawer()"><nav class="drawer" aria-label="Menu">
-<div class="dtop"><span class="dlogo">t.</span><b>Tribartist</b></div>
-${account || p.done ? item('Mon plan', "view='plan';go('res')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>')) : item('Se connecter', "sentTo='';forgot=false;formErr='';go('login')", I('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'))}
-${item('Les offres', "openOffers('menu')", I('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>'))}
-${item('Accueil', "go('home')", I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'))}
-<div class="dsp"></div>
-<a class="dlink" href="/mentions-legales">Mentions légales</a><a class="dlink" href="/confidentialite">Confidentialité</a>
-${account ? `<div class="dacc"><span class="dav">${esc(account.email[0].toUpperCase())}</span><span class="dem">${esc(account.email)}</span></div><button class="ditem danger" onclick="drawer=false;logout()"><span>Se déconnecter</span></button>` : ''}
-</nav></div>`;
-}
-async function restoreSession() {
-if (!sb) return;
-const { data } = await sb.auth.getSession();
-if (!data || !data.session) return;
-const { data: rows, error } = await sb.rpc('my_lead');
-const row = Array.isArray(rows) ? rows[0] : rows;
-account = { email: data.session.user.email };
-try { localStorage.setItem('trib-account', JSON.stringify(account)); } catch (e) {}
-if (!error && row && row.profile) { p = Object.assign(p, row.profile); save(); screen = 'res'; render(); flash('Connecté'); }
-else { screen = 's1'; render(); flash('Connecté. Fais le test pour créer ton plan.'); }
-}
+function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
-space = null; T.attach(null);
 if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
-account = null;
-try { localStorage.removeItem('trib-account'); } catch (e) {}
+space = null; T.attach(null); account = null; p = blankProfile(); chat = null; reveal = null; pendingProject = null; view = 'plan';
+['trib-account', 'trib-profil', 'trib-chat', 'trib-offer'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
 if (sb) sb.auth.signOut();
 go('home');
-}
-function privacy() {
-return `${topBar(0, 'gate')}
-<div class="pad"><h1>Tes données</h1>
-<p class="lead">Tribartist garde ton email, ton téléphone et tes réponses pour t'envoyer ton plan, tes rappels de dépôt et des informations sur les aides musicales.</p>
-<p class="lead">Tu peux demander à les consulter, les corriger ou les supprimer à tout moment en répondant à n'importe quel email de Tribartist.</p></div>`;
 }
 /* ---------- Mon plan : profil mobile, listes groupées type iOS ---------- */
 let results = [], sources = [], view = 'plan', showAll = false, showNo = false;
@@ -1877,7 +1643,6 @@ const lastDate = (r) => { const w = winOf(r); return w ? w.last : r && r.deposit
 const remindDate = (r) => r && r.aid.remind ? lastDate(r) : null;
 const causeOf = (b) => { const parts = b.split(' : '); const mine = parts.find((x) => /\b(ton|ta|tes|tu)\b/.test(x)); return (mine || parts[0]).replace(/^./, (c) => c.toUpperCase()); };
 function openStep(i) { track('step_open', curDiag()); openSheet(i); requestAnimationFrame(() => { const h = document.querySelector('.sheet .howto'), b = document.querySelector('.sheet .body'); if (h && b) b.scrollTop += h.closest('.sec').getBoundingClientRect().top - b.getBoundingClientRect().top - 4; }); }
-function followAid(iso) { track('follow_click', curDiag()); openSignup({ date: iso }); }
 const thirdParty = (m) => /^(Un pro qui te recommande|Un distributeur pro)/.test(m);
 const PREVENT = [[/avant le tournage/, 'Pour ton prochain clip : dépose avant le tournage'], [/avant la sortie/, 'Pour ton prochain projet : dépose avant la sortie'], [/Délai dépassé/, 'Pour ton prochain projet : dépose dans le délai après la sortie']];
 function budgetBar(r) {
@@ -1920,10 +1685,45 @@ if (!e) return { pre: '', val: r ? r.aid.org : '0 €' };
 if (e.hi === null) return { pre: 'plus de ', val: euro(e.lo) };
 return { pre: Math.round(e.lo) < Math.round(e.hi) ? 'jusqu’à ' : '', val: euro(e.hi) };
 }
-/* Révélation, dans l'ordre de la règle : ce qu'il désire, pourquoi y croire, ce que l'inscription lui apporte. */
+/* Révélation : chaque carte apporte une information nouvelle. Sans abonnement, les cartes dépendent du diagnostic. */
+function freeCards(rs, X, today) {
+const s = (n) => n > 1 ? 's' : '', b = X.best, C = [];
+const big = (r) => { const a = amountOf(r); return r.estimate ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(r) || aidName(r)); };
+const amountCard = (k, r) => { const e = r.estimate, bb = r.aid.est && r.aid.est.base && r.aid.est.rate ? T.budgetFor(r.aid.est.base, p) : null;
+const share = e && e.hi !== null && bb && bb[1] ? ` Jusqu’à ${Math.min(100, Math.round(e.hi / bb[1] * 100))} % de ton budget ${FIN_LABEL_APP[r.aid.est.base] || ''} financé.` : e && r.aid.est && r.aid.est.fixed ? ' Montant fixe.' : '';
+return { k, big: big(r), small: !e, t: `avec ${aidName(r)}.${share} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` }; };
+if ((X.d === 'yes' || X.d === 'doable') && b) {
+C.push(amountCard(X.d === 'doable' ? 'À ta portée' : stateOf(b) === 'wait' ? 'Tu pourras demander' : 'Tu peux demander', b));
+if (X.d === 'doable') { const m = b.missing, more = m.length - 1; C.push({ k: 'La condition à remplir', big: esc(T.toDo(m[0]).replace(/ \(.*\)$/, '')), small: 1, t: `${thirdParty(m[0]) ? 'Elle dépend d’une autre personne. ' : 'Tu peux la remplir avant la date de dépôt. '}${more ? `Il reste ${more} autre${s(more)} étape${s(more)}. ` : ''}Comment faire et avant quand : dans le plan complet.` }); }
+const o = rs.filter((x) => x !== b && stateOf(x) !== 'no');
+if (o.length) C.push({ k: 'Et ce n’est pas tout', big: `+${o.length} aide${s(o.length)}`, t: `${o.length > 1 ? 'D’autres aides sont ouvertes' : 'Une autre aide est ouverte'} pour ton projet. ${o.length > 1 ? 'Leurs noms, leurs montants et leurs conditions sont' : 'Son nom, son montant et ses conditions sont'} dans le plan complet.` });
+else if (X.d === 'yes' && X.alert) C.push({ k: 'Ce qui peut te la faire perdre', big: esc(X.alert.title), small: 1, t: `C’est une condition du règlement ${esc(b.aid.org)}.` });
+C[C.length - 1].cta = 'offers';
+return C;
+}
+if (X.d === 'info' && X.info) {
+const r = X.info.r, m = X.info.m, age = /^Indiquer ta date/.test(m), f = INFO_FIELD(m);
+C.push({ k: 'Une réponse décide', big: big(r), small: !r.estimate, t: r.estimate ? `avec ${aidName(r)}, selon ta réponse.` : 'Selon ta réponse, tu peux la demander ou non.' });
+C.push({ k: 'La question', big: age ? 'Ta date de naissance' : esc(m.replace(/^Confirmer que /, 'Confirme que ')), small: 1, t: age ? 'Cette aide est réservée à une tranche d’âge.' : 'Ta réponse termine ton diagnostic.', cta: f ? 'answer' : 'plan', field: f });
+return C;
+}
+if (X.d === 'later' && b) {
+const hd = hardOf(b);
+C.push({ k: 'Pas possible pour cette session', big: aidName(b), small: 1, t: `Montant : ${amountLine(b)}. Une condition ne peut pas être remplie avant la date limite de cette session.` });
+C.push({ k: 'À préparer pour la prochaine session', big: esc(T.toDo(hd[0]).replace(/ \(.*\)$/, '')) + (hd.length > 1 ? ` (+${hd.length - 1})` : ''), small: 1, t: 'Si l’aide est reconduite, Pro te prévient dès qu’elle rouvre ou publie ses dates.', cta: 'notify' });
+return C;
+}
+const r0 = rs.find((r) => r.blockers[0]) || rs.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : 'Aucune aide pour ce projet';
+const closed = rs.filter((r) => stateOf(r) === 'no').length, w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
+C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} sur ${rs.length} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. Vérifié sur les règlements officiels.` });
+if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}. Le mois à viser et les aides concernées sont dans le plan complet.`, cta: 'offers' });
+else { if (pv) C.push({ k: 'Ce qui changerait', big: esc(pv), small: 1, t: 'Pour un prochain projet. Pour celui-ci, la raison de chaque aide est dans « Mes aides ».' }); C[C.length - 1].cta = 'aids'; }
+return C;
+}
 function revealCards() {
 const today = new Date(), rs = T.run(p, today), X = decide(rs), s = (n) => n > 1 ? 's' : '', C = [];
-const b = X.best && stateOf(X.best) !== 'no' ? X.best : null, paid = has('essentiel');
+if (!has('essentiel')) return freeCards(rs, X, today);
+const b = X.best && stateOf(X.best) !== 'no' ? X.best : null;
 const said = (x) => { const st = stateOf(x); return st === 'yes' ? 'tu peux la demander' : st === 'wait' ? 'dates 2027 à venir' : st === 'info' ? 'une info à compléter' : 'condition à remplir : ' + low(x.missing[0].replace(/ \(.*\)$/, '')); };
 if (!b && X.d === 'later' && X.best) {
 const hd = hardOf(X.best);
@@ -1931,42 +1731,42 @@ return [{ k: 'Pas possible pour cette session', big: aidName(X.best), small: 1, 
 }
 if (!b) {
 const r0 = rs.find((r) => r.blockers[0]) || rs.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : 'Aucune aide pour ce projet';
-const closed = rs.filter((r) => stateOf(r) === 'no').length;
+const closed = rs.filter((r) => stateOf(r) === 'no').length, w = T.whatIf(p, today);
 C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} sur ${rs.length} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. Vérifié sur les règlements officiels.` });
-const w = T.whatIf(p, today);
-if (w && !paid) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}. Le mois à viser et les aides concernées sont dans le plan complet.`, cta: 'offers' });
-else if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.field === 'release' ? 'Sortie' : 'Tournage'} en ${moisAn(w.value)}`, small: 1, t: `Tu récupères ${w.recovered.map(nameAmt).join(', ')}.`, cta: 'plan' });
-else C[0].cta = 'plan';
+if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.field === 'release' ? 'Sortie' : 'Tournage'} en ${moisAn(w.value)}`, small: 1, t: `Tu récupères ${w.recovered.map(nameAmt).join(', ')}.` });
+C[C.length - 1].cta = 'plan';
 return C;
 }
 const e = b.estimate, a = amountOf(b), bb = b.aid.est && b.aid.est.base && b.aid.est.rate ? T.budgetFor(b.aid.est.base, p) : null;
 const share = e && e.hi !== null && bb && bb[1] ? ` Jusqu’à ${Math.min(100, Math.round(e.hi / bb[1] * 100))} % de ton budget ${FIN_LABEL_APP[b.aid.est.base] || ''} financé.` : e && b.aid.est && b.aid.est.fixed ? ' Montant fixe.' : '';
 C.push({ k: { yes: 'Tu peux demander', cond: 'À ta portée', info: 'Peut-être pour toi', wait: 'Tu pourras demander' }[stateOf(b)], big: e ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(b) || aidName(b)), small: !e, t: `avec ${aidName(b)}.${share}${b.verify?.length ? ' À vérifier · '+esc(low(b.verify[0]))+'.' : ''} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` });
 const others = rs.filter((x) => x !== b && stateOf(x) !== 'no').sort((x, y) => x.missing.length - y.missing.length || hiOf(y) - hiOf(x));
-if (stateOf(b) === 'info') C.push({ k: 'Une seule réponse décide', big: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Ton âge' : 'Une question', small: 1, t: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Cette aide est réservée à une tranche d’âge. Indique ta date de naissance dans ton plan pour savoir si elle est pour toi.' : esc((X.info ? X.info.m : '').replace(/^Confirmer que /, 'Confirme que ')) + '.' });
-else if (others.length) C.push({ k: 'Et ce n’est pas tout', big: `+${others.length} aide${s(others.length)}`, t: paid ? others.slice(0, 2).map((x) => `${aidName(x)} : ${amountLine(x)}, ${said(x)}.`).join(' ') : `${others.length > 1 ? 'D’autres aides sont ouvertes' : 'Une autre aide est ouverte'} pour ton projet. ${others.length > 1 ? 'Leurs noms, leurs montants et leurs conditions sont' : 'Son nom, son montant et ses conditions sont'} dans le plan complet.` });
+if (stateOf(b) === 'info' && X.info) { const age = /^Indiquer ta date/.test(X.info.m); C.push({ k: 'Une seule réponse décide', big: age ? 'Ton âge' : 'Une question', small: 1, t: age ? 'Cette aide est réservée à une tranche d’âge. Indique ta date de naissance pour savoir si elle est pour toi.' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que ')) + '.', field: INFO_FIELD(X.info.m) }); }
+else if (others.length) C.push({ k: 'Et ce n’est pas tout', big: `+${others.length} aide${s(others.length)}`, t: others.slice(0, 2).map((x) => `${aidName(x)} : ${amountLine(x)}, ${said(x)}.`).join(' ') });
 else if (X.alert) C.push({ k: 'Ce qui peut te la faire perdre', big: esc(X.alert.title), small: 1, t: `C’est une condition du règlement ${esc(b.aid.org)}.` });
-if (!paid) C.push({ k: 'Ton plan complet', big: 'Quoi faire, quand, avec quelles pièces', small: 1, t: `Tes démarches dans l’ordre, tes dates de dépôt, tes justificatifs et tes rappels. ${priceLine()}`, cta: 'offers' });
-else if (X.next) {
+if (X.next) {
 const nr = aidOf2(rs, X.next), other = nr && nr !== b;
 const why = other ? ` Ta première démarche concerne ${aidName(nr)} : ${X.next.date && lastDate(b) && X.next.date < lastDate(b) ? `sa date arrive avant celle du ${esc(b.aid.org)} (${T.fmt(lastDate(b))})` : 'elle se fait en premier'}.` : '';
-const f = X.first;
-C.push({ k: 'Par où commencer', big: esc(X.next.kind === 'deposit' && nr ? 'Dépose ton dossier ' + nr.aid.org : X.next.title), small: 1, t: `${X.next.date ? 'Avant le ' + T.fmt(X.next.date) + '.' : `${X.steps.length > 1 ? `La première de tes ${X.steps.length} démarches.` : ''}`}${thirdParty(X.next.title.replace(/^Trouve un/, 'Un')) ? ' Elle dépend d’une autre personne.' : ''}${why}${!account && f ? ' On t’écrit 14 jours puis 3 jours avant chaque date de dépôt de ton plan.' : ''}`, cta: account || !f ? 'plan' : 'date', date: f ? f.date : null });
-} else C[C.length - 1].cta = 'plan';
-if (!C[C.length - 1].cta) C[C.length - 1].cta = account ? 'plan' : 'save';
+C.push({ k: 'Par où commencer', big: esc(X.next.kind === 'deposit' && nr ? 'Dépose ton dossier ' + nr.aid.org : X.next.title), small: 1, t: `${X.next.date ? 'Avant le ' + T.fmt(X.next.date) + '.' : `${X.steps.length > 1 ? `La première de tes ${X.steps.length} démarches.` : ''}`}${thirdParty(X.next.title.replace(/^Trouve un/, 'Un')) ? ' Elle dépend d’une autre personne.' : ''}${why}` });
+}
+const L = C[C.length - 1]; L.cta = L.field ? 'answer' : 'plan';
 return C;
 }
 const aidOf2 = (rs, a) => rs.find((r) => r.aid.id === (a.ids || [a.aid])[0]);
-function revealSignup(d) { reveal = null; clearTimeout(revealTimer); render(); openSignup(d ? { date: d } : null); }
 function revealHtml() {
 const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.big) })), c = cards[reveal.step];
 clearTimeout(revealTimer);
+const last = reveal.step === cards.length - 1;
+const act = { offers: `<button class="cta rvcta" onclick="openOffers('reveal')">Débloquer mon plan${ARROW}</button>`,
+notify: `<button class="cta rvcta" onclick="openOffers('reveal')">Être prévenu de la prochaine session${ARROW}</button>`,
+answer: `<button class="cta rvcta" onclick="reveal=null;render();editField('${c.field}')">Répondre${ARROW}</button>`,
+aids: `<button class="cta rvcta" onclick="reveal=null;setView('aids')">Voir pourquoi, aide par aide${ARROW}</button>` }[c.cta] || `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>`;
 return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
 <div class="rvbar">${cards.map((_, i) => `<i class="${i <= reveal.step ? 'on' : ''}"></i>`).join('')}</div>
-<div class="rvnav">${reveal.step ? '<button class="rvskip" onclick="reveal.step--;render()">Retour</button>' : '<span></span>'}<button class="rvskip" onclick="reveal=null;render();scrollTo(0,0)">Voir mon plan</button></div>
+<div class="rvnav">${reveal.step ? '<button class="rvskip" onclick="reveal.step--;render()">Retour</button>' : '<span></span>'}${last && c.cta === 'plan' ? '<span></span>' : '<button class="rvskip" onclick="reveal=null;render();scrollTo(0,0)">Voir mon plan</button>'}</div>
 <div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig${c.small ? ' rvsm' : ''}">${c.big}</div><div class="rvt">${c.t}</div></div>
-${reveal.step === cards.length - 1 ? (c.cta === 'offers' ? `<button class="cta rvcta" onclick="openOffers('reveal')">Débloquer mon plan${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon résultat d’abord</button>` : c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant mes dates' : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
+${last ? act : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
 </div>`;
 }
 function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
@@ -2000,9 +1800,9 @@ if (w) return `Dépôt jusqu’au ${T.fmt(w.last)} · prochaine session le ${T.f
 return d ? `Dépôt avant le ${T.fmt(d)}` : r.status === 'wait' ? 'Dates 2027 pas encore publiées' : esc(depOf(r).replace(/^./, (c) => c.toUpperCase()));
 }
 const depOf = (r) => r.deposit && r.deposit.date ? 'avant le ' + T.fmt(r.deposit.date) : r.deposit && r.deposit.external ? 'aux dates du calendrier de l’organisme' : r.deposit && r.deposit.open ? low(r.deposit.label) : 'dès que les dates 2027 sont publiées';
-function setView(v) { view = v; showAll = false; window.scrollTo(0, 0); render(); }
+function setView(v) { view = v; showAll = false; nav(); window.scrollTo(0, 0); render(); }
 /* ---------- Composants ---------- */
-const head = (title) => `<div class="chathead apphead"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">${title}</span><span style="width:40px"></span></div>`;
+const head = (title) => `<div class="chathead apphead"><span style="width:40px"></span><span class="chattitle">${title}</span><span style="width:40px"></span></div>`;
 const pill = (st) => `<span class="pill ${STATE[st][0]}">${STATE[st][1]}</span>`;
 function tabBar() {
 const I = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -2038,8 +1838,8 @@ const same = b && X.next && (X.next.ids || [X.next.aid]).includes(b.aid.id) && !
 const p1 = nOk + nCond ? `<button class="p1" onclick="setView('aids')"><div class="lbl">Ton financement</div>${same ? '' : b && b.estimate ? `<div class="p1a">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div><div class="p1s">avec ${aidName(b)}</div>` : b ? `<div class="p1s"><b>${aidName(b)}</b> · ${amountLine(b)}</div>` : ''}<div class="p1c">${nOk ? `<span class="pill ok">${nOk} accessible${s(nOk)}</span>` : ''}${nCond ? `<span class="pill warn">${nCond} avec une condition</span>` : ''}</div><span class="more">Voir mes aides ${CHEV}</span></button>` : '';
 const rest = X.steps.filter((x) => x !== X.next);
 const p2 = rest.length ? `<div class="sec2">Ensuite</div><ol class="steps">${(showAll ? rest : rest.slice(0, 3)).map((x, k) => stepRow(x, k + 2)).join('')}</ol>${rest.length > 3 ? `<button class="link2" onclick="showAll=!showAll;render()">${showAll ? 'Voir moins' : `Voir les ${rest.length} démarches`}</button>` : ''}` : '';
-const fl = !account && X.follow ? `<div class="follow"><div><b>Suivre ${T.fmt(X.follow.date)}</b><small>${X.follow.last ? 'Dernière date' : 'Date limite'} pour ${aidName(X.follow.r)}. Email 14 jours puis 3 jours avant.</small></div><button class="cta2" onclick='followAid(${JSON.stringify(X.follow.date.toISOString())})'>Préviens-moi</button></div>` : !account ? `<div class="follow"><div><b>Garde ton plan</b><small>Il n’est que sur ce téléphone.</small></div><button class="cta2" onclick="openSignup()">Sauvegarder</button></div>` : '';
-return `${head('Mon plan')}<main class="page">${p0}${alert}${typeof watchBlocks === 'function' ? watchBlocks() : ''}${p1}${p2}${fl}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
+const due = ent().status === 'past_due' ? `<div class="alert" role="alert"><b>Prélèvement refusé</b>Mets ta carte à jour pour garder ton accès. <button class="link" onclick="subAct('portal')">Mettre à jour</button></div>` : '';
+return `${head('Mon plan')}<main class="page">${due}${p0}${alert}${typeof watchBlocks === 'function' ? watchBlocks() : ''}${p1}${p2}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
 }
 /* ---------- Mes aides : à quels financements puis-je prétendre ? ---------- */
 function aidCard(r) {
@@ -2056,13 +1856,17 @@ return `${head('Mes aides')}<main class="page"><p class="intro">${results.length
 /* ---------- Mon projet : les réponses qui calculent le plan ---------- */
 function projectView() {
 const rel = p.release ? moisAn(p.release) : 'Pas de date';
+const lab = (v) => (BUDGET_OPTS.find(([k]) => k === v) || [, ''])[1];
+const bud = (k) => { const v = p['bud_' + k] || (p.finance.length === 1 ? p.budget : ''); return v ? lab(v) : p.budget ? (p.budget === 'nsp' ? lab('nsp') : lab(p.budget) + ' au total') : 'À renseigner'; };
+const yn = (v) => v === true ? 'Oui' : v === false ? 'Non' : 'Pas répondu';
 return `${head('Mon projet')}<main class="page"><p class="intro">Touche une ligne pour la modifier : ton plan est recalculé tout de suite.</p>
+${projectCells()}
 <div class="igh">Ton projet</div><div class="ig">
 ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [, 'À renseigner'])[1], onclick: "editField('region')" })}
 ${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
 ${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', ') || 'À renseigner', onclick: "editField('finance')" })}
-${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: (BUDGET_OPTS.find(([v]) => v === (p['bud_' + k] || (p.finance.length === 1 ? p.budget : ''))) || [, 'À renseigner'])[1], onclick: `editField('bud_${k}')` })).join('')}
+${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: bud(k), onclick: `editField('bud_${k}')` })).join('')}
 ${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
 ${cell({ title: 'Titres', value: p.titresLabel || String(p.titres || 'À renseigner'), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
@@ -2072,15 +1876,15 @@ ${cell({ title: 'Disque', value: !p.rang ? 'À renseigner' : p.rang >= 4 ? '4e o
 ${cell({ title: 'Structure', value: STRUCT[p.structure] || 'À renseigner', onclick: "editField('structure')" })}
 ${p.structure !== 'none' ? cell({ title: 'Ancienneté', value: p.months >= 12 ? 'Plus de 12 mois' : p.months >= 6 ? '6 à 12 mois' : 'Moins de 6 mois', onclick: "editField('months')" }) : ''}
 ${T.needsStructDate(p) ? cell({ title: 'Date de création', sub: p.structureDate ? '' : 'Une aide de ton projet exige une ancienneté.', value: p.structureDate ? fmtBirth(p.structureDate) : 'À renseigner', onclick: "editField('structureDate')" }) : ''}
-${p.structure !== 'none' && T.needsLabelAlbum(p) ? cell({ title: 'Album déjà sorti avec un distributeur', value: p.labelAlbum === true ? 'Oui' : p.labelAlbum === false ? 'Non' : 'À renseigner', onclick: "editField('labelAlbum')" }) : ''}
+${p.structure !== 'none' && T.needsLabelAlbum(p) ? cell({ title: 'Album déjà sorti avec un distributeur', value: yn(p.labelAlbum), onclick: "editField('labelAlbum')" }) : ''}
 ${cell({ title: 'Distribution', value: DIST[p.distrib] || 'À renseigner', onclick: "editField('distrib')" })}
 ${cell({ title: 'Adhésions', value: p.members && p.members.length ? p.members.join(', ') : 'Aucune', onclick: "editField('members')" })}
-${cell({ title: '10 titres en distribution pro', value: p.experience ? 'Oui' : 'Non', onclick: "editField('experience')" })}
-${cell({ title: 'Un pro peut te recommander', value: p.entourage ? 'Oui' : 'Non', onclick: "editField('entourage')" })}
+${cell({ title: '10 titres en distribution pro', value: yn(p.experience), onclick: "editField('experience')" })}
+${cell({ title: 'Un pro peut te recommander', value: yn(p.entourage), onclick: "editField('entourage')" })}
 </div>
-${projectCells()}${subCells()}
-<div class="igh">Ton plan gardé</div><div class="ig">
-${account ? cell({ title: 'Email', value: esc(account.email) }) + (has('essentiel') ? cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : cell({ title: 'Rappels par email', sub: 'Réservés aux abonnés.', value: 'Offres', onclick: "openOffers('reminders')" })) : cell({ title: 'Garder mon plan', sub: 'Retrouve-le sur tous tes appareils', onclick: 'openSignup()' }) + cell({ title: 'J’ai déjà gardé un plan', onclick: "go('login')" })}
+${subCells()}
+<div class="igh">Ton compte</div><div class="ig">
+${account ? cell({ title: 'Email', value: esc(account.email) }) + (has('essentiel') ? cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : cell({ title: 'Rappels par email', sub: 'Réservés aux abonnés.', value: 'Tarifs', onclick: "openOffers('reminders')" })) : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
@@ -2106,15 +1910,9 @@ if (s.kind === 'edit') {
 const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
-if (s.kind === 'signup') {
-const d = signupAct && signupAct.date ? T.fmt(signupAct.date) : '';
-return wrap(otp.step === 'code' ? 'Entre ton code' : otp.intent === 'pay' ? 'Ton email pour ton abonnement' : d ? 'Préviens-moi avant le ' + d : 'Garde ton plan', `<div style="padding:0 16px 8px">${otp.step === 'email' ? `<div class="otpb">${otp.intent === 'pay' ? 'C’est l’adresse de ton espace Tribartist : ton abonnement y est rattaché. On t’envoie un code, puis tu passes au paiement.' : d ? `Un email 14 jours puis 3 jours avant le ${d} et avant les autres dates de dépôt de ton plan. Désinscription en un clic.` : 'Retrouve ton plan sur n’importe quel téléphone ou navigateur, sans le refaire.'}</div>` : ''}${gateForm()}</div>`);
-}
+if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'confirm') return confirmSheet(s, wrap);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
-if (s.kind === 'pw') {
-return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label>${pwField('npw', '', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72"')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
-}
 if (s.kind === 'sources') {
 return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16px">${sources.map((a, i) => `<a href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${a.verifiedOn || T.VERIFIED_ON}</small></span></a>`).join('')}</div>`);
 }
@@ -2132,7 +1930,6 @@ return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`,
 `<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div><div class="help" style="margin-top:2px">${esc(a.org)} · ${esc(orgWhat(a.org))}</div></div>
 ${sec('Montant', '', `${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">${esc(meaningOf(r))}${a.est && a.est.fixed ? '' : ' La commission décide du montant final.'}</div>` : ''}${r.estimate && r.estimate.text.replace(/\s/g, '') === String(a.amount).replace(/\s/g, '') ? `<div class="help">Source officielle <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>` : `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`}`)}
 ${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) + sec('Quand ça s’ouvre', '', `<div class="val">${esc(r.when)}</div>`) : ''}
-${r.missing.length && r.status !== 'no' ? sec('Ce qui te manque', '', `<ul class="miss">${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
 ${sec('Conditions à vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
 ${howSteps.length ? sec('Étapes', r.missing.length ? `${r.missing.length} chose${r.missing.length > 1 ? 's' : ''} à faire avant de déposer.` : 'Tu remplis les conditions qu’on peut vérifier : il reste à déposer.', `<ol class="hsteps howto">${howSteps.map((x) => `<li>${x}</li>`).join('')}</ol>`) : ''}
 ${r.status === 'no' || !a.pieces.length ? '' : sec('Justificatifs', '', `<ul class="pieces">${a.pieces.map((m) => `<li>${esc(m.replace(/^./, (c) => c.toUpperCase()))}</li>`).join('')}</ul>`)}
@@ -2144,19 +1941,53 @@ ${(() => { const txt = [a.name, a.amount, a.where, r.when].concat(r.missing, r.b
 }
 function render() {
 const sb0 = document.querySelector('.sheet .body'), keep = sb0 && sheet && sheet === render.last ? sb0.scrollTop : 0; render.last = sheet;
-const views = { home, s1, s2, s3, analyse, gate, login, privacy, res, chat: chatView, offers: offersHtml };
-let main = views[screen]();
+const views = { home, login, res, chat: chatView, offers: offersHtml, pay: payView };
+if (screen === 'chat' && !chat) screen = 'home';
+let main = (views[screen] || home)();
 const inl = toast && main.includes('<main class="page">');
 if (inl) main = main.replace('<main class="page">', `<main class="page"><div class="inltoast" role="status">✓ ${esc(toast)}</div>`);
-app.innerHTML = main + (sheet ? sheetHtml(sheet) : '') + (drawer ? drawerHtml() : '') + (toast && !inl && !sheet ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
-document.body.style.overflow = sheet || drawer ? 'hidden' : '';
+app.innerHTML = main + (sheet ? sheetHtml(sheet) : '') + (toast && !inl && !sheet ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
+document.body.style.overflow = sheet ? 'hidden' : '';
 document.body.style.background = screen === 'home' || screen === 'chat' ? '#fff' : '';
 if (keep && sheet) { const b = document.querySelector('.sheet .body'); if (b) b.scrollTop = keep; }
+if (screen === 'chat' && chat) saveChat();
+syncSheet();
 }
+window.addEventListener('popstate', (ev) => {
+if (skipPop) { skipPop = false; return; }
+popping = true;
+try { onPop(ev.state || { s: 'home', n: 0 }); } finally { popping = false; }
+});
+function onPop(st) {
+if (sheet) { sheet = null; render(); return; }
+if (screen === 'chat' && chat && (chat.phase === 'q' || chat.phase === 'abroad') && st.s === 'chat') return previousAnswer();
+if (st.s === 'chat') {
+const saved = loadChat();
+if (saved) return resumeChat(saved);
+const k = (st.q || 0) + 1;
+if ((st.n || 0) >= k) { setTimeout(() => history.go(-k)); return; }
+return go(account || p.done ? 'res' : 'home', { replace: true });
+}
+view = st.v || 'plan';
+if (st.s === 'offers') { sheet = null; reveal = null; screen = 'offers'; render(); window.scrollTo(0, 0); return; }
+if (st.s === 'pay' || (st.s === 'login' && account)) return go(account || p.done ? 'res' : 'home');
+go(st.s || 'home');
+}
+function boot() {
+const qs = new URLSearchParams(location.search);
 bootAids();
-render();
-openPlanFromLink();
-openFromPayment();
+if (qs.has('paid')) return openFromPayment();
+const g = qs.get('go'), dest = g === 'plan' || g === 'abonnement' ? g : qs.has('plan') ? 'plan' : '';
+if (dest) {
+if (account) { view = dest === 'abonnement' ? 'project' : 'plan'; return go('res', { replace: true }); }
+return requireLogin(dest, dest === 'abonnement' ? 'Connecte-toi pour gérer ton abonnement.' : 'Connecte-toi pour ouvrir ton plan.', true);
+}
+const c = loadChat();
+if (c) return resumeChat(c, true);
+if (account || p.done) { view = 'plan'; return go('res', { replace: true }); }
+go('home', { replace: true });
+}
+boot();
 </script>
 </body>
 </html>
