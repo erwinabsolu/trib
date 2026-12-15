@@ -615,7 +615,7 @@ const PERIODS = [[1, 'Mensuel', 'chaque mois'], [3, 'Trimestriel', 'tous les 3 m
 const periodOf = (m) => PERIODS.find((x) => x[0] === Number(m)) || PERIODS[2];
 const LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-let cfg = null, aidsState = 'loading', space = null;
+let cfg = null, aidsState = 'loading', priceState = 'loading', space = null;
 let offer = { months: 12, busy: '', err: '', from: '', compare: false, pending: '' };
 let pendingProject = null; // { name } : le prochain enregistrement crée un nouveau projet
 const ent = () => (account && account.ent) || { tier: 'free' };
@@ -628,18 +628,20 @@ const tierName = (t) => (TIERS.find((x) => x.id === t) || { name: '' }).name;
 const saving = (t, m) => { const a = priceOf(t, 1), c = priceOf(t, m); return a && c && m > 1 ? Math.round((1 - c / (a * m)) * 100) : 0; };
 const priceLine = () => { const c = priceOf('essentiel', 12); return c ? `Diagnostic gratuit. Abonnements dès ${eurc(Math.round(c / 12))} par mois en annuel.` : 'Diagnostic gratuit. Le plan complet est sur abonnement.'; };
 /* ---------- Aides : chargées depuis la base, jamais écrites dans le site ---------- */
+const aidsOnly = (d) => ({ aids: d.aids, verified_on: d.verified_on });
 function applyAids(d) { cfg = d; T.load(d.aids, d.verified_on); if (space && space.fiches) T.attach(space.fiches); aidsState = 'ok'; }
 async function bootAids() {
 let c = null;
 try { c = JSON.parse(localStorage.getItem('trib-aids') || 'null'); } catch (e) {}
-if (c && c.d && c.d.aids && Date.now() - c.at < 864e5) applyAids(c.d);
+if (c && c.d && c.d.aids && Date.now() - c.at < 864e5) applyAids(aidsOnly(c.d));
+priceState = 'loading';
 try {
 if (!sb) throw new Error('backend');
 const { data, error } = await sb.rpc('tribartist_aids_public');
 if (error || !data || !data.aids || !data.aids.length) throw new Error('aids');
-applyAids(data);
-try { localStorage.setItem('trib-aids', JSON.stringify({ at: Date.now(), d: data })); } catch (e) {}
-} catch (e) { if (aidsState !== 'ok') aidsState = 'error'; }
+applyAids(data); priceState = 'ok';
+try { localStorage.setItem('trib-aids', JSON.stringify({ at: Date.now(), d: aidsOnly(data) })); } catch (e) {}
+} catch (e) { priceState = 'error'; if (aidsState !== 'ok') aidsState = 'error'; }
 render();
 }
 function needAids(fn) {
@@ -648,7 +650,7 @@ if (aidsState === 'error') { aidsState = 'loading'; bootAids(); }
 flash('Chargement des aides…');
 const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); } else if (aidsState === 'error') { clearInterval(t); flash('Connexion impossible. Réessaie.'); } }, 150);
 }
-function retryAids() { aidsState = 'loading'; render(); bootAids(); }
+function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
 const blankProfile = () => ({ finance: ['enregistrement'], titres: 5, release: '', rang: 1, structure: 'none', months: 0, distrib: 'agg', members: [], experience: false, entourage: false, invest: false });
@@ -747,16 +749,16 @@ return `<section class="ofc${t.id === 'pro' ? ' hi' : ''}" aria-label="${t.name}
 ${t.id === 'expert' && noDates ? '<p class="ofwarn">Ton projet actuel n’a aucune condition liée au temps : aujourd’hui, Expert ne t’apporte rien de plus que Pro.</p>' : ''}${btn}</div>
 </section>`;
 }).join('');
-const days = cfg ? cfg.refund_days : 14;
+const priced = !!(cfg && cfg.offers && cfg.refund_days), days = priced ? cfg.refund_days : 0;
 const renew = new Date(); renew.setMonth(renew.getMonth() + m);
 const cmp = offer.compare ? `<div class="ofcmp"><table><thead><tr><th></th>${TIERS.map((t) => `<th>${t.name}</th>`).join('')}</tr></thead><tbody>${COMPARE.map(([l, a, b, c]) => `<tr><td>${l}</td>${[a, b, c].map((v) => `<td>${v ? CHECK : '<span class="ofno">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 return `<div class="chathead apphead"><button class="hbtn" aria-label="Retour" onclick="closeOffers()">${BACK}</button><span class="chattitle">Les offres</span><span style="width:40px"></span></div>
 <main class="page ofpage"><h1 class="oft">Finance ton EP, ta promo et ton clip sans rater une date.</h1><p class="ofs">Le diagnostic est gratuit. L’abonnement te donne le plan complet, les rappels et la surveillance de tes aides.</p>
-${line}${seg}${cards}
+${line}${priced ? seg + cards : `<div class="ofme warn"><b>${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles pour l’instant.'}</b> ${priceState === 'loading' ? '' : 'Vérifie ta connexion.'}</div>${priceState === 'loading' ? '' : '<button class="cta2" onclick="retryAids()">Réessayer</button>'}`}
 ${offer.err ? `<div class="err" role="alert" style="margin-top:12px">${esc(offer.err)}</div>` : ''}
 ${sub ? '<p class="ofgap">Une formule plus chère ou plus longue démarre tout de suite : Stripe t’affiche le montant exact avant de confirmer. Une formule moins chère ou plus courte démarre à la fin de la période déjà payée.</p>' : ''}
 <button class="link2" onclick="offer.compare=!offer.compare;render()">${offer.compare ? 'Masquer le comparatif' : 'Comparer les offres en détail'}</button>${cmp}
-<ul class="ofg"><li><b>Renouvellement automatique ${P[2]}, au même prix.</b> Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''} Tu résilies en ligne quand tu veux.</li><li><b>Remboursé pendant ${days} jours.</b> Un bouton dans ton espace, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>
+${priced ? `<ul class="ofg"><li><b>Renouvellement automatique ${P[2]}, au même prix.</b> Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''} Tu résilies en ligne quand tu veux.</li><li><b>Remboursé pendant ${days} jours.</b> Un bouton dans ton espace, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
 <p class="fine">${T.AIDS.length} aides officielles pour l’enregistrement, la promo et le clip. Règlements vérifiés le ${T.VERIFIED_ON}. <a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a></p></main>`;
 }
 const payMsg = (r) => ({ not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de remboursement est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
