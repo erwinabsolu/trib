@@ -292,9 +292,12 @@ sup a{font-size:11px;font-weight:700;text-decoration:none;background:#EEF2FF;col
 .ofc{background:#fff;border-radius:20px;margin-top:10px;border:2px solid transparent;box-shadow:0 1px 2px rgba(0,0,0,.06)}.ofc.hi{border-color:#0A0A0A}
 .ofh{display:flex;align-items:center;gap:10px;padding:18px 18px 4px;color:#0A0A0A}.ofh>span:first-child{flex:1;min-width:0}.ofh b{display:block;font-size:19px;font-weight:800;letter-spacing:-.2px}.ofh small{display:block;font-size:13px;color:#4B5563;margin-top:1px}
 .oftag{flex:none;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#0A0A0A;color:#fff;border-radius:999px;padding:4px 9px}
-.ofb{padding:0 18px 18px}.ofprice{display:flex;align-items:baseline;gap:6px;margin-top:6px}.ofprice b{font-size:34px;font-weight:800;letter-spacing:-1px}.ofprice span{font-size:15px;color:#4B5563}.ofpr{font-size:15px;line-height:1.45;color:#0A0A0A;font-weight:600;margin:14px 0 0}.ofeq{font-size:14px;color:#4B5563;margin:4px 0 0;line-height:1.4}.ofeq b{color:#0A0A0A}.ofwarn{background:#FEF3C7;color:#78350F;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4;margin:0 0 14px}.ofc{margin-top:12px}.ofpl{font-size:13px;font-weight:700;color:#4B5563;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 0}
+.ofb{padding:0 18px 18px}.ofprice{display:flex;align-items:baseline;gap:6px;margin-top:6px}.ofprice b{font-size:34px;font-weight:800;letter-spacing:-1px}.ofprice span{font-size:15px;color:#4B5563}.ofpr{font-size:15px;line-height:1.45;color:#0A0A0A;font-weight:600;margin:14px 0 0}.ofeq{font-size:14px;color:#4B5563;margin:4px 0 0;line-height:1.4}.ofeq b{color:#0A0A0A}.ofc{margin-top:12px}.ofpl{font-size:13px;font-weight:700;color:#4B5563;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 0}
 .ofl{list-style:none;margin:12px 0 18px;padding:0}.ofl li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:#1F2937;padding:5px 0}.ofl svg{flex:none;margin-top:3px;color:#15803D}
 .ofcur{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#15803D}
+.recap{display:flex;flex-direction:column;gap:2px;background:#F3F4F6;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:#1F2937}.recap b{font-size:13px;color:#4B5563;font-weight:700;margin-top:6px}.recap b:first-child{margin-top:0}
+.watchn{font-size:13px;color:#4B5563;margin:8px 0 0}
+.ofwhen{font-size:13px;color:#4B5563;margin:10px 2px 0;line-height:1.4}
 .ofcmp{overflow-x:auto;background:#fff;border-radius:16px;margin-top:4px}.ofcmp table{width:100%;border-collapse:collapse;font-size:13px}.ofcmp th{font-size:12px;font-weight:800;padding:12px 6px 8px;text-align:center}.ofcmp td{padding:9px 6px;border-top:1px solid #F3F4F6;text-align:center;color:#15803D}.ofcmp td:first-child{text-align:left;padding-left:14px;color:#1F2937;line-height:1.35}.ofno{color:#D1D5DB}
 .ofg{list-style:none;margin:18px 0 0;padding:16px 18px;background:#fff;border-radius:16px}.ofg li{font-size:14px;line-height:1.45;color:#4B5563;padding:7px 0}.ofg li+li{border-top:1px solid #F3F4F6}.ofg b{color:#0A0A0A}
 .watch{margin-top:12px;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.watch ul{list-style:none;margin:0;padding:0}.watch li{padding:9px 0;font-size:15px;line-height:1.4;color:#1F2937}.watch li+li{border-top:1px solid #F3F4F6}.watch li b{display:block}.watch li small{display:block;font-size:13px;color:#4B5563;margin-top:2px}.watch .crit{color:#B91C1C}
@@ -596,20 +599,17 @@ if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const TIER_RANK = { free: 0, essentiel: 1, pro: 2, expert: 3 };
+const TIER_RANK = { free: 0, essentiel: 1, pro: 2 };
 const TIERS = [
-{ id: 'essentiel', name: 'Essentiel', verb: 'Identifier et organiser', promise: 'Sache quoi demander, quand et à qui, et organise-toi.',
-points: ['Toutes tes aides : conditions, montants et sources officielles', 'Tes démarches dans l’ordre et la liste officielle des justificatifs', 'Un rappel 14 jours puis 3 jours avant chaque date de dépôt', 'La simulation de dates et les corrections importantes'] },
-{ id: 'pro', name: 'Pro', verb: 'Surveiller', promise: 'Tribartist surveille tes aides et te prévient quand elles changent.', plus: 'Tout Essentiel, et en plus :',
-points: ['Une alerte dès qu’une aide de ton plan rouvre ou publie une date', 'Une alerte quand une condition ou un montant est modifié', 'Une alerte quand une nouvelle aide correspond à ton projet'] },
-{ id: 'expert', name: 'Expert', verb: 'Anticiper', promise: 'Connais à l’avance le jour où tes conditions liées au temps seront remplies.', plus: 'Tout Pro, et en plus :',
-points: ['La date à laquelle ta structure aura l’ancienneté exigée par une aide', 'La dernière date de dépôt calculée sur ta date de sortie', 'La date à partir de laquelle une limite d’âge te ferme une aide', 'Un email 30 jours avant chacune de ces dates'] }
+{ id: 'essentiel', name: 'Essentiel', verb: 'Savoir et s’organiser', promise: 'Sache quoi demander, quand et à qui, et organise-toi.',
+points: ['Toutes tes aides : conditions, montants et sources officielles', 'Tes démarches dans l’ordre et la liste officielle des justificatifs', 'Toutes tes dates : dépôts, délais après ta sortie, ancienneté et limite d’âge', 'Un rappel 14 jours puis 3 jours avant chaque date de dépôt', 'La simulation de dates, les corrections importantes, plusieurs projets'] },
+{ id: 'pro', name: 'Pro', verb: 'Être prévenu', promise: 'Tribartist surveille tes aides et te prévient quand quelque chose change.', plus: 'Tout Essentiel, et en plus :',
+points: ['Un email dès qu’une aide de ton plan rouvre ou publie une date', 'Un email quand une condition ou un montant est modifié', 'Un email quand une nouvelle aide correspond à ton projet', 'Un email avant chaque date liée à ta situation : ancienneté atteinte, délai qui se termine, limite d’âge'] }
 ];
 const COMPARE = [
-['Diagnostic et montant potentiel', 1, 1, 1], ['Nom, conditions et source officielle de chaque aide', 1, 1, 1], ['Démarches dans l’ordre et justificatifs', 1, 1, 1],
-['Rappels avant chaque date de dépôt', 1, 1, 1], ['Simulation de dates de sortie et de tournage', 1, 1, 1], ['Corrections et changements importants', 1, 1, 1], ['Projets successifs', 1, 1, 1],
-['Alerte de réouverture, de nouvelle date ou de condition modifiée', 0, 1, 1], ['Alerte de nouvelle aide pour ton projet', 0, 1, 1],
-['Dates des conditions liées au temps, avec un email avant', 0, 0, 1]
+['Diagnostic et montant potentiel', 1, 1], ['Nom, conditions et source officielle de chaque aide', 1, 1], ['Démarches dans l’ordre et justificatifs officiels', 1, 1],
+['Dates de dépôt, délais, ancienneté et limite d’âge', 1, 1], ['Rappels avant chaque date de dépôt', 1, 1], ['Simulation de dates de sortie et de tournage', 1, 1], ['Corrections importantes', 1, 1], ['Projets successifs', 1, 1],
+['Email de réouverture, de nouvelle date, de condition ou de montant modifié', 0, 1], ['Email de nouvelle aide pour ton projet', 0, 1], ['Email avant les dates liées à ta situation', 0, 1]
 ];
 const PERIODS = [[1, 'Mensuel', 'chaque mois'], [3, 'Trimestriel', 'tous les 3 mois'], [12, 'Annuel', 'chaque année']];
 const periodOf = (m) => PERIODS.find((x) => x[0] === Number(m)) || PERIODS[2];
@@ -663,7 +663,15 @@ space = data;
 setAccount(Object.assign({}, account, { email: data.email, reminders: data.reminders, ent: data.ent, project: data.project || null }));
 T.attach(data.fiches || null);
 if (applyProfile && data.profile) { p = projectId ? Object.assign(blankProfile(), data.profile) : Object.assign(p, data.profile); save(); }
+resyncIfDue();
 return data;
+}
+let resynced = false;
+async function resyncIfDue() {
+const e = ent();
+if (resynced || e.source !== 'stripe' || !(e.status === 'past_due' || new Date(e.ends_at) <= new Date())) return;
+resynced = true;
+try { const d = await payCall({ action: 'sync' }); if (d.ok) { await loadSpace(account.project, false); render(); } } catch (err) {}
 }
 async function saveProject() {
 const np = pendingProject;
@@ -676,7 +684,8 @@ if (np) { pendingProject = null; track('project_new', curDiag()); if (space) spa
 return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
-function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy = ''; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; drawer = false; reveal = null; screen = 'offers'; render(); window.scrollTo(0, 0); track('offers_view', curDiag()); }
+function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy = ''; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; drawer = false; reveal = null; screen = 'offers'; render(); window.scrollTo(0, 0); track('offers_view', curDiag());
+if (account && !space) loadSpace(account.project, false).then(() => { if (screen === 'offers') render(); }).catch(() => {}); }
 function closeOffers() { go(p.done || account ? 'res' : 'home'); }
 const reasonOf = (r) => { const st = stateOf(r); return st === 'yes' ? 'D’après tes réponses, tu remplis les conditions que Tribartist peut vérifier.' : st === 'wait' ? 'Tu remplis les conditions vérifiables. L’organisme n’a pas encore publié ses prochaines dates.' : st === 'cond' ? 'Il te manque une condition : ' + low(T.toDo(r.missing[0]).replace(/ \(.*\)$/, '')) + '.' : st === 'info' ? 'Une réponse manque pour savoir si elle est pour toi.' : causeOf(r.blockers[0] || hardOf(r)[0] || 'Pas pour ce projet') + '.'; };
 function lockBox(title, items, from) {
@@ -725,43 +734,44 @@ return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`, `<div class="sec"><spa
 }
 /* ---------- Page des offres ---------- */
 function offersHtml() {
-const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free';
-let line = '', noDates = false;
+const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null;
+let line = '';
 if (p.done && T.AIDS.length) {
 const rs = T.run(p, new Date()), X = decide(rs), st = rs.map(stateOf), n = st.filter((x) => x !== 'no').length, b = X.best && stateOf(X.best) !== 'no' ? X.best : null;
 line = b ? `<div class="ofme"><b>${n} aide${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} pour ton projet.</b> La mieux placée : ${b.estimate ? nb(amountLine(b)) + ', ' : ''}si ta demande est acceptée.</div>`
 : X.d === 'info' ? `<div class="ofme warn"><b>Ton diagnostic n’est pas terminé.</b> Réponds d’abord à la question en attente : elle décide si une aide est pour toi.</div>`
 : `<div class="ofme warn"><b>Aucune aide n’est accessible pour ce projet aujourd’hui.</b> Un abonnement ne change pas ce résultat. Pro te prévient si une aide rouvre ou si une nouvelle correspond à ton projet.</div>`;
-noDates = !T.anticipate(p, new Date()).length && !(T.needsStructDate(p) && !p.structureDate);
 }
 const seg = `<div class="ofseg" role="radiogroup" aria-label="Facturation">${PERIODS.map(([k, l]) => `<button role="radio" aria-checked="${m === k}" class="${m === k ? 'on' : ''}" onclick="offer.months=${k};render()">${l}${k > 1 && saving('pro', k) ? `<small>-${saving('pro', k)} %</small>` : ''}</button>`).join('')}</div>`;
-const cards = TIERS.map((t) => {
-const c = priceOf(t.id, m), ready = tierReady(t.id), mine = sub && e.tier === t.id && Number(e.months) === m;
+const cards = TIERS.filter((t) => tierReady(t.id)).map((t) => {
+const c = priceOf(t.id, m), mine = sub && e.tier === t.id && Number(e.months) === m, planned = !!nx && nx.tier === t.id && Number(nx.months) === m;
 if (c === null || c === undefined) return '';
 const eco = saving(t.id, m);
-const btn = mine ? `<div class="ofcur">${CHECK} Ton abonnement actuel</div>` : !ready ? `<button class="cta" disabled style="opacity:.45">Bientôt disponible</button>`
-: `<button class="cta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${t.id}')">${offer.busy === t.id ? 'Un instant…' : sub ? 'Changer pour cette formule' : 'Choisir ' + t.name}${ARROW}</button>`;
+const when = sub && !mine && !planned ? `<p class="ofwhen">${c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite. Le temps déjà payé et non utilisé est déduit.' : `Démarre le ${dfr(e.ends_at)}, à la fin de la période déjà payée.`}</p>` : '';
+const btn = planned ? `<div class="ofcur">${CHECK} Prévu le ${dfr(e.ends_at)}</div>` : mine && !nx ? `<div class="ofcur">${CHECK} Ton abonnement actuel</div>`
+: `<button class="cta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${t.id}')">${offer.busy === t.id ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour cette formule' : 'Choisir ' + t.name}${ARROW}</button>`;
 return `<section class="ofc${t.id === 'pro' ? ' hi' : ''}" aria-label="${t.name}">
 <div class="ofh"><span><b>${t.name}</b><small>${t.verb}</small></span>${t.id === 'pro' ? '<i class="oftag">Recommandé</i>' : ''}</div>
 <div class="ofb"><div class="ofprice"><b>${eurc(Math.round(c / m))}</b><span>par mois</span></div>
 <p class="ofeq"><b>${eurc(c)} prélevés ${P[2]}.</b>${eco ? ` ${eco} % de moins qu’en mensuel.` : ''}</p>
 <p class="ofpr">${t.promise}</p>${t.plus ? `<p class="ofpl">${t.plus}</p>` : ''}<ul class="ofl">${t.points.map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul>
-${t.id === 'expert' && noDates ? '<p class="ofwarn">Ton projet actuel n’a aucune condition liée au temps : aujourd’hui, Expert ne t’apporte rien de plus que Pro.</p>' : ''}${btn}</div>
+${btn}${when}</div>
 </section>`;
 }).join('');
 const priced = !!(cfg && cfg.offers && cfg.refund_days), days = priced ? cfg.refund_days : 0;
 const renew = new Date(); renew.setMonth(renew.getMonth() + m);
-const cmp = offer.compare ? `<div class="ofcmp"><table><thead><tr><th></th>${TIERS.map((t) => `<th>${t.name}</th>`).join('')}</tr></thead><tbody>${COMPARE.map(([l, a, b, c]) => `<tr><td>${l}</td>${[a, b, c].map((v) => `<td>${v ? CHECK : '<span class="ofno">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+const shown = TIERS.filter((t) => tierReady(t.id));
+const cmp = offer.compare ? `<div class="ofcmp"><table><thead><tr><th></th>${shown.map((t) => `<th>${t.name}</th>`).join('')}</tr></thead><tbody>${COMPARE.map((r) => `<tr><td>${r[0]}</td>${shown.map((t) => `<td>${r[TIER_RANK[t.id]] ? CHECK : '<span class="ofno">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 return `<div class="chathead apphead"><button class="hbtn" aria-label="Retour" onclick="closeOffers()">${BACK}</button><span class="chattitle">Les offres</span><span style="width:40px"></span></div>
-<main class="page ofpage"><h1 class="oft">Finance ton EP, ta promo et ton clip sans rater une date.</h1><p class="ofs">Le diagnostic est gratuit. L’abonnement te donne le plan complet, les rappels et la surveillance de tes aides.</p>
+<main class="page ofpage"><h1 class="oft">Finance ton EP, ta promo et ton clip sans rater une date.</h1><p class="ofs">Le diagnostic est gratuit. L’abonnement te donne le plan complet, les rappels et, avec Pro, les alertes.</p>
 ${line}${priced ? seg + cards : `<div class="ofme warn"><b>${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles pour l’instant.'}</b> ${priceState === 'loading' ? '' : 'Vérifie ta connexion.'}</div>${priceState === 'loading' ? '' : '<button class="cta2" onclick="retryAids()">Réessayer</button>'}`}
 ${offer.err ? `<div class="err" role="alert" style="margin-top:12px">${esc(offer.err)}</div>` : ''}
-${sub ? '<p class="ofgap">Une formule plus chère ou plus longue démarre tout de suite : Stripe t’affiche le montant exact avant de confirmer. Une formule moins chère ou plus courte démarre à la fin de la période déjà payée.</p>' : ''}
-<button class="link2" onclick="offer.compare=!offer.compare;render()">${offer.compare ? 'Masquer le comparatif' : 'Comparer les offres en détail'}</button>${cmp}
-${priced ? `<ul class="ofg"><li><b>Renouvellement automatique ${P[2]}, au même prix.</b> Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''} Tu résilies en ligne quand tu veux.</li><li><b>Remboursé pendant ${days} jours.</b> Un bouton dans ton espace, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
-<p class="fine">${T.AIDS.length} aides officielles pour l’enregistrement, la promo et le clip. Règlements vérifiés le ${T.VERIFIED_ON}. <a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a></p></main>`;
+${sub ? `<p class="ofgap">${nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}. ` : ''}Stripe t’affiche le montant exact avant toute confirmation.</p>` : ''}
+${priced ? `<button class="link2" onclick="offer.compare=!offer.compare;render()">${offer.compare ? 'Masquer le comparatif' : 'Comparer les offres en détail'}</button>${cmp}
+<ul class="ofg"><li><b>${m === 1 ? 'Sans durée d’engagement.' : `Conclu pour ${m === 3 ? 'trois mois' : 'un an'}, renouvelé automatiquement.`}</b> Prélèvement ${P[2]}, au même prix. Prochain prélèvement le ${dfr(renew)}.${m > 1 ? ' On te prévient par email avant.' : ''}</li><li><b>Résiliation en ligne à tout moment.</b> Bouton « Résilier mon abonnement » dans « Mon projet ». Tu gardes ton accès jusqu’à la fin de la période payée.</li><li><b>${days} jours pour renoncer.</b> Bouton « Renoncer au contrat » dans « Mon projet » : tu es remboursé en totalité, sans justification.</li><li><b>Paiement sécurisé par Stripe.</b> Prix toutes taxes comprises, aucun frais ajouté.</li><li><b>Tribartist ne garantit pas l’obtention d’une aide</b> et ne remplace pas les organismes. On te dit si tu peux demander : la commission de chaque organisme décide.</li></ul>` : ''}
+<p class="fine">${T.AIDS.length} aides officielles pour l’enregistrement, la promo et le clip. Règlements vérifiés le ${T.VERIFIED_ON}. <a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a> · <button type="button" class="link" onclick="openCancel()">Résilier mon abonnement</button></p></main>`;
 }
-const payMsg = (r) => ({ not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de remboursement est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
+const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
 async function payCall(body) {
 const { data, error } = await sb.functions.invoke('tribartist-offres', { body: Object.assign({ token: account.token, origin: location.origin }, body) });
 if (error) throw error;
@@ -774,6 +784,7 @@ offer.busy = tier; offer.err = ''; render();
 try {
 const d = await payCall({ action: has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout', tier, months: offer.months });
 if (d.url) { track('checkout_start', curDiag()); location.href = d.url; return; }
+if (d.ok && d.kept) { await loadSpace(account.project, false); offer.busy = ''; render(); return flash('Changement annulé : tu gardes ta formule'); }
 offer.err = payMsg(d.reason);
 } catch (e) { offer.err = payMsg(''); }
 offer.busy = ''; render();
@@ -798,33 +809,49 @@ const e = ent();
 if (!account) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Voir les offres', sub: priceLine(), onclick: "openOffers('menu')" })}</div>`;
 if (e.tier === 'free') return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Diagnostic gratuit', sub: 'Le plan, les fiches et les rappels sont réservés aux abonnés.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
 if (e.legacy) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Accès conservé', sub: 'Ton plan et tes rappels restent ouverts, comme avant. Les alertes et les nouveaux projets sont dans les offres.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
-const stripe = e.source === 'stripe', can = stripe && e.refundable_until && new Date(e.refundable_until) > new Date(), P = periodOf(e.months);
+const stripe = e.source === 'stripe', can = stripe && e.refundable_until && new Date(e.refundable_until) > new Date(), P = periodOf(e.months), nx = stripe && !e.cancel ? e.next : null, NP = nx ? periodOf(nx.months) : P;
+const due = e.status === 'past_due';
 return `<div class="igh">Abonnement</div><div class="ig">
-${cell({ title: 'Offre', value: `${tierName(e.tier)} · ${P[1].toLowerCase()}` })}
-${cell({ title: e.cancel || !stripe ? 'Se termine le' : 'Prochain prélèvement le', sub: e.cancel ? 'Résiliation enregistrée : aucun prélèvement à cette date.' : stripe ? `${e.amount ? eurc(e.amount) + ' ' : ''}${P[2]}, au même prix.${Number(e.months) > 1 ? ' On te prévient par email avant.' : ''}` : 'Accès offert, sans renouvellement.', value: dfr(e.ends_at) })}
+${cell({ title: 'Offre', sub: nx ? `Tu passes à ${tierName(nx.tier)} ${NP[1].toLowerCase()} le ${dfr(e.ends_at)}.` : '', value: `${tierName(e.tier)} · ${P[1].toLowerCase()}` })}
+${due ? cell({ title: 'Prélèvement refusé', sub: 'Ta banque est relancée automatiquement. Mets ta carte à jour pour garder ton accès.', value: 'Mettre à jour', danger: true, onclick: "subAct('portal')" })
+: cell({ title: e.cancel || !stripe ? 'Se termine le' : 'Prochain prélèvement le', sub: e.cancel ? 'Résiliation enregistrée : aucun prélèvement à cette date.' : stripe ? `${(nx ? nx.amount : e.amount) ? eurc(nx ? nx.amount : e.amount) + ' ' : ''}${NP[2]}${nx ? '' : ', au même prix'}.${Number(nx ? nx.months : e.months) > 1 ? ' On te prévient par email avant.' : ''}` : 'Accès offert, sans renouvellement.', value: dfr(e.ends_at) })}
 ${cell({ title: 'Changer d’offre ou de fréquence', onclick: "openOffers('menu')" })}
 ${stripe ? cell({ title: 'Factures et moyen de paiement', onclick: "subAct('portal')" }) : ''}
-${can ? cell({ title: 'Me faire rembourser', sub: `Remboursement intégral jusqu’au ${dfr(e.refundable_until)}.`, onclick: "askSub('refund')" }) : ''}
-${stripe ? (e.cancel ? cell({ title: 'Annuler la résiliation', onclick: "subAct('resume')" }) : cell({ title: 'Résilier', danger: true, onclick: "askSub('cancel')" })) : ''}
+${can ? cell({ title: 'Renoncer au contrat', sub: `Droit de rétractation jusqu’au ${dfr(new Date(new Date(e.refundable_until).getTime() - 1000))} inclus. Remboursement intégral.`, onclick: "askSub('refund')" }) : ''}
+${stripe ? (e.cancel ? cell({ title: 'Annuler la résiliation', onclick: "subAct('resume')" }) : cell({ title: 'Résilier mon abonnement', danger: true, onclick: "askSub('cancel')" })) : ''}
 </div>`;
+}
+async function openCancel() {
+if (!account) { flash('Connecte-toi pour résilier ton abonnement'); return go('login'); }
+try { await loadSpace(account.project, false); } catch (err) {}
+const e = ent(), can = e.source === 'stripe' && !e.cancel && !e.legacy && e.tier !== 'free';
+go('res'); view = 'project'; sheet = can ? { kind: 'confirm', act: 'cancel', busy: false, err: '' } : null; render();
+if (!can) flash(e.cancel ? 'Ta résiliation est déjà enregistrée' : 'Aucun abonnement à résilier');
 }
 function askSub(kind) { sheet = { kind: 'confirm', act: kind, busy: false, err: '' }; render(); }
 function confirmSheet(s, wrap) {
-const e = ent(), t = s.act === 'refund'
-? ['Te faire rembourser', `Tu es remboursé de la totalité${e.amount ? ' (' + eurc(e.amount) + ')' : ''} sur ton moyen de paiement, et ton abonnement s’arrête tout de suite. Ton diagnostic reste gratuit.`, 'Confirmer le remboursement']
-: ['Résilier ton abonnement', `Ton abonnement ne sera pas renouvelé. Tu gardes ton accès jusqu’au ${dfr(e.ends_at)}. Aucun autre prélèvement.`, 'Confirmer la résiliation'];
-return wrap(t[0], `<div style="padding:16px"><p class="help" style="font-size:16px;color:#1F2937">${t[1]}</p>${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" ${s.busy ? 'disabled' : ''} onclick="subAct('${s.act}')">${s.busy ? 'Un instant…' : t[2]}${ARROW}</button>`);
+const e = ent(), P = periodOf(e.months), what = `Abonnement Tribartist ${tierName(e.tier)} ${P[1].toLowerCase()}`, err = s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : '';
+if (s.act === 'refund') return wrap('Renoncer au contrat', `<form id="wdf" class="form" style="padding:16px" onsubmit="event.preventDefault();subAct('refund')">
+<p class="help" style="font-size:16px;color:#1F2937">Tu te rétractes de ton contrat. Tu es remboursé de la totalité${e.amount ? ' (' + eurc(e.amount) + ')' : ''} sur ton moyen de paiement et ton abonnement s’arrête tout de suite. Ton diagnostic reste gratuit.</p>
+<div class="recap"><b>Contrat concerné</b><span>${what}, conclu le ${dfr(e.started_at)}</span><span>Compte : ${esc(account.email)}</span></div>
+<label for="wdn">Ton nom et ton prénom</label><input id="wdn" name="name" class="field" maxlength="120" required autocomplete="name" value="${esc(s.name || '')}" oninput="sheet.name=this.value">
+<label for="wde">Adresse pour l’accusé de réception</label><input id="wde" name="ack" type="email" class="field" required autocomplete="email" value="${esc(s.ack === undefined ? account.email : s.ack)}" oninput="sheet.ack=this.value">${err}</form>`,
+`<button class="cta" ${s.busy ? 'disabled' : ''} onclick="document.getElementById('wdf').requestSubmit()">${s.busy ? 'Un instant…' : 'Confirmer la rétractation'}${ARROW}</button>`);
+return wrap('Résilier ton abonnement', `<div style="padding:16px"><div class="recap"><b>Contrat à résilier</b><span>${what}</span><span>Compte : ${esc(account.email)}</span><b>Date de fin</b><span>${dfr(e.ends_at)}</span></div>
+<p class="help" style="font-size:16px;color:#1F2937">Ton abonnement ne sera pas renouvelé. Tu gardes ton accès jusqu’à cette date. Aucun autre prélèvement. Tu reçois une confirmation par email.</p>${err}</div>`,
+`<button class="cta" ${s.busy ? 'disabled' : ''} onclick="subAct('cancel')">${s.busy ? 'Un instant…' : 'Notifier ma résiliation'}${ARROW}</button>`);
 }
 async function subAct(act) {
+const form = act === 'refund' && sheet && sheet.kind === 'confirm' ? { name: (sheet.name || '').trim(), ack_email: (sheet.ack === undefined ? account.email : sheet.ack).trim() } : {};
 if (sheet && sheet.kind === 'confirm') { sheet.busy = true; sheet.err = ''; render(); }
 try {
-const d = await payCall({ action: act });
+const d = await payCall(Object.assign({ action: act }, form));
 if (d.url) { track('sub_manage', curDiag()); location.href = d.url; return; }
 if (!d.ok) { if (sheet && sheet.kind === 'confirm') { sheet.busy = false; sheet.err = payMsg(d.reason); return render(); } return flash(payMsg(d.reason)); }
 if (act === 'cancel') track('sub_cancel', curDiag()); if (act === 'refund') track('sub_refund', curDiag());
 await loadSpace(account.project, false);
 sheet = null; render();
-flash(act === 'refund' ? 'Remboursement lancé. Ton abonnement est arrêté.' : act === 'cancel' ? 'Résiliation enregistrée' : 'Abonnement maintenu');
+flash(act === 'refund' ? 'Rétractation enregistrée. Tu es remboursé et tu reçois un accusé de réception.' : act === 'cancel' ? 'Résiliation enregistrée. Tu reçois une confirmation par email.' : 'Abonnement maintenu');
 } catch (e) { if (sheet && sheet.kind === 'confirm') { sheet.busy = false; sheet.err = payMsg(''); render(); } else flash(payMsg('')); }
 }
 function projectCells() {
@@ -853,7 +880,7 @@ sheet.err = 'Pas enregistré. Réessaie.'; return render();
 }
 pendingProject = { name }; sheet = null; startChat();
 }
-/* ---------- Pro : alertes de changement. Expert : dates des conditions liées au temps. ---------- */
+/* ---------- Dates liées à la situation de l'artiste (tous les abonnés). Pro : alertes et emails avant ces dates. ---------- */
 const CHANGE_K = { correction: 'Correction', date: 'Nouvelle date', condition: 'Condition modifiée', reouverture: 'Réouverture', fermeture: 'Fermeture', nouvelle: 'Nouvelle aide' };
 function watchData() {
 const mine = new Set(results.map((r) => r.aid.id));
@@ -873,17 +900,14 @@ return `<li><b>Dépôt au plus tard le ${d}</b><small>${n} se dépose au moins 3
 }
 function watchBlocks() {
 if (!has('essentiel')) return '';
-const W = watchData(), pro = has('pro'), exp = has('expert');
+const W = watchData(), pro = has('pro'), s = (n) => n > 1 ? 's' : '';
 const ch = W.changes.length ? `<div class="watch"><div class="lbl">Mises à jour de tes aides</div><ul>${W.changes.map((c) => { const r = aidOf(c.aid); return `<li><b${c.critical ? ' class="crit"' : ''}>${CHANGE_K[c.kind] || 'Mise à jour'}${r ? ' : ' + aidName(r) : ''}</b><small>${esc(c.summary)} · ${new Date(c.at).toLocaleDateString('fr-FR')}</small></li>`; }).join('')}</ul></div>` : '';
-const lock = (tier, title, what) => tierReady(tier) ? `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>${title}</b><small>${what} Avec l’offre ${tierName(tier)}.</small></span>${CHEV}</button>` : '';
-const s = (n) => n > 1 ? 's' : '';
-let sv = '', an = '';
-if (pro) sv = `<div class="watch"><div class="lbl">Surveillance</div><ul>${W.closed.length ? `<li><b>${W.closed.length} aide${s(W.closed.length)} fermée${s(W.closed.length)} sous surveillance</b><small>${W.closed.map(aidName).join(', ')}. Tu reçois un email dès la réouverture ou la publication d’une date.</small></li>` : ''}<li><b>Tes aides sont suivies</b><small>Tu reçois un email si une date, une condition ou un montant change, ou si une nouvelle aide correspond à ton projet.</small></li></ul></div>`;
-else if (W.live.length || W.closed.length) sv = lock('pro', 'Alertes de changement', W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : 'Sois prévenu si une date, une condition ou un montant change.');
 const rows = W.ants.map(antLine).join('') + (W.needDate ? `<li><b>Date de création de ta structure</b><small>Une aide de ton plan exige une ancienneté. Indique la date exacte pour connaître le jour où la condition sera remplie.</small><button class="link" style="margin-top:6px" onclick="editField('structureDate')">Indiquer la date</button></li>` : '');
-if (exp) an = `<div class="watch"><div class="lbl">Dates à venir</div><ul>${rows || '<li><b>Aucune date à venir pour ce projet</b><small>Aucune de tes aides n’a aujourd’hui de condition liée au temps.</small></li>'}</ul></div>`;
-else if (pro && rows) an = lock('expert', 'Dates à venir', 'Connais le jour où tes conditions liées au temps seront remplies, avec un email avant.');
-return ch + sv + an;
+const an = rows ? `<div class="watch"><div class="lbl">Dates à venir</div><ul>${rows}</ul>${pro && W.ants.length ? '<p class="watchn">Tu reçois un email 30 jours avant chacune de ces dates.</p>' : ''}</div>` : '';
+let sv = '';
+if (pro) sv = `<div class="watch"><div class="lbl">Surveillance</div><ul>${W.closed.length ? `<li><b>${W.closed.length} aide${s(W.closed.length)} fermée${s(W.closed.length)} sous surveillance</b><small>${W.closed.map(aidName).join(', ')}. Tu reçois un email dès la réouverture ou la publication d’une date.</small></li>` : ''}<li><b>Tes aides sont suivies</b><small>Tu reçois un email si une date, une condition ou un montant change, ou si une nouvelle aide correspond à ton projet.</small></li></ul></div>`;
+else if (tierReady('pro') && (W.live.length || W.closed.length)) sv = `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>Être prévenu par email</b><small>${W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : W.ants.length ? 'Sois prévenu si une aide change, et avant chacune de tes dates à venir.' : 'Sois prévenu si une date, une condition ou un montant change.'} Avec l’offre Pro.</small></span>${CHEV}</button>`;
+return ch + an + sv;
 }
 </script>
 <script>
