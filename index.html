@@ -77,7 +77,7 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.15
 .sheet .ft{padding:14px 16px 20px;border-top:1px solid #E5E7EB}
 .sheet ul{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.55;color:#1F2937}
 .val{font-size:16px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0A0A0A;color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:20}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px;background:#0A0A0A;color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:20}
 .toast i{width:22px;height:22px;border-radius:999px;background:#22C55E;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
 .guide{margin:24px 16px 0;padding:16px;border-radius:14px;background:#fff;border:1px solid #E5E7EB;display:flex;flex-direction:column;gap:6px;text-decoration:none}
 .guide b{font-size:16px}
@@ -146,7 +146,13 @@ footer{padding:24px 16px 32px}
 .link2{display:block;width:100%;margin-top:8px;background:none;border:0;font:inherit;font-size:16px;font-weight:600;color:#0A0A0A;padding:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.link2.left{text-align:left;padding:8px 4px}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #E5E7EB;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;font:inherit;font-size:12px;font-weight:600;color:#4B5563;padding:6px 0;min-height:48px;cursor:pointer}.tab.on{color:#0A0A0A}.tab.on svg{stroke-width:2.4}
 .rvnav{display:flex;justify-content:space-between;align-items:center}.rvbig.rvsm{font-size:32px;line-height:1.15;letter-spacing:-.5px}
-.sheet .sec>.pill{display:inline-block;width:auto;align-self:flex-start}.hscope{font-size:13.5px;line-height:1.5;color:#4B5563;margin:-6px 0 18px;max-width:330px}.howto{font-size:15px}.howto li{margin:6px 0}.howto small.tp{font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;white-space:nowrap}.rq{font-size:14.5px;line-height:1.5;color:#4B5563;max-width:320px;transition:opacity .3s;min-height:66px}
+.sheet .sec>.pill{display:inline-block;width:auto;align-self:flex-start}.msg.bot .bub{color:#4B5563}.msg.bot.qact .bub{font-size:20px;line-height:1.35;font-weight:700;color:#0A0A0A}.composer.cdisc{padding-top:8px}
+.p0why{display:block;margin-top:10px;font-size:15px;line-height:1.45;color:#374151;background:#F3F4F6;border-radius:10px;padding:10px 12px}
+.howto li{margin:10px 0}.howto li b{display:block;font-size:16px;font-weight:700;color:#0A0A0A}.howto li small{display:block;font-size:14px;line-height:1.45;color:#4B5563;margin-top:2px}
+.miss{list-style:none;padding:0;margin:6px 0 0}.miss li{position:relative;padding-left:24px;margin:6px 0;font-size:15px;line-height:1.4}.miss li:before{content:"✗";position:absolute;left:2px;color:#B91C1C;font-weight:800}
+.dues{list-style:none;padding:0;margin:6px 0 0}.dues li{font-size:15px;line-height:1.45;margin:6px 0;padding-left:12px;border-left:3px solid #B45309}.dues li:first-child{font-weight:700}
+.pieces li{margin:5px 0;font-size:15px;line-height:1.4}
+.inltoast{background:#DCFCE7;color:#14532D;font-size:15px;font-weight:600;border-radius:12px;padding:10px 14px;margin:4px 0 12px}.howto li small{background:none;padding:0;margin:2px 0 0;border-radius:0;font-weight:400;font-size:14px;color:#4B5563;white-space:normal}.howto li small.tp{display:inline-block;background:#FEF3C7;color:#78350F;font-weight:600;font-size:12px;padding:1px 6px;border-radius:6px}.hscope{font-size:13.5px;line-height:1.5;color:#4B5563;margin:-6px 0 18px;max-width:330px}.howto{font-size:15px}.howto li{margin:6px 0}.howto small.tp{font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;white-space:nowrap}.rq{font-size:14.5px;line-height:1.5;color:#4B5563;max-width:320px;transition:opacity .3s;min-height:66px}
 .rq small{display:block;margin-top:4px;font-size:12.5px;color:#6B7280}
 .sugs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sugs::-webkit-scrollbar{display:none}
@@ -813,7 +819,7 @@ const FLOW = [
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Plusieurs choix possibles.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
 { id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
 { id: 'budget', q: 'Ton budget pour ce que tu veux financer, à peu près ? Ça sert à calculer combien tu peux toucher.', opts: BUDGET_OPTS },
-{ id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3 ou 4'], [5, '5 à 9'], [10, '10 ou plus']] },
+{ id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3'], [4, '4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Ta date de sortie, même approximative ?', month: true },
 { id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
 { id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Pas encore']] },
@@ -828,6 +834,7 @@ const EXTRA = [
 { id: 'entourage', q: 'Un pro peut te recommander ? Manager, éditeur, tourneur, salle ou dispositif d’accompagnement.', opts: [[true, 'Oui'], [false, 'Non']] },
 { id: 'invest', q: 'Ta structure a investi au moins 30 000 € en production l’an dernier (ou 50 000 € sur 3 ans) ?', opts: [[true, 'Oui'], [false, 'Non']] }
 ];
+const run0 = T.run; T.run = (pp, t) => run0(pp, t).map((r) => { const l = pp.titresLabel; if (!l || l === String(pp.titres)) return r; const fx = (m) => m.replace(/tu en as \d+\)/, `tu en as ${l})`); return Object.assign(r, { missing: r.missing.map(fx), blockers: r.blockers.map(fx) }); });
 const ALLQ = FLOW.concat(EXTRA, [['enregistrement', 'l’enregistrement'], ['clip', 'le clip'], ['promo', 'la promo']].map(([k, l]) => ({ id: 'bud_' + k, q: `Ton budget pour ${l}, à peu près ?`, opts: BUDGET_OPTS })));
 Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
 let chat = null;
@@ -879,12 +886,12 @@ track('preview_view');
 const rs = T.run(p, new Date());
 const reg = (T.REGIONS.find(([v]) => v === p.region) || [, ''])[1];
 const orgs = [...new Set(rs.map((r) => r.aid.org))];
-return `Il existe <b>${rs.length} aide${rs.length > 1 ? 's' : ''} officielle${rs.length > 1 ? 's' : ''}</b> pour ton projet${reg ? ' en ' + esc(reg) : ''}, chez ${esc(orgs.join(', ').replace(/, ([^,]*)$/, ' et $1'))}.<br><br>Voyons lesquelles sont pour toi. Encore ${left} question${left > 1 ? 's' : ''}.`;
+return `<b>${rs.length} aide${rs.length > 1 ? 's' : ''} officielle${rs.length > 1 ? 's' : ''}</b> existe${rs.length > 1 ? 'nt' : ''} pour ce type de projet${reg ? ' en ' + esc(reg) : ''}, chez ${esc(orgs.join(', ').replace(/, ([^,]*)$/, ' et $1'))}. Rien n’est encore vérifié pour toi.<br><br>Voyons lesquelles sont pour toi. Encore ${left} question${left > 1 ? 's' : ''}.`;
 }
 function answer(k) {
 const f = FLOW[chat.step], [v, label] = f.opts[k];
 if (f.id === 'region' && v === 'abroad') { meSay(label); chat.phase = 'abroad'; chat.step = -1; return botSay(`Tribartist analyse seulement des aides françaises, et je ne sais pas vérifier leurs conditions pour un artiste basé hors de France. Je préfère te le dire que de te donner un faux plan. Les ${T.AIDS.length} règlements officiels sont accessibles ci-dessous si tu veux les lire toi-même.`); }
-p[f.id] = v; meSay(label); save(); chat.step_done = chat.step; nextQ();
+p[f.id] = v; if (f.id === 'titres') p.titresLabel = label; meSay(label); save(); chat.step_done = chat.step; nextQ();
 }
 function toggleSel(k) { chat.sel = chat.sel.includes(k) ? chat.sel.filter((x) => x !== k) : chat.sel.concat(k); render(); }
 function validateMulti(none) {
@@ -946,19 +953,19 @@ const an = chat.qrAnim === chat.step ? ' still' : (chat.qrAnim = chat.step, '');
 if (f.shoot) return `<div class="qr${an}"><input id="sh" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerShoot(document.getElementById('sh').value)">Valider</button><button class="chip" onclick="answerShoot('done')">Déjà tourné</button><button class="chip" onclick="answerShoot('')">Pas encore de date</button></div>`;
 if (f.date) return `<div class="qr${an}"><input id="bd" class="field" type="date" min="1926-01-01" max="${todayIso()}" style="flex:1 1 100%"><button class="chip on" onclick="answerDate(document.getElementById('bd').value)">Valider</button></div>`;
 if (f.month) return `<div class="qr${an}"><input id="mo" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
-if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}<button class="chip on" ${chat.sel.length ? '' : 'disabled style="opacity:.35"'} onclick="validateMulti(false)">Valider</button></div>`;
+if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}${chat.sel.length ? '<button class="chip on" onclick="validateMulti(false)">Valider</button>' : ''}</div>`;
 return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip" onclick="answer(${k})">${l}</button>`).join('')}</div>`;
 }
 function chatView() {
-const bot = (inner) => `<div class="msg bot"><div class="bub">${inner}</div></div>`;
+const bot = (inner) => `<div class="msg bot"><div class="bub">${inner}</div></div>`, botQ = (inner) => `<div class="msg bot qact"><div class="bub">${inner}</div></div>`;
 return `<div class="gpt">
 <div class="chathead"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Tribartist <span class="model">Aides EP</span></span><span style="width:40px"></span></div>
 <div class="thread">
-${chat.log.map((m) => m.from === 'me' ? `<div class="msg me"><div class="bub">${m.html}</div></div>` : bot(m.live ? liveAnalysis() : m.words ? esc(m.words.slice(0, m.shown).join(' ')) + '<span class="cursor"></span>' : m.html)).join('')}
+${chat.log.map((m, k) => m.from === 'me' ? `<div class="msg me"><div class="bub">${m.html}</div></div>` : (k === chat.log.length - 1 && chat.phase === 'q' && !m.words ? botQ : bot)(m.live ? liveAnalysis() : m.words ? esc(m.words.slice(0, m.shown).join(' ')) + '<span class="cursor"></span>' : m.html)).join('')}
 ${chat.typing ? bot('<span class="pulse"></span>') : ''}
 ${chatControls()}
 </div>
-<div class="composer"><div class="box"><span class="fake">${chat.phase === 'q' ? 'Choisis une réponse au-dessus' : chat.phase === 'gate' ? 'Laisse ton email au-dessus' : chat.phase === 'abroad' ? 'Aides françaises uniquement' : chat.phase === 'done' ? 'Regarde ta boîte mail' : 'Analyse en cours…'}</span><button class="send" disabled aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><p class="disc">Tribartist s’appuie uniquement sur les règlements officiels. Vérifie toujours avant de déposer.</p></div>
+<div class="composer cdisc"><p class="disc">Tribartist s’appuie uniquement sur les règlements officiels. Vérifie toujours avant de déposer.</p></div>
 </div>`;
 }
 /* ---------- Analyse : chaque ligne = une vraie vérification ---------- */
@@ -1028,14 +1035,11 @@ i.focus();
 }
 function gateForm() {
 return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
-<div class="lab">Crée ton espace</div>
-<div class="help">Montants, dates de dépôt, pièces à fournir et sources officielles. On te prévient avant chaque date limite.</div>
 <label for="em">Email</label>
 <input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
-<div class="help" style="margin-top:-6px">Pour retrouver ton plan et recevoir tes rappels avant les dates de dépôt de ton plan. Rien d’autre.</div>
 <label for="pw">Mot de passe</label>
 ${pwField('pw', 'password', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72" required')}
-<label class="ck"><input type="checkbox" name="consent" required><span>J'accepte que Tribartist garde mes réponses et m'envoie mes alertes subventions par email. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></span></label>
+<label class="ck"><input type="checkbox" name="consent" required><span>J’accepte que Tribartist garde mes réponses et m’envoie mes rappels par email. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></span></label>
 ${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
 <button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Création…' : 'Créer mon espace'}${ARROW}</button>
 </form>`;
@@ -1100,7 +1104,7 @@ async function saveEdit() {
 const { id, val } = sheet;
 if (id === 'finance' && !val.length) return;
 if (id === 'birth' && !validBirth(val)) { flash('Entre une date de naissance valide'); return; }
-p[id] = val;
+p[id] = val; if (id === 'titres') p.titresLabel = '';
 if (!T.DEPTS[p.region]) p.dept = '';
 if (id === 'region' && T.DEPTS[p.region] && !T.DEPTS[p.region].some(([v]) => v === p.dept)) p.dept = 'autre';
 if (p.structure === 'none') { p.months = 0; p.invest = false; }
@@ -1355,7 +1359,7 @@ let reveal = null, revealTimer = null;
 function revealNext() {
 clearTimeout(revealTimer);
 if (!reveal) return;
-if (reveal.step >= 2) { reveal = null; render(); window.scrollTo(0, 0); return; }
+if (reveal.step >= revealCards().length - 1) { reveal = null; render(); window.scrollTo(0, 0); return; }
 reveal.step++; render();
 }
 const euro = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
@@ -1377,36 +1381,39 @@ return { pre: Math.round(e.lo) < Math.round(e.hi) ? 'jusqu’à ' : '', val: eur
 }
 /* Révélation, dans l'ordre de la règle : ce qu'il désire, pourquoi y croire, ce que l'inscription lui apporte. */
 function revealCards() {
-const today = new Date(), rs = T.run(p, today), F = focusOf(rs), s = (n) => n > 1 ? 's' : '';
-const low = (t) => t.replace(/^./, (x) => x.toLowerCase());
-const a = amountOf(F.r), big = `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}`;
-let c1, c2, c3;
-if (F.kind === 'aid') {
-const sh = T.share(F.r.aid, p), more = F.open.length - 1;
-c1 = { k: DIAG_K[F.d], big: F.r.estimate ? big : `<span style="font-size:40px;letter-spacing:-.8px;line-height:1.1;display:block">${esc(amountText(F.r) || F.r.aid.org + ' · ' + (SHORT[F.r.aid.id] || F.r.aid.name))}</span>`, t: `${F.r.estimate || amountText(F.r) ? `avec ${esc(F.r.aid.org)} · ${SHORT[F.r.aid.id] || esc(F.r.aid.name)}. ` : 'Pas possible pour la session en cours. '}${F.r.estimate ? meaningOf(F.r) : ''}${sh && F.r.aid.est.fixed ? ' C’est ' + sh + '.' : ''}` };
-} else if (F.kind === 'whatif') {
-const n = F.w.recovered.length;
-c1 = { k: 'Ce que tu peux récupérer', big, t: `${F.w.field === 'release' ? 'Ta date de sortie' : 'Ton mois de tournage'} te ferme ${n} aide${s(n)} : ${F.w.recovered.map(nameAmt).join(', ')}. Avec ${F.w.field === 'release' ? 'une sortie' : 'un tournage'} en ${moisAn(F.w.value)}, tu les récupères.` };
-} else {
-const no = rs.filter((r) => r.status === 'no'), c = {};
-no.forEach((r) => { const k = causeOf(r.blockers[0] || ''); (c[k] = c[k] || []).push(r); });
-const [top, grp] = Object.entries(c).sort((a, b) => b[1].length - a[1].length)[0] || ['Aucune aide pour ce projet', []];
-const rule = grp[0] && grp[0].blockers[0].includes(' : ') ? grp.map((r) => r.blockers[0].split(' : ')[0]).sort((a, b) => a.length - b.length)[0] : top;
-c1 = { k: DIAG_K.no, big: `<span style="font-size:44px;letter-spacing:-1px;line-height:1.1;display:block">${esc(rule)}</span>`, t: `${rule !== top ? esc(top) + ' : ' : ''}${grp.length} aide${s(grp.length)} sur ${rs.length} ${grp.length > 1 ? 'sont fermées' : 'est fermée'}. Ton plan détaille chaque aide.` };
+const today = new Date(), rs = T.run(p, today), X = decide(rs), s = (n) => n > 1 ? 's' : '', C = [];
+const b = X.best && stateOf(X.best) !== 'no' ? X.best : null;
+const said = (x) => { const st = stateOf(x); return st === 'yes' ? 'tu peux la demander' : st === 'wait' ? 'dates 2027 à venir' : st === 'info' ? 'une info à compléter' : 'condition à remplir : ' + low(x.missing[0].replace(/ \(.*\)$/, '')); };
+if (!b && X.d === 'later' && X.best) {
+const hd = hardOf(X.best);
+return [{ k: 'Pas possible pour cette session', big: aidName(X.best), small: 1, t: `Il te manque : ${esc(low(hd[0]))}. Ça ne se règle pas avant la date limite. Si l’aide est reconduite, c’est ce qu’il faut préparer.`, cta: 'plan' }];
 }
-if (F.r) {
-const r = F.r, n = r.missing.length;
-c2 = { k: 'Pourquoi y croire', big: esc(r.aid.org), t: `Calculé sur son règlement officiel, vérifié le ${T.VERIFIED_ON}. ${n ? `Il te reste ${n} étape${s(n)} : ${r.missing.map((m) => low(T.toDo(m))).join(', ')}.` : 'Tu remplis les conditions qu’on peut vérifier.'}${r.verify.length ? ` ${r.verify.length} point${s(r.verify.length)} à vérifier toi-même.` : ''} La commission décide, pas nous.` };
-} else {
-const closed = rs.filter((r) => r.status === 'no'), orgs = [...new Set(rs.map((r) => r.aid.org))].join(', ');
-c2 = { k: 'Pourquoi', big: `${closed.length}`, t: `aide${s(closed.length)} fermée${s(closed.length)}. ${closed[0] ? esc(closed[0].blockers[0]) + '. ' : ''}Calculé sur les règlements officiels ${esc(orgs)}, vérifiés le ${T.VERIFIED_ON}.` };
+if (!b) {
+const r0 = rs.find((r) => r.blockers[0]) || rs.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : 'Aucune aide pour ce projet';
+const closed = rs.filter((r) => stateOf(r) === 'no').length;
+C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} sur ${rs.length} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. Vérifié sur les règlements officiels.` });
+const w = T.whatIf(p, today);
+if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.field === 'release' ? 'Sortie' : 'Tournage'} en ${moisAn(w.value)}`, small: 1, t: `Tu récupères ${w.recovered.map(nameAmt).join(', ')}.`, cta: 'plan' });
+else C[0].cta = 'plan';
+return C;
 }
-const X = decide(rs), f = X.follow;
-if (account) c3 = { k: 'Ta prochaine action', big: X.next ? esc(X.next.title) : 'Rien à faire', small: 1, t: X.next ? (X.next.date ? 'Avant le ' + T.fmt(X.next.date) + '.' : '') : 'Aucune démarche n’est possible pour l’instant.', cta: 'plan' };
-else if (f) c3 = { k: 'Ne rate pas ta date', big: T.fmt(f.date).slice(0, 5), t: `${f.last ? `Dernière session pour déposer ${esc(f.r.aid.org)} avant ton tournage. La prochaine est le ${T.fmt(winOf(f.r).first)}.` : `Date limite pour déposer ${esc(f.r.aid.org)} · ${SHORT[f.r.aid.id] || esc(f.r.aid.name)}.`} On t’écrit 14 jours puis 3 jours avant. Gratuit.`, cta: 'date', date: f.date };
-else c3 = { k: 'Garde ton plan', big: 'Ton plan', small: 1, t: 'Il n’est que sur ce téléphone. Crée ton espace pour le retrouver partout.', cta: 'save' };
-return [c1, c2, c3];
+const e = b.estimate, a = amountOf(b), bb = b.aid.est && b.aid.est.base && b.aid.est.rate ? T.budgetFor(b.aid.est.base, p) : null;
+const share = e && e.hi !== null && bb && bb[1] ? ` Jusqu’à ${Math.min(100, Math.round(e.hi / bb[1] * 100))} % de ton budget ${FIN_LABEL_APP[b.aid.est.base] || ''} financé.` : e && b.aid.est && b.aid.est.fixed ? ' Montant fixe.' : '';
+C.push({ k: { yes: 'Tu peux demander', cond: 'À ta portée', info: 'Peut-être pour toi', wait: 'Tu pourras demander' }[stateOf(b)], big: e ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(b) || aidName(b)), small: !e, t: `avec ${aidName(b)}.${share} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` });
+const others = rs.filter((x) => x !== b && stateOf(x) !== 'no').sort((x, y) => x.missing.length - y.missing.length || hiOf(y) - hiOf(x));
+if (stateOf(b) === 'info') C.push({ k: 'Une seule réponse décide', big: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Ton âge' : 'Une question', small: 1, t: /^Indiquer ta date/.test(X.info ? X.info.m : '') ? 'Cette aide est réservée à une tranche d’âge. Indique ta date de naissance dans ton plan pour savoir si elle est pour toi.' : esc((X.info ? X.info.m : '').replace(/^Confirmer que /, 'Confirme que ')) + '.' });
+else if (others.length) C.push({ k: 'Et ce n’est pas tout', big: `+${others.length} aide${s(others.length)}`, t: others.slice(0, 2).map((x) => `${aidName(x)} : ${amountLine(x)}, ${said(x)}.`).join(' ') });
+else if (X.alert) C.push({ k: 'Ce qui peut te la faire perdre', big: esc(X.alert.title), small: 1, t: `C’est une condition du règlement ${esc(b.aid.org)}.` });
+if (X.next) {
+const nr = aidOf2(rs, X.next), other = nr && nr !== b;
+const why = other ? ` Ta première démarche concerne ${aidName(nr)} : ${X.next.date && lastDate(b) && X.next.date < lastDate(b) ? `sa date arrive avant celle du ${esc(b.aid.org)} (${T.fmt(lastDate(b))})` : 'elle se fait en premier'}.` : '';
+const f = X.first;
+C.push({ k: 'Par où commencer', big: esc(X.next.kind === 'deposit' && nr ? 'Dépose ton dossier ' + nr.aid.org : X.next.title), small: 1, t: `${X.next.date ? 'Avant le ' + T.fmt(X.next.date) + '.' : `${X.steps.length > 1 ? `La première de tes ${X.steps.length} démarches.` : ''}`}${thirdParty(X.next.title.replace(/^Trouve un/, 'Un')) ? ' Elle dépend d’une autre personne.' : ''}${why}${!account && f ? ' On t’écrit 14 jours puis 3 jours avant chaque date de dépôt de ton plan.' : ''}`, cta: account || !f ? 'plan' : 'date', date: f ? f.date : null });
+} else C[C.length - 1].cta = 'plan';
+if (!C[C.length - 1].cta) C[C.length - 1].cta = account ? 'plan' : 'save';
+return C;
 }
+const aidOf2 = (rs, a) => rs.find((r) => r.aid.id === (a.ids || [a.aid])[0]);
 function revealSignup(d) { reveal = null; clearTimeout(revealTimer); render(); openSignup(d ? { date: d } : null); }
 function revealHtml() {
 const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
@@ -1414,9 +1421,9 @@ const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.
 clearTimeout(revealTimer);
 return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
 <div class="rvbar">${cards.map((_, i) => `<i class="${i <= reveal.step ? 'on' : ''}"></i>`).join('')}</div>
-<div class="rvnav">${reveal.step ? '<button class="rvskip" onclick="reveal.step--;render()">Retour</button>' : '<span></span>'}<button class="rvskip" onclick="reveal={step:2};revealNext()">Voir mon plan</button></div>
+<div class="rvnav">${reveal.step ? '<button class="rvskip" onclick="reveal.step--;render()">Retour</button>' : '<span></span>'}<button class="rvskip" onclick="reveal=null;render();scrollTo(0,0)">Voir mon plan</button></div>
 <div class="rvc" key="${reveal.step}"><div class="rvk">${c.k}</div><div class="rvbig${c.small ? ' rvsm' : ''}">${c.big}</div><div class="rvt">${c.t}</div></div>
-${reveal.step === 2 ? (c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant le ' + T.fmt(c.date) : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
+${reveal.step === cards.length - 1 ? (c.cta === 'plan' ? `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>` : `<button class="cta rvcta" onclick='revealSignup(${c.date ? JSON.stringify(c.date.toISOString()) : 'null'})'>${c.cta === 'date' ? 'Préviens-moi avant mes dates' : 'Sauvegarder mon plan'}${ARROW}</button><button class="rvlater" onclick="revealNext()">Voir mon plan d’abord</button>`) : '<button class="cta rvcta" onclick="revealNext()">Continuer' + ARROW + '</button>'}
 </div>`;
 }
 function openAid(id) { const i = results.findIndex((r) => r.aid.id === id); if (i >= 0) openSheet(i); }
@@ -1436,8 +1443,8 @@ const steps = acts.filter((a) => a.kind !== 'warn' && a.kind !== 'wait' && (a.id
 const infoR = rs.filter((r) => stateOf(r) === 'info').sort((a, b) => hiOf(b) - hiOf(a))[0];
 const alert = acts.find((a) => a.kind === 'warn' && (a.ids || [a.aid]).some(live));
 const fs = rs.filter((r) => ['yes', 'cond'].includes(stateOf(r)) && remindDate(r)).map((r) => ({ r, date: remindDate(r), last: !!winOf(r) })).sort((a, b) => a.date - b.date);
-const follow = fs.find((f) => D.r && f.r === D.r) || fs[0] || null;
-return { d: D.d, best: D.r || null, next: steps[0] || null, steps, info: infoR ? { r: infoR, m: infoR.missing.find(isInfo) } : null, alert, follow, D };
+const follow = fs.find((f) => D.r && f.r === D.r) || fs[0] || null, first = fs[0] || null;
+return { d: D.d, best: D.r || null, next: steps[0] || null, steps, info: infoR ? { r: infoR, m: infoR.missing.find(isInfo) } : null, alert, follow, first, D };
 }
 const nb = (t) => String(t).replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const aidName = (r) => `${esc(r.aid.org)} · ${SHORT[r.aid.id] || esc(r.aid.name)}`;
@@ -1473,7 +1480,7 @@ const f = INFO_FIELD(X.info.m), age = /^Indiquer ta date/.test(X.info.m);
 p0 = `<div class="p0"><div class="lbl warn">Une info à compléter</div><div class="p0t">${age ? 'Indique ta date de naissance' : 'Réponds à une question'}</div><div class="p0w">${age ? 'Cette aide est réservée à une tranche d’âge' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que '))}. Ta réponse décide si tu peux demander ${aidName(X.info.r)} (${amountLine(X.info.r)}).</div>${f ? `<button class="cta" onclick="editField('${f}')">${age ? 'Indiquer ma date de naissance' : 'Répondre'}${ARROW}</button>` : ''}</div>`;
 } else if (X.next) {
 const a = X.next, r = aidOf((a.ids || [a.aid])[0]), w = a.kind === 'deposit' && winOf(r), dep = thirdParty(a.title.replace(/^Trouve un/, 'Un'));
-p0 = `<div class="p0"><div class="lbl">Ta prochaine action</div><div class="p0t">${a.kind === 'deposit' ? `Dépose ton dossier ${esc(r.aid.org)}` : esc(a.title)}</div><div class="p0w">${a.kind === 'deposit' ? `${SHORT[r.aid.id] || esc(r.aid.name)} : c’est ce qui te permet de recevoir ${amountLine(r)}.` : `C’est ce qui débloque ${aidName(r)} : ${amountLine(r)}.`}${dep ? ' Elle dépend d’une autre personne.' : ''}</div>${a.date ? `<div class="due ${a.late ? 'no' : 'warn'}">${w ? `Prochaine session le ${T.fmt(a.date)} · dernière le ${T.fmt(w.last)}` : (a.kind === 'pre' ? 'À faire avant le ' : 'Avant le ') + T.fmt(a.date)}</div>` : ''}<button class="cta" onclick="openStep(${results.indexOf(r)})">Voir comment faire${ARROW}</button></div>`;
+p0 = `<div class="p0"><div class="lbl">Ta prochaine action</div><div class="p0t">${a.kind === 'deposit' ? `Dépose ton dossier ${esc(r.aid.org)}` : esc(a.title)}</div><div class="p0w">${a.kind === 'deposit' ? `${SHORT[r.aid.id] || esc(r.aid.name)} : c’est ce qui te permet de recevoir ${amountLine(r)}.` : `C’est ce qui débloque ${aidName(r)} : ${amountLine(r)}.`}${dep ? ' Elle dépend d’une autre personne.' : ''}${X.best && r !== X.best && stateOf(X.best) !== 'no' ? `<span class="p0why">Pourquoi d’abord celle-ci : ${a.date && lastDate(X.best) && a.date < lastDate(X.best) ? `sa date arrive avant celle du ${esc(X.best.aid.org)}, que tu peux déposer jusqu’au ${T.fmt(lastDate(X.best))}.` : `elle doit être faite avant de pouvoir avancer sur ${aidName(X.best)}.`}</span>` : ''}</div>${a.date ? `<div class="due ${a.late ? 'no' : 'warn'}">${w ? `Prochaine session le ${T.fmt(a.date)} · dernière le ${T.fmt(w.last)}` : (a.kind === 'pre' ? 'À faire avant le ' : 'Avant le ') + T.fmt(a.date)}</div>` : ''}<button class="cta" onclick="openStep(${results.indexOf(r)})">Voir comment faire${ARROW}</button></div>`;
 } else if (X.d === 'later' && X.best) {
 const b = X.best, hd = hardOf(b);
 p0 = `<div class="p0"><div class="lbl warn">Pas possible pour cette session</div><div class="p0t">${aidName(b)}</div><div class="p0w">Il te manque : ${esc(low(hd[0]))}${hd.length > 1 ? `, et ${hd.length - 1} autre condition${hd.length > 2 ? 's' : ''}` : ''}. Ça ne se règle pas avant la date limite. Si l’aide est reconduite, c’est ce qu’il faut préparer pour la prochaine session.</div><button class="cta" onclick="openStep(${results.indexOf(b)})">Voir ce qu’il faut préparer${ARROW}</button></div>`;
@@ -1514,7 +1521,7 @@ ${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(
 ${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', ') || 'À renseigner', onclick: "editField('finance')" })}
 ${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: (BUDGET_OPTS.find(([v]) => v === (p['bud_' + k] || (p.finance.length === 1 ? p.budget : ''))) || [, 'À renseigner'])[1], onclick: `editField('bud_${k}')` })).join('')}
 ${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
-${cell({ title: 'Titres', value: String(p.titres || 'À renseigner'), onclick: "editField('titres')" })}
+${cell({ title: 'Titres', value: p.titresLabel || String(p.titres || 'À renseigner'), onclick: "editField('titres')" })}
 ${cell({ title: 'Sortie', value: rel, onclick: "editField('release')" })}
 ${cell({ title: 'Disque', value: !p.rang ? 'À renseigner' : p.rang >= 4 ? '4e ou plus' : p.rang + (p.rang === 1 ? 'er' : 'e'), onclick: "editField('rang')" })}
 </div>
@@ -1565,15 +1572,20 @@ return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16p
 const r = s.r, a = r.aid, n = sources.indexOf(a) + 1;
 const sec = (l, h, body) => `<div class="sec"><div class="lab">${l}</div>${h ? `<div class="help">${h}</div>` : ''}${body}</div>`;
 const badge = `<span class="pill ${STATE[stateOf(r)][0]}">${STATE[stateOf(r)][1]}</span>`;
-const howSteps = r.status === 'no' ? [] : r.missing.map((m) => esc(T.toDo(m)) + (thirdParty(m) ? ' <small class="tp">dépend d’un tiers</small>' : ''))
-.concat(a.pieces.length ? [`Prépare ${a.pieces.length > 1 ? 'les ' + a.pieces.length + ' pièces' : 'la pièce'} : ${a.pieces.map((m) => esc(low(m))).join(' ; ')}`] : [])
-.concat([`Dépose ton dossier : ${esc(a.where.replace(/\.$/, '').replace(/ \((contact[^)]*)\)/, ''))}.${/\(contact/.test(a.where) ? `<br><small class="ct">${esc((a.where.match(/\((contact[^)]*)\)/) || [])[1] || '')}</small>` : ''}<br><b>${esc(r.when)}</b>`]);
+const contact = (a.where.match(/\((contact[^)]*)\)/) || [])[1] || '';
+const howSteps = r.status === 'no' ? [] : r.missing.map((m) => `<b>${esc(T.toDo(m))}</b>` + (thirdParty(m) ? ' <small class="tp">dépend d’un tiers</small>' : ''))
+.concat(a.pieces.length ? [`<b>Rassemble les justificatifs</b><small>Liste juste en dessous.</small>`] : [])
+.concat([`<b>Dépose ton dossier</b><small>${esc(a.where.replace(/\.$/, '').replace(/ \((contact[^)]*)\)/, ''))}${contact ? '<br>' + esc(contact.replace(/^contact : /, 'Contact : ')) : ''}</small>`]);
+const dues = [dueOf(r)].concat(String(r.when).split(/\.\s+/).map((x) => x.replace(/\.$/, '').trim()).filter((x) => x && !/^Prochain dépôt/.test(x) && !/^Dépôt avant/.test(x)));
 return wrap(`${esc(a.org)} · ${SHORT[a.id] || esc(a.name)}`,
 `<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div><div class="help" style="margin-top:2px">${esc(a.org)} · ${esc(orgWhat(a.org))}</div></div>
 ${sec('Montant', '', `${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">${esc(meaningOf(r))}${a.est && a.est.fixed ? '' : ' La commission décide du montant final.'}</div>` : ''}${r.estimate && r.estimate.text.replace(/\s/g, '') === String(a.amount).replace(/\s/g, '') ? `<div class="help">Source officielle <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>` : `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`}`)}
 ${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) + sec('Quand ça s’ouvre', '', `<div class="val">${esc(r.when)}</div>`) : ''}
+${r.missing.length && r.status !== 'no' ? sec('Ce qui te manque', '', `<ul class="miss">${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
 ${sec('Conditions à vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
-${howSteps.length ? sec('Comment déposer', r.missing.length ? `${r.missing.length} étape${r.missing.length > 1 ? 's' : ''} avant le dépôt.` : 'Tu remplis les conditions qu’on peut vérifier.', `<ol class="hsteps howto">${howSteps.map((x) => `<li>${x}</li>`).join('')}</ol>`) : ''}
+${howSteps.length ? sec('Étapes', r.missing.length ? `${r.missing.length} chose${r.missing.length > 1 ? 's' : ''} à faire avant de déposer.` : 'Tu remplis les conditions qu’on peut vérifier : il reste à déposer.', `<ol class="hsteps howto">${howSteps.map((x) => `<li>${x}</li>`).join('')}</ol>`) : ''}
+${r.status === 'no' || !a.pieces.length ? '' : sec('Justificatifs', '', `<ul class="pieces">${a.pieces.map((m) => `<li>${esc(m.replace(/^./, (c) => c.toUpperCase()))}</li>`).join('')}</ul>`)}
+${r.status === 'no' ? '' : sec('Échéances', '', `<ul class="dues">${dues.map((x) => `<li>${x}</li>`).join('')}</ul>`)}
 ${r.status === 'no' ? '' : sec('Après l’accord', '', AFTER[a.id] ? `<ul>${AFTER[a.id].map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : '<div class="help">Versement et justificatifs : pas précisés dans la source qu’on a lue. Demande-les à l’organisme avant de t’engager.</div>')}
 ${(() => { const txt = [a.name, a.amount, a.where, r.when].concat(r.missing, r.blockers, a.toCheck, a.pieces, AFTER[a.id] || []).join(' '); const g = GLOSS.filter(([re]) => re.test(txt)); return g.length ? sec('Les mots de la fiche', '', `<dl class="gl">${g.map(([, w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>`) : ''; })()}
 <div class="sec"><div class="info">[${n}] Règlement officiel vérifié le ${T.VERIFIED_ON}. On te dit si tu peux demander, la commission décide.</div></div>`,
@@ -1582,7 +1594,10 @@ ${(() => { const txt = [a.name, a.amount, a.where, r.when].concat(r.missing, r.b
 function render() {
 const sb0 = document.querySelector('.sheet .body'), keep = sb0 && sheet && sheet === render.last ? sb0.scrollTop : 0; render.last = sheet;
 const views = { home, s1, s2, s3, analyse, gate, login, privacy, res, chat: chatView };
-app.innerHTML = views[screen]() + (sheet ? sheetHtml(sheet) : '') + (drawer ? drawerHtml() : '') + (toast ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
+let main = views[screen]();
+const inl = toast && main.includes('<main class="page">');
+if (inl) main = main.replace('<main class="page">', `<main class="page"><div class="inltoast" role="status">✓ ${esc(toast)}</div>`);
+app.innerHTML = main + (sheet ? sheetHtml(sheet) : '') + (drawer ? drawerHtml() : '') + (toast && !inl && !sheet ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
 document.body.style.overflow = sheet || drawer ? 'hidden' : '';
 document.body.style.background = screen === 'home' || screen === 'chat' ? '#fff' : '';
 if (keep && sheet) { const b = document.querySelector('.sheet .body'); if (b) b.scrollTop = keep; }
