@@ -1332,6 +1332,7 @@ if (!error && row && row.profile) { p = Object.assign(p, row.profile); save(); s
 else { screen = 's1'; render(); flash('Connecté. Fais le test pour créer ton plan.'); }
 }
 function logout() {
+if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
 account = null;
 try { localStorage.removeItem('trib-account'); } catch (e) {}
 if (sb) sb.auth.signOut();
