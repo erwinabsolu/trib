@@ -152,7 +152,7 @@ footer{padding:24px 16px 32px}
 .miss{list-style:none;padding:0;margin:6px 0 0}.miss li{position:relative;padding-left:24px;margin:6px 0;font-size:15px;line-height:1.4}.miss li:before{content:"✗";position:absolute;left:2px;color:#B91C1C;font-weight:800}
 .dues{list-style:none;padding:0;margin:6px 0 0}.dues li{font-size:15px;line-height:1.45;margin:6px 0;padding-left:12px;border-left:3px solid #B45309}.dues li:first-child{font-weight:700}
 .pieces li{margin:5px 0;font-size:15px;line-height:1.4}
-.inltoast{background:#DCFCE7;color:#14532D;font-size:15px;font-weight:600;border-radius:12px;padding:10px 14px;margin:4px 0 12px}.howto li small{background:none;padding:0;margin:2px 0 0;border-radius:0;font-weight:400;font-size:14px;color:#4B5563;white-space:normal}.howto li small.tp{display:inline-block;background:#FEF3C7;color:#78350F;font-weight:600;font-size:12px;padding:1px 6px;border-radius:6px}.hscope{font-size:13.5px;line-height:1.5;color:#4B5563;margin:-6px 0 18px;max-width:330px}.howto{font-size:15px}.howto li{margin:6px 0}.howto small.tp{font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;white-space:nowrap}.rq{font-size:14.5px;line-height:1.5;color:#4B5563;max-width:320px;transition:opacity .3s;min-height:66px}
+.inltoast{background:#DCFCE7;color:#14532D;font-size:15px;font-weight:600;border-radius:12px;padding:10px 14px;margin:4px 0 12px}.howto li small{background:none;padding:0;margin:2px 0 0;border-radius:0;font-weight:400;font-size:14px;color:#4B5563;white-space:normal}.howto li small.tp{display:inline-block;background:#FEF3C7;color:#78350F;font-weight:600;font-size:12px;padding:1px 6px;border-radius:6px}.otpb{font-size:17px;line-height:1.45;font-weight:600;color:#0A0A0A;margin:4px 0 4px}.otpq{font-size:18px;font-weight:700}.otpin{font-size:28px;letter-spacing:10px;text-align:center;font-weight:700}.otpl{display:flex;justify-content:space-between;gap:12px;margin-top:4px}.otpl .link[disabled]{color:#6B7280;text-decoration:none}.hscope{font-size:13.5px;line-height:1.5;color:#4B5563;margin:-6px 0 18px;max-width:330px}.howto{font-size:15px}.howto li{margin:6px 0}.howto small.tp{font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;white-space:nowrap}.rq{font-size:14.5px;line-height:1.5;color:#4B5563;max-width:320px;transition:opacity .3s;min-height:66px}
 .rq small{display:block;margin-top:4px;font-size:12.5px;color:#6B7280}
 .sugs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sugs::-webkit-scrollbar{display:none}
@@ -1033,16 +1033,95 @@ b.innerHTML = show ? EYE_OFF : EYE;
 b.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
 i.focus();
 }
+/* ---------- Connexion par code à 6 chiffres envoyé par email ----------
+Le code se tape dans le navigateur où se trouve le plan : passer de TikTok à l'app Mail ne perd rien. */
+let otp = { step: 'email', email: '', intent: 'save', err: '', info: '', busy: false, sentAt: 0, data: null };
+function otpReset(intent) { otp = { step: 'email', email: account ? account.email : (otp.email || ''), intent, err: '', info: '', busy: false, sentAt: 0, data: null }; }
 function gateForm() {
-return `<form class="form" onsubmit="event.preventDefault();submitGate(this)">
-<label for="em">Email</label>
-<input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com">
-<label for="pw">Mot de passe</label>
-${pwField('pw', 'password', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72" required')}
-<label class="ck"><input type="checkbox" name="consent" required><span>J’accepte que Tribartist garde mes réponses et m’envoie mes rappels par email. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></span></label>
-${formErr ? `<div class="err" role="alert">${esc(formErr)}</div>` : ''}
-<button class="cta" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Création…' : 'Créer mon espace'}${ARROW}</button>
+const wait = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000));
+if (otp.step === 'choose') {
+const d = otp.data.plan && otp.data.plan.saved_at ? new Date(otp.data.plan.saved_at).toLocaleDateString('fr-FR') : '';
+return `<div class="form"><div class="otpq">Tu as déjà un plan enregistré${d ? ' le ' + d : ''}.</div><div class="help">Lequel veux-tu garder ? L’autre n’est pas supprimé de notre côté.</div>
+<button class="cta" onclick="otpFinish('local')">Garder le plan de ce téléphone${ARROW}</button>
+<button class="link2" onclick="otpFinish('server')">Reprendre mon plan enregistré</button></div>`;
+}
+if (otp.step === 'code') return `<form class="form" onsubmit="event.preventDefault();otpVerify(this)">
+<div class="help">Code envoyé à <b>${esc(otp.email)}</b>. Il est valable 10 minutes. Regarde aussi dans les spams.</div>
+<label for="otpc">Code à 6 chiffres</label>
+<input id="otpc" name="code" class="field otpin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6);if(this.value.length===6)this.form.requestSubmit()">
+${otp.info ? `<div class="help" role="status">${esc(otp.info)}</div>` : ''}${otp.err ? `<div class="err" role="alert">${esc(otp.err)}</div>` : ''}
+<button class="cta" type="submit" ${otp.busy ? 'disabled' : ''}>${otp.busy ? 'Vérification…' : 'Valider'}${ARROW}</button>
+<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render()">Modifier l’adresse</button></div>
 </form>`;
+return `<form class="form" onsubmit="event.preventDefault();otp.email=this.email.value.trim().toLowerCase();otpSend()">
+<label for="em">Ton email</label>
+<input id="em" name="email" class="field" type="email" autocomplete="email" inputmode="email" required placeholder="toi@exemple.com" value="${esc(otp.email)}">
+${otp.err ? `<div class="err" role="alert">${esc(otp.err)}</div>` : ''}
+<button class="cta" type="submit" ${otp.busy ? 'disabled' : ''}>${otp.busy ? 'Envoi…' : 'Recevoir mon code'}${ARROW}</button>
+<div class="help">Pas de mot de passe : on t’envoie un code à 6 chiffres. On garde tes réponses seulement pour ton plan${otp.intent === 'remind' ? ' et tes rappels' : ''}. Aucune newsletter. <a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a></div>
+</form>`;
+}
+let otpTick = null;
+async function otpSend() {
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(otp.email)) { otp.err = 'Cet email ne semble pas valide.'; return render(); }
+otp.err = ''; otp.info = ''; otp.busy = true; render();
+try {
+if (!sb) throw new Error('backend');
+const { data } = await sb.functions.invoke('tribartist-welcome', { body: { otp: otp.email } });
+otp.busy = false;
+if (data && data.ok) { otp.step = 'code'; otp.sentAt = Date.now(); track('code_request', curDiag()); }
+else if (data && data.reason === 'wait') { otp.step = 'code'; otp.info = 'Un code vient déjà d’être envoyé. Utilise le dernier reçu, ou redemande-en un dans une minute.'; otp.sentAt = otp.sentAt || Date.now(); }
+else if (data && data.reason === 'email') otp.err = 'Cet email ne semble pas valide.';
+else otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.';
+} catch (e) { otp.busy = false; otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.'; }
+clearInterval(otpTick); otpTick = setInterval(() => { if (otp.step !== 'code' || Date.now() - otp.sentAt > 61000) clearInterval(otpTick); const b = document.querySelector('.otpl .link'); if (b && otp.step === 'code') { const w = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000)); b.disabled = !!w; b.textContent = w ? `Renvoyer le code (${w} s)` : 'Renvoyer le code'; } }, 1000);
+render(); const c = document.getElementById('otpc'); if (c) c.focus();
+}
+async function otpVerify(f) {
+const code = (f.code.value || '').replace(/\D/g, '');
+if (code.length !== 6) { otp.err = 'Le code fait 6 chiffres.'; return render(); }
+otp.err = ''; otp.busy = true; render();
+try {
+const { data, error } = await sb.rpc('tribartist_otp_verify', { p_email: otp.email, p_code: code });
+if (error) throw error;
+otp.busy = false;
+const st = data && data.status;
+if (st !== 'ok') {
+otp.err = st === 'invalid' ? `Code incorrect. Il te reste ${data.left} essai${data.left > 1 ? 's' : ''}.` : st === 'locked' ? 'Trop d’essais. Réessaie dans 15 minutes.' : 'Ce code a expiré ou a déjà servi. Clique sur « Renvoyer le code ».';
+return render();
+}
+if (data.new) track('email_confirmed', curDiag());
+track('auth_ok', curDiag());
+otp.data = data;
+const mine = p.done ? JSON.stringify(T.run(p, new Date()).map((r) => r.aid.id + r.status)) : '';
+const theirs = data.plan && data.plan.profile ? JSON.stringify(T.run(Object.assign({}, p, data.plan.profile), new Date()).map((r) => r.aid.id + r.status)) : '';
+if (p.done && theirs && mine !== theirs) { otp.step = 'choose'; return render(); }
+return otpFinish(p.done ? 'local' : 'server');
+} catch (e) { otp.busy = false; otp.err = 'Vérification impossible pour l’instant. Réessaie.'; render(); }
+}
+async function otpFinish(choice) {
+const data = otp.data, email = otp.email, token = data.token, intent = otp.intent;
+setAccount({ email, token, reminders: data.reminders });
+try {
+if (choice === 'server' && data.plan && data.plan.profile) { p = Object.assign(p, data.plan.profile); p.done = true; save(); }
+else if (p.done) {
+await sb.rpc('tribartist_save_lead', { p_email: email, p_phone: '', p_profile: p, p_results: savedResults(), p_consent: true, p_source: location.hostname, p_token: token });
+track('plan_saved', curDiag()); if (data.new) track('signup_done', curDiag());
+}
+if (intent === 'remind') {
+await sb.rpc('tribartist_set_reminders', { p_token: token, p_on: true });
+setAccount(Object.assign({}, account, { reminders: true })); track('reminders_on', curDiag());
+try { sb.functions.invoke('tribartist-welcome', { body: { email } }); } catch (e) {}
+}
+} catch (e) { /* La session est valide : le plan reste sur ce téléphone et sera renvoyé à la prochaine modification. */ }
+sheet = null; reveal = null; otpReset('save');
+if (!p.done) { go('home'); flash('Aucun plan gardé avec cet email : fais le test.'); return; }
+go('res'); flash(intent === 'remind' ? 'Rappels activés' : p.done ? 'Ton plan est sauvegardé' : 'Te revoilà');
+}
+async function setReminders(on) {
+if (!account || !sb) return;
+const { data } = await sb.rpc('tribartist_set_reminders', { p_token: account.token, p_on: on });
+if (data) { setAccount(Object.assign({}, account, { reminders: on })); if (on) track('reminders_on', curDiag()); flash(on ? 'Rappels activés' : 'Rappels désactivés'); }
 }
 function normPhone(v) {
 const d = v.replace(/[\s.\-()]/g, '');
@@ -1131,12 +1210,16 @@ const { data, error } = await sb.rpc('tribartist_get_plan', { p_token: account.t
 if (error) throw error;
 if (!data) { account = null; try { localStorage.removeItem('trib-account'); } catch (e) {} planLoading = false; go('login'); return; }
 if (data.profile) { p = Object.assign(p, data.profile); save(); }
+if ('reminders' in data) setAccount(Object.assign({}, account, { reminders: data.reminders }));
 } catch (e) {}
 planLoading = false; if (screen === 'res') render();
 }
 /* ---------- Connexion par lien magique ---------- */
 let forgot = false, loginEmail = '';
+let pwLogin = false;
 function login() {
+if (!pwLogin && !forgot) { if (otp.intent !== 'login') otpReset('login');
+return `${topBar(0, 'home')}<div class="pad"><h1>Retrouver mon plan</h1><p class="lead">Entre l’email avec lequel tu as gardé ton plan. On t’envoie un code.</p></div><div class="card">${gateForm()}<div class="help" style="padding:0 16px 16px"><button type="button" class="link" onclick="pwLogin=true;formErr='';render()">Se connecter avec un mot de passe</button></div></div>`; }
 if (forgot) return `${topBar(0, 'home')}
 <div class="pad"><h1>Mot de passe oublié</h1><p class="lead">On t'envoie un email pour en choisir un nouveau.</p></div>
 <div class="card">
@@ -1183,7 +1266,7 @@ busy = false; formErr = /tentatives/.test(String(e && e.message)) ? 'Trop d’es
 }
 }
 let signupAct = null;
-function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
+function openSignup(act) { signupAct = act ? { date: new Date(act.date) } : null; formErr = ''; otpReset(act ? 'remind' : 'save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function openPw(first) { sheet = { kind: 'pw', first: !!first }; render(); }
 async function savePw() {
 const v = (document.getElementById('npw') || {}).value || '';
@@ -1534,8 +1617,8 @@ ${cell({ title: 'Adhésions', value: p.members && p.members.length ? p.members.j
 ${cell({ title: '10 titres en distribution pro', value: p.experience ? 'Oui' : 'Non', onclick: "editField('experience')" })}
 ${cell({ title: 'Un pro peut te recommander', value: p.entourage ? 'Oui' : 'Non', onclick: "editField('entourage')" })}
 </div>
-<div class="igh">Compte</div><div class="ig">
-${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', value: 'Modifier', onclick: 'openPw()' }) + cell({ title: 'Rappels', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt fixe de ton plan.' }) : cell({ title: 'Sauvegarder mon plan', sub: 'Retrouve-le sur tous tes appareils', onclick: 'openSignup()' }) + cell({ title: 'J’ai déjà un compte', onclick: "go('login')" })}
+<div class="igh">Ton plan gardé</div><div class="ig">
+${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : cell({ title: 'Garder mon plan', sub: 'Retrouve-le sur tous tes appareils', onclick: 'openSignup()' }) + cell({ title: 'J’ai déjà gardé un plan', onclick: "go('login')" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
@@ -1561,7 +1644,7 @@ return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s),
 }
 if (s.kind === 'signup') {
 const d = signupAct && signupAct.date ? T.fmt(signupAct.date) : '';
-return wrap(d ? 'Préviens-moi avant le ' + d : 'Sauvegarde ton plan', `<div style="padding:0 16px 8px"><div class="help" style="margin:4px 0 0">${d ? `On t’envoie un email 14 jours puis 3 jours avant le ${d}, puis avant les autres dates de dépôt fixes de ton plan.` : 'Retrouve ton plan sur n’importe quel appareil. Quand une aide de ton plan a une date de dépôt fixe, on t’écrit 14 jours puis 3 jours avant.'}</div>${gateForm()}</div>`);
+return wrap(otp.step === 'code' ? 'Entre ton code' : d ? 'Préviens-moi avant le ' + d : 'Garde ton plan', `<div style="padding:0 16px 8px">${otp.step === 'email' ? `<div class="otpb">${d ? `Un email 14 jours puis 3 jours avant le ${d} et avant les autres dates de dépôt de ton plan. Désinscription en un clic.` : 'Retrouve ton plan sur n’importe quel téléphone ou navigateur, sans le refaire.'}</div>` : ''}${gateForm()}</div>`);
 }
 if (s.kind === 'pw') {
 return wrap(s.first ? 'Choisis ton mot de passe' : 'Changer de mot de passe', `<div class="form" style="padding:16px"><div class="help">${s.first ? 'Tu t’en serviras pour te connecter à ton espace avec ton email.' : 'Au moins 8 caractères.'}</div><label for="npw">Nouveau mot de passe</label>${pwField('npw', '', 'new-password', '8 caractères minimum', 'minlength="8" maxlength="72"')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}</div>`, `<button class="cta" onclick="savePw()" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Enregistrement…' : 'Enregistrer'}${ARROW}</button>`);
