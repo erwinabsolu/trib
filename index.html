@@ -128,7 +128,7 @@ footer{padding:24px 16px 32px}
 .ghome{display:flex;flex-direction:column}
 .hello{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px 230px}
 .hello h1{font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-.4px;margin:0 0 18px;color:#0D0D0D}
-.rq{font-size:14.5px;line-height:1.5;color:#6B7280;max-width:320px;transition:opacity .3s;min-height:66px}
+.hscope{font-size:13.5px;line-height:1.5;color:#4B5563;margin:-6px 0 18px;max-width:330px}.howto{font-size:15px}.howto li{margin:6px 0}.howto small.tp{font-size:12px;font-weight:600;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 6px;white-space:nowrap}.rq{font-size:14.5px;line-height:1.5;color:#6B7280;max-width:320px;transition:opacity .3s;min-height:66px}
 .rq small{display:block;margin-top:4px;font-size:12.5px;color:#9CA3AF}
 .sugs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sugs::-webkit-scrollbar{display:none}
@@ -722,6 +722,7 @@ return `<div class="gpt ghome">
 <div class="chathead"><button class="hbtn" aria-label="Menu" onclick="openDrawer()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button><span class="chattitle">Tribartist <span class="model">Aides EP</span></span><span style="width:40px"></span></div>
 <div class="hello">
 <h1>Quoi demander, quand et à qui pour ton EP ?</h1>
+<p class="hscope">Artistes musique en France et Outre-mer<br>${T.AIDS.length} aides officielles, vérifiées le ${T.VERIFIED_ON}</p>
 <div id="rq" class="rq">« ${q} »<small>${who} · ${ctx}</small></div>
 </div>
 <div class="composer">
@@ -819,7 +820,7 @@ chat = { log: [], step: -1, typing: false, sel: [], phase: 'q', an: 0 };
 screen = 'chat'; sheet = null; render();
 const preLabel = { enregistrement: 'Financer mon enregistrement', clip: 'Financer mon clip', promo: 'Financer ma promo' }[pre];
 if (preLabel) { p.finance = [pre]; chat.prefin = true; meSay(preLabel); save(); }
-botSay(preLabel ? 'OK. Je vais te dire quelles aides tu peux demander, quand déposer et quoi préparer. Tu réponds avec les boutons.' : 'Salut. Je vais te dire quelles aides tu peux demander pour ton projet, quand déposer et quoi préparer. Tu réponds avec les boutons.', nextQ);
+botSay((preLabel ? 'OK. ' : 'Salut. ') + `Je compare ton projet aux ${T.AIDS.length} aides officielles pour la musique en France : tu sauras lesquelles tu peux demander, combien, quand déposer et quoi préparer. Tu réponds avec les boutons.`, nextQ);
 }
 function botSay(html, then, delay) {
 chat.typing = true; render(); scrollChat();
@@ -1249,6 +1250,8 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
 const FIN = { enregistrement: 'Enregistrement', promo: 'Promo', clip: 'Clip' };
 const STRUCT = { none: 'Aucune', asso: 'Association', soc: 'Société' };
 const DIST = { agg: 'Agrégateur', pro: 'Distributeur pro', none: 'Aucune' };
+const ORG_WHAT = { SACEM: 'Gère les droits des auteurs et compositeurs.', Adami: 'Gère les droits des artistes-interprètes.', Spedidam: 'Gère les droits des artistes-interprètes, musiciens et choristes.', SPPF: 'Société des producteurs de musique indépendants.', CNM: 'Centre national de la musique, l’établissement public de la filière.', CNC: 'Centre national du cinéma et de l’image animée. Il finance aussi des clips.' };
+const orgWhat = (o) => ORG_WHAT[o] || 'Collectivité : l’aide est réservée aux projets de son territoire.';
 function ico(org) { return `<span class="ico" style="background:${ORG_COLOR[org] || '#111827'}">${ORG_ABBR[org] || org.slice(0, 2).toUpperCase()}</span>`; }
 function cell({ icon = '', title, sub = '', value = '', onclick = '', danger = false, href = '' }) {
 const inner = `${icon}<span class="tx"><b${danger ? ' style="color:#DC2626"' : ''}>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${value ? `<span class="val">${value}</span>` : ''}${danger ? '' : CHEV}`;
@@ -1566,15 +1569,16 @@ return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16p
 const r = s.r, a = r.aid, n = sources.indexOf(a) + 1;
 const sec = (l, h, body) => `<div class="sec"><div class="lab">${l}</div>${h ? `<div class="help">${h}</div>` : ''}${body}</div>`;
 const badge = r.status === 'yes' ? '<span class="stb ok">Éligible</span>' : r.status === 'later' ? '<span class="stb warn">À débloquer</span>' : r.status === 'wait' ? '<span class="stb warn">En attente des dates 2027</span>' : '<span class="stb no">Pas pour ce projet</span>';
+const howSteps = r.status === 'no' ? [] : r.missing.map((m) => esc(T.toDo(m)) + (thirdParty(m) ? ' <small class="tp">dépend d’un tiers</small>' : ''))
+.concat(a.pieces.length ? [`Prépare ${a.pieces.length > 1 ? 'les ' + a.pieces.length + ' pièces' : 'la pièce'} : ${a.pieces.map((m) => esc(low(m))).join(' ; ')}`] : [])
+.concat([`Dépose ton dossier : ${esc(a.where.replace(/\.$/, ''))}.<br><b>${esc(r.when)}</b>`]);
 return wrap(`${esc(a.org)} · ${SHORT[a.id] || esc(a.name)}`,
-`<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div></div>
-${sec('Montant', '', `${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">Estimation pour ton projet, selon le budget que tu as indiqué. La commission décide du montant final.</div>` : ''}<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`)}
-${sec('Quand déposer', '', `<div class="val">${esc(r.when)}</div>`)}
-${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
-${r.missing.length ? sec('Il te manque', '', `<ul>${r.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) : ''}
+`<div class="sec">${badge}<div class="help" style="margin-top:6px">${esc(a.name)}</div><div class="help" style="margin-top:2px">${esc(a.org)} : ${esc(low(orgWhat(a.org)))}</div></div>
+${sec('Montant', '', `${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">${esc(meaningOf(r))}${a.est && a.est.fixed ? '' : ' La commission décide du montant final.'}</div>` : ''}${r.estimate && r.estimate.text.replace(/\s/g, '') === String(a.amount).replace(/\s/g, '') ? `<div class="help">Source officielle <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>` : `<div class="val">${esc(a.amount)} <sup><a href="${a.link}" target="_blank" rel="noopener">${n}</a></sup></div>`}`)}
+${r.blockers.length ? sec('Pourquoi pas pour ce projet', '', `<ul>${r.blockers.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`) + sec('Quand ça s’ouvre', '', `<div class="val">${esc(r.when)}</div>`) : ''}
+${howSteps.length ? sec('Comment déposer', r.missing.length ? `${r.missing.length} étape${r.missing.length > 1 ? 's' : ''} avant le dépôt.` : 'Tu remplis les conditions qu’on peut vérifier.', `<ol class="hsteps howto">${howSteps.map((x) => `<li>${x}</li>`).join('')}</ol>`) : ''}
 ${sec('À vérifier toi-même', 'Points qu’on ne peut pas savoir à ta place.', `<ul>${a.toCheck.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
-${sec('Pièces à fournir', '', `<ul>${a.pieces.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`)}
-${sec('Où déposer', '', `<div class="val">${esc(a.where)}</div><div class="info">[${n}] Source officielle vérifiée le ${T.VERIFIED_ON}.</div>`)}`,
+<div class="sec"><div class="info">[${n}] Règlement officiel vérifié le ${T.VERIFIED_ON}. On te dit si tu peux demander, la commission décide.</div></div>`,
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
 function render() {
