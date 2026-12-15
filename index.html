@@ -773,16 +773,15 @@ ${priced ? `<button class="link2" onclick="offer.compare=!offer.compare;render()
 }
 const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
 async function payCall(body) {
-const { data, error } = await sb.functions.invoke('tribartist-offres', { body: Object.assign({ token: account.token, origin: location.origin }, body) });
+const { data, error } = await sb.functions.invoke('tribartist-offres', { body: Object.assign({ token: account ? account.token : null, origin: location.origin }, body) });
 if (error) throw error;
 return data || {};
 }
 async function startCheckout(tier) {
 track('offer_' + tier, curDiag());
-if (!account) { offer.pending = tier; signupAct = null; formErr = ''; otpReset('pay'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); return render(); }
 offer.busy = tier; offer.err = ''; render();
 try {
-const d = await payCall({ action: has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout', tier, months: offer.months });
+const d = await payCall({ action: !account ? 'guest_checkout' : has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout', tier, months: offer.months });
 if (d.url) { track('checkout_start', curDiag()); location.href = d.url; return; }
 if (d.ok && d.kept) { await loadSpace(account.project, false); offer.busy = ''; render(); return flash('Changement annulé : tu gardes ta formule'); }
 offer.err = payMsg(d.reason);
@@ -793,14 +792,38 @@ async function openFromPayment() {
 const qs = new URLSearchParams(location.search), paid = qs.get('paid'), sid = qs.get('session_id');
 if (paid === null) return false;
 try { history.replaceState(null, '', location.pathname); } catch (e) {}
-if (!account || !sb) return false;
+if (!sb) return false;
 if (paid === '0') { track('checkout_cancel', curDiag()); screen = 'offers'; render(); return true; }
+if (!account) return claimPayment(sid);
 planLoading = true; screen = 'res'; view = 'plan'; render();
 let ok = false;
 try { const d = await payCall({ action: 'sync', session_id: sid && /^cs_[A-Za-z0-9_]+$/.test(sid) ? sid : null }); ok = !!d.ok; await loadSpace(account.project, true); } catch (e) {}
 planLoading = false; render();
 if (ok && has('essentiel')) { if (paid === '1') track('checkout_done', curDiag()); flash(paid === '2' ? 'Ton abonnement est à jour' : 'Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif'); }
 else flash('Paiement en cours de confirmation. Recharge dans un instant.');
+return true;
+}
+async function claimPayment(sid) {
+if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) return false;
+planLoading = true; screen = 'res'; view = 'plan'; render();
+let d = {};
+for (let i = 0; i < 3; i++) { try { d = await payCall({ action: 'claim', session_id: sid }); } catch (e) { d = {}; } if (d.ok) break; await new Promise((r) => setTimeout(r, 2000)); }
+planLoading = false;
+if (d.ok && d.token) {
+setAccount({ email: d.email, token: d.token });
+try { await loadSpace(null, false); if (p.done) await saveProject(); } catch (e) {}
+track('checkout_done', curDiag());
+if (!p.done) { go('home'); render(); return flash('Abonnement ' + tierName(ent().tier) + ' actif. Fais le test pour obtenir ton plan.'), true; }
+go('res'); render(); flash('Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
+return true;
+}
+if (d.ok && d.login) {
+track('checkout_done', curDiag());
+otpReset('login'); otp.email = d.email; sheet = { kind: 'signup' }; render(); otpSend();
+flash('Paiement reçu. Entre le code envoyé à ' + d.email + ' pour ouvrir ton espace.');
+return true;
+}
+render(); flash('Paiement en cours de confirmation. Recharge la page dans un instant.');
 return true;
 }
 /* ---------- Mon projet : abonnement et projets ---------- */
