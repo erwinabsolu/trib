@@ -282,7 +282,7 @@ sup a{font-size:11px;font-weight:600;text-decoration:none;background:#EEF2FF;col
 .accessBtn,.primary,.access .cta{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);border:none;border-radius:99px;color:white;font-weight:600}
 .accessBtn{padding:9px 15px;font-size:14px}
 .primary,.access .cta{font-size:17px;width:100%;min-height:50px;padding:10px 12px}
-.primary:hover,.accessBtn:hover,.access .cta:hover{background:#2f2f2f}
+.primary:hover,.accessBtn:hover,.access
 .artistHome .frame{border:1px solid #e5e5e5;border-radius:21px;padding:30px 24px;text-align:center;scroll-margin-top:78px;margin:0 auto 20px}
 .feature h1{font-size:clamp(26px,7vw,34px);line-height:1.23;letter-spacing:-.92px;font-weight:600;text-wrap:balance}
 .feature p{font-size:17px;line-height:1.47;margin:17px auto 23px;text-wrap:pretty}
@@ -412,7 +412,7 @@ h1{font-size:28px;line-height:1.2}.feature h1{font-size:clamp(28px,7.5vw,36px);l
 .brand{font-weight:600;letter-spacing:-.04em}.brand span{color:#0d0d0d}
 .chattitle{font-weight:600;font-size:16px}.apphead,.chathead{background:rgba(255,255,255,.96)}
 .cta,.cta2,.primary,.accessBtn,.access .cta{border-radius:9999px;font-weight:500;justify-content:center;gap:8px}
-.cta{height:52px;font-size:16px;background:#0d0d0d;color:#fff}.cta:hover{background:#2f2f2f}.cta svg{display:none}
+.cta{height:52px;font-size:16px;background:#0d0d0d;color:#fff}.cta svg{display:none}
 .cta2{height:52px;font-size:16px;border:1px solid #d9d9d9;background:#fff;color:#0d0d0d}
 .accessBtn{background:#0d0d0d;padding:8px 16px;font-size:14px}.rates{font-weight:500}
 .field{height:52px;border-radius:9999px;border:1px solid #d9d9d9;padding:0 20px;font-size:16px}.field:focus{outline:none;border-color:#0d0d0d}
@@ -508,6 +508,9 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohavis .stars{color:#f5a623;font-size:18px;letter-spacing:2px;line-height:22px}
 .ohavis blockquote{margin:10px 0 0;font-size:22px;line-height:28px;font-weight:500;letter-spacing:-.01em;color:#000}
 .ohavis p{margin:10px 0 0;font-size:17px;line-height:22px;color:#666}.ohavis p b{font-weight:400;color:#000}
+/* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
+@media (hover:hover){.cta:hover{background:#2f2f2f}.primary:hover,.accessBtn:hover{background:#2f2f2f}}
+.rv .rvcta,.rv .rvcta:hover,.rv .rvcta:active{background:#fff;color:#0d0d0d}
 </style>
 </head>
 <body>
