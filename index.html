@@ -431,6 +431,55 @@ h1{font-size:28px;line-height:1.2}.feature h1{font-size:clamp(28px,7.5vw,36px);l
 .guide{border:0;border-radius:0;margin:0;background:#fff}.guide ol{display:none}
 .qbar{height:4px;border-radius:9999px;background:#ececec;margin:4px 0 8px;overflow:hidden}.qbar i{display:block;height:100%;background:#0d0d0d;border-radius:9999px;transition:width .3s}
 .chip,.qr button{border-radius:9999px;border:1px solid #d9d9d9;font-weight:500}
+/* ===== Calque ChatGPT, mesuré sur leurs écrans (1 px CSS = 1 pt iPhone) ===== */
+body{font-size:17px;letter-spacing:-.01em}
+/* Tarifs : copie de la page d'abonnement ChatGPT */
+.app:has(.pw){max-width:560px}
+.pw{background:#fff;min-height:100dvh;padding:8px 32px calc(190px + env(safe-area-inset-bottom));box-sizing:border-box}
+.pwtop{display:flex;justify-content:flex-end;margin:0 -16px}
+.pwx{width:44px;height:44px;border-radius:9999px;border:0;background:#f9f9f9;color:#0d0d0d;display:grid;place-items:center;cursor:pointer}
+.pwt{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.02em;text-align:center;margin:28px 0 0;color:#0d0d0d;text-wrap:balance}
+.pwsub{font-size:17px;line-height:22px;color:#5d5d5d;text-align:center;margin:14px 0 0;text-wrap:balance}
+.pwseg{display:flex;justify-content:center;gap:6px;margin:28px 0 0;flex-wrap:nowrap}
+.pwseg button{height:36px;padding:0 12px;white-space:nowrap;border-radius:9999px;border:0;background:#f9f9f9;color:#5d5d5d;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.pwseg button.on{background:#0d0d0d;color:#fff}
+.pwtiles{display:flex;gap:16px;overflow-x:auto;margin:16px -32px 0;padding:0 32px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pwtiles::-webkit-scrollbar{display:none}
+.pwtile{flex:0 0 148px;height:84px;border-radius:20px;border:2px solid transparent;background:#f9f9f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer;scroll-snap-align:center;position:relative;padding:0}
+.pwtile b{font-size:20px;line-height:24px;font-weight:600;color:#8f8f8f;letter-spacing:-.01em}.pwtile span{font-size:16px;line-height:20px;color:#8f8f8f}
+.pwtile i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:18px;font-weight:600;background:#3a83f6;color:#fff;border-radius:9999px;padding:0 8px;white-space:nowrap}
+.pwtile.on{background:#fff;border-color:#0d0d0d}.pwtile.on b{color:#0d0d0d}.pwtile.on span{color:#5d5d5d}
+.pwtiles{padding-top:10px;margin-top:6px}
+.pwcard{margin:16px 0 0;border:1px solid #e5e5e5;border-radius:24px;padding:24px 24px 4px}
+.pwhead{font-size:17px;line-height:22px;color:#5d5d5d;margin:0 0 20px}
+.pwcard ul{list-style:none;margin:0;padding:0}.pwcard li{display:flex;gap:16px;align-items:flex-start;font-size:17px;line-height:22px;color:#0d0d0d;margin:0 0 20px}.pwcard li svg{flex:none;color:#3a83f6;margin-top:0}
+.pwlegal{font-size:13px;line-height:18px;color:#8f8f8f;text-align:center;margin:20px 0 0}.pwlegal a,.pwlegal button{color:#8f8f8f;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.pwlink{display:block;margin:16px auto 0;background:none;border:0;font:inherit;font-size:15px;color:#0d0d0d;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pwbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;box-sizing:border-box;padding:28px 32px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 28px);z-index:6}
+.pwcta{width:100%;height:56px;border-radius:9999px;border:0;background:#0d0d0d;color:#fff;font:inherit;font-size:18px;font-weight:600;letter-spacing:-.01em;cursor:pointer}
+.pwcta:disabled{background:#f9f9f9;color:#8f8f8f;cursor:default}
+.pwfoot{font-size:15px;line-height:20px;color:#0d0d0d;text-align:center;margin:14px 0 0;text-wrap:balance}
+/* Espace connecté : copie de l'écran Compte de ChatGPT */
+.app:has(.apphead){background:#fcfcfc}.page{background:#fcfcfc}.apphead,.chathead.apphead{background:rgba(252,252,252,.96)}
+.chattitle{font-size:17px;font-weight:600}
+.ig{margin:0 16px;background:#fff;border:1px solid #e5e5e5;border-radius:24px;overflow:hidden}
+.igh{margin:28px 32px 8px;font-size:15px;font-weight:500;color:#8a8a8d;text-transform:none;letter-spacing:0}
+.cell{min-height:56px;padding:14px 18px;gap:16px}
+.cell+.cell::before{left:18px;border-top:.5px solid #c6c6c8}
+.cell:has(.ico)+.cell::before,.cell+.cell:has(.ico)::before{left:18px}
+.cell .tx b{font-size:17px;font-weight:400;line-height:22px;color:#000}
+.cell .tx small{font-size:15px;line-height:20px;color:#8a8a8d}
+.cell .val{font-size:17px;color:#8a8a8d}
+.cell:active{background:#f4f4f4}
+.p0,.card,.acard,.alert,.ofme{background:#fff;border:1px solid #e5e5e5;border-radius:24px}
+.p0{padding:24px}.p0t{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.02em}.p0w{font-size:17px;line-height:22px;color:#5d5d5d}
+.lbl{font-size:15px;font-weight:500}
+.cta{height:56px;font-size:18px;font-weight:600}
+.cta2{height:56px;font-size:17px;font-weight:500;border:1px solid #e5e5e5}
+.field{height:56px;font-size:17px}
+/* Boutons retour : cercle blanc 44 pt, filet et ombre légère */
+.logo,.guide header button:first-child{width:44px;height:44px;border-radius:9999px;background:#fff;border:1px solid #e3e3e3;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+h1{font-size:34px;line-height:40px;font-weight:700}
+.pad h1{text-align:left}
 </style>
 </head>
 <body>
@@ -812,7 +861,7 @@ function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy 
 if (account && !space) loadSpace(account.project, false).then(() => { if (screen === 'offers') render(); }).catch(() => {}); }
 function placeOffers() {
 const r = document.getElementById('ofrow'); if (!r) return;
-if (offer.x == null) { const el = r.querySelector('[aria-label="' + tierName(offer.picked || (ent().tier !== 'free' ? ent().tier : 'essentiel')) + '"]') || r.children[0]; offer.x = el ? el.offsetLeft - r.offsetLeft - (r.clientWidth - el.clientWidth) / 2 : 0; }
+if (offer.x == null) { const el = r.querySelector('.pwtile.on') || r.children[0]; offer.x = el ? el.offsetLeft - r.offsetLeft - (r.clientWidth - el.clientWidth) / 2 : 0; }
 r.scrollLeft = offer.x;
 }
 function closeOffers() { goBack(p.done || account ? 'res' : 'home'); }
@@ -890,42 +939,49 @@ if (X.d === 'later' && X.best) li.push(`<b>Une alerte</b> dès que ${aidName(X.b
 return li;
 }
 function offersHtml() {
-const e = ent(), m = offer.months, P = periodOf(m), sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend();
-let line = '';
-if (!sub && p.done && T.AIDS.length) {
-const X = decide(T.run(p, new Date()));
-line = X.d === 'info' ? `<div class="ofme warn"><b>Ton diagnostic n’est pas terminé.</b> Réponds d’abord à la question en attente : elle décide si une aide est pour toi.</div>`
-: !rec ? `<div class="ofme warn"><b>Aucune aide n’est accessible pour ce projet aujourd’hui.</b> Un abonnement ne change pas ce résultat. La raison de chaque aide est gratuite dans « Mes aides ».</div>`
-: `<div class="ofme ofval"><small>Ce que tu débloques</small><ul class="ofl">${unlockList().map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul></div>`;
-}
-const links = [!p.done ? `<button type="button" class="link" onclick="startChat()">Commence par le diagnostic gratuit</button>` : '', !account ? `<button type="button" class="link" onclick="requireLogin('plan')">Déjà abonné ? Se connecter</button>` : ''].filter(Boolean);
-const seg = `<div class="ofseg" role="radiogroup" aria-label="Facturation">${PERIODS.map(([k, l]) => `<button role="radio" aria-checked="${m === k}" class="${m === k ? 'on' : ''}" onclick="offer.months=${k};render()">${l}${k > 1 && saving('pro', k) ? `<small>-${saving('pro', k)} %</small>` : ''}</button>`).join('')}</div>`;
-const cards = TIERS.filter((t) => tierReady(t.id)).map((t) => {
-const c = priceOf(t.id, m), mine = sub && e.tier === t.id && Number(e.months) === m, planned = !!nx && nx.tier === t.id && Number(nx.months) === m;
-if (c === null || c === undefined) return '';
-const eco = saving(t.id, m);
-const when = sub && !mine && !planned ? `<p class="ofwhen">${c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite. Le temps déjà payé et non utilisé est déduit.' : `Démarre le ${dfr(e.ends_at)}, à la fin de la période déjà payée.`}</p>` : '';
-const btn = planned ? `<div class="ofcur">${CHECK} Prévu le ${dfr(e.ends_at)}</div>` : mine && !nx ? `<div class="ofcur">${CHECK} Ton abonnement actuel</div>`
-: `<button class="cta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${t.id}')">${offer.busy === t.id ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour cette formule' : 'Choisir ' + t.name}${ARROW}</button>`;
-const tag = !sub && t.id === 'essentiel';
-return `<section class="ofc${t.id === (sub ? e.tier : 'essentiel') ? ' hi' : ''}" aria-label="${t.name}">
-<div class="ofh"><span><b>${t.name}</b></span>${tag ? '<i class="oftag">Recommandé</i>' : ''}</div>
-<div class="ofb"><div class="ofprice"><b>${eurc(Math.round(c / m))}</b><span>par mois</span></div>
-${m > 1 ? `<p class="ofeq">${eurc(c)} ${m === 12 ? 'par an' : 'tous les 3 mois'}</p>` : ''}
-<p class="ofpr">${t.promise}</p><ul class="ofl">${t.points.map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul>
-${btn}${when}</div>
-</section>`;
-}).join('');
-const free = sub ? '' : `<section class="ofc" aria-label="Gratuit"><div class="ofh"><span><b>Gratuit</b></span></div><div class="ofb"><div class="ofprice"><b>0 €</b><span>sans carte bancaire</span></div><p class="ofpr">Savoir si tu peux demander.</p><ul class="ofl">${['Ton diagnostic, sans créer de compte', 'Le montant de ta meilleure aide et sa source officielle', 'Le nombre d’aides accessibles pour ton projet'].map((x) => `<li>${CHECK}<span>${x}</span></li>`).join('')}</ul>${p.done ? `<div class="ofcur">${CHECK} Ton offre actuelle</div>` : `<button class="cta2" onclick="startChat()">Faire le diagnostic gratuit</button>`}</div></section>`;
+const e = ent(), m = offer.months, sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend();
 const priced = !!(cfg && cfg.offers && cfg.refund_days), days = priced ? cfg.refund_days : 0;
-const renew = new Date(); renew.setMonth(renew.getMonth() + m);
-return `<div class="chathead apphead"><button class="hbtn" aria-label="Retour" onclick="closeOffers()">${BACK}</button><span class="chattitle">Tarifs</span><span style="width:40px"></span></div>
-<main class="page ofpage">${links.length ? `<p class="ofs">${links.join(' · ')}</p>` : ''}
-${line}${priced ? seg + `<div class="ofrow" id="ofrow" onscroll="offer.x=this.scrollLeft">${free}${cards}</div>` : `<div class="ofme warn"><b>${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles pour l’instant.'}</b> ${priceState === 'loading' ? '' : 'Vérifie ta connexion.'}</div>${priceState === 'loading' ? '' : '<button class="cta2" onclick="retryAids()">Réessayer</button>'}`}
-${offer.err ? `<div class="err" role="alert" style="margin-top:12px">${esc(offer.err)}</div>` : ''}
-${sub ? `<p class="ofgap">${nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}. ` : ''}Stripe t’affiche le montant exact avant toute confirmation.</p>` : ''}
-${priced ? `<p class="fine">Prix TTC. ${m === 1 ? 'Sans engagement' : 'Renouvelé automatiquement, prévenu par email avant'}. Résiliable en ligne à tout moment. ${days} jours pour renoncer, remboursé en totalité. Tribartist ne garantit pas l’obtention d’une aide.</p>` : ''}
-<p class="fine"><a class="link" href="/cgv" target="_blank" rel="noopener">Conditions de vente</a> · <button type="button" class="link" onclick="openCancel()">Résilier mon abonnement</button></p></main>`;
+const tiers = TIERS.filter((t) => tierReady(t.id) && priceOf(t.id, m) != null);
+const ids = (sub ? [] : ['free']).concat(tiers.map((t) => t.id));
+let sel = offer.picked && ids.includes(offer.picked) ? offer.picked : sub && ids.includes(e.tier) ? e.tier : ids.includes('essentiel') ? 'essentiel' : ids[0];
+const s = (n) => n > 1 ? 's' : '';
+let subt = 'Quoi demander, quand et à qui, à partir des sources officielles.';
+if (sub) subt = nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}.` : 'Change de formule quand tu veux.';
+else if (p.done && T.AIDS.length) {
+const rs = T.run(p, new Date()), X = decide(rs), n = rs.filter((r) => stateOf(r) !== 'no').length, st = X.steps.length, d = X.steps.filter((a) => a.date).length;
+subt = X.d === 'info' ? 'Réponds d’abord à la question en attente : elle décide si une aide est pour toi.' : !rec ? 'Aucune aide n’est accessible pour ce projet. Un abonnement ne change pas ce résultat.'
+: `${n} aide${s(n)}${st ? `, ${st} démarche${s(st)}` : ''}${d ? ` et ${d} date${s(d)}` : ''} pour ton projet, avec les sources officielles.`;
+}
+const tile = (id) => {
+const t = TIERS.find((x) => x.id === id), c = id === 'free' ? 0 : priceOf(id, m);
+return `<button class="pwtile${id === sel ? ' on' : ''}" role="radio" aria-checked="${id === sel}" aria-label="${id === 'free' ? 'Gratuit' : t.name}" onclick="offer.picked='${id}';offer.x=null;render()"><b>${id === 'free' ? '0 €' : eurc(Math.round(c / m))}</b><span>${id === 'free' ? 'Gratuit' : t.name}</span>${id === 'essentiel' && !sub ? '<i>Recommandé</i>' : ''}</button>`;
+};
+const T0 = TIERS.find((x) => x.id === sel);
+const head = sel === 'free' ? 'Inclus :' : T0 && T0.plus ? 'Tout ce qui est inclus dans Essentiel, et :' : 'Inclus :';
+const pts = sel === 'free' ? ['Ton diagnostic, sans compte', 'Le montant de ta meilleure aide', 'Sa source officielle'] : T0 ? T0.points : [];
+const ck = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+let cta, when = '';
+if (sel === 'free') cta = p.done ? '<button class="pwcta" disabled>Ton offre actuelle</button>' : '<button class="pwcta" onclick="startChat()">Faire le diagnostic gratuit</button>';
+else {
+const c = priceOf(sel, m), mine = sub && e.tier === sel && Number(e.months) === m, planned = !!nx && nx.tier === sel && Number(nx.months) === m;
+if (sub && !mine && !planned) when = c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite, le temps déjà payé est déduit. ' : `Démarre le ${dfr(e.ends_at)}. `;
+cta = planned ? `<button class="pwcta" disabled>Prévu le ${dfr(e.ends_at)}</button>` : mine && !nx ? '<button class="pwcta" disabled>Ton abonnement actuel</button>'
+: `<button class="pwcta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${sel}')">${offer.busy ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour ' + tierName(sel) : 'Choisir ' + tierName(sel)}</button>`;
+}
+const c = sel === 'free' ? 0 : priceOf(sel, m);
+const foot = sel === 'free' ? 'Sans carte bancaire.' : `${when}${m === 1 ? 'Renouvellement automatique mensuel' : m === 3 ? `${eurc(c)} tous les 3 mois, renouvellement automatique` : `${eurc(c)} par an, renouvellement automatique`}. Annulation possible à tout moment.`;
+const seg = `<div class="pwseg" role="radiogroup" aria-label="Facturation">${PERIODS.map(([k, l]) => `<button role="radio" aria-checked="${m === k}" class="${m === k ? 'on' : ''}" onclick="offer.months=${k};render()">${l}${k === 12 && saving('pro', k) ? ` -${saving('pro', k)} %` : ''}</button>`).join('')}</div>`;
+const X0 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const body = !priced ? `<p class="pwsub">${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles. Vérifie ta connexion.'}</p>${priceState === 'loading' ? '' : '<button class="pwlink" onclick="retryAids()">Réessayer</button>'}`
+: `${seg}<div class="pwtiles" id="ofrow" role="radiogroup" aria-label="Formules" onscroll="offer.x=this.scrollLeft">${ids.map(tile).join('')}</div>
+<div class="pwcard"><p class="pwhead">${head}</p><ul>${pts.map((x) => `<li>${ck}<span>${x}</span></li>`).join('')}</ul></div>
+${offer.err ? `<div class="err" role="alert" style="margin-top:16px">${esc(offer.err)}</div>` : ''}
+<p class="pwlegal">Prix TTC. ${days} jours pour renoncer, remboursé en totalité. Tribartist ne garantit pas l’obtention d’une aide. <a href="/cgv" target="_blank" rel="noopener">Conditions de vente</a>${sub ? ' · <button type="button" onclick="openCancel()">Résilier</button>' : ''}</p>
+${!account ? `<button class="pwlink" onclick="requireLogin('plan')">Déjà abonné ? Se connecter</button>` : ''}`;
+return `<main class="pw"><div class="pwtop"><button class="pwx" aria-label="Fermer" onclick="closeOffers()">${X0}</button></div>
+<h1 class="pwt">${sub ? 'Ton abonnement' : sel === 'free' ? 'Tribartist' : 'Passe à Tribartist ' + tierName(sel)}</h1>
+<p class="pwsub">${subt}</p>${body}</main>
+${priced ? `<div class="pwbar">${cta}<p class="pwfoot">${foot}</p></div>` : ''}`;
 }
 const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
 async function payCall(body) {
