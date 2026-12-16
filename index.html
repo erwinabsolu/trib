@@ -945,8 +945,9 @@ if (!p.done) { startChat(); flash('Abonnement ' + tierName(ent().tier) + ' actif
 view = 'plan'; go('res', { replace: true, noload: true }); flash('Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
 return true;
 }
-otpReset('login'); otp.email = d.email; otp.dest = 'plan'; go('login', { replace: true }); otpSend();
-flash(d.duplicate ? 'Tu avais déjà un abonnement : ce second paiement est remboursé. Entre le code reçu par email.' : 'Paiement reçu. Entre le code envoyé à ' + d.email + ' pour ouvrir ton espace.');
+otpReset('login'); otp.email = d.email; otp.dest = 'plan';
+otp.note = d.duplicate ? 'Cet email a déjà un abonnement Tribartist actif : ce second paiement est remboursé automatiquement, sous 5 à 10 jours. Entre le code reçu par email pour ouvrir ton espace.' : 'Paiement reçu. Cet email a déjà un compte Tribartist : entre le code reçu par email pour l’ouvrir avec ton abonnement.';
+go('login', { replace: true }); otpSend();
 return true;
 }
 async function confirmPaid(paid, sid, again) {
@@ -1571,8 +1572,8 @@ if (screen === 'res' || screen === 'offers') render();
 function requireLogin(dest, msg, replace) { otpReset('login'); otp.dest = dest || 'plan'; go('login', { replace }); if (msg) flash(msg); }
 function openDest(d) { if (d === 'offers') return openOffers('login'); view = d === 'abonnement' ? 'project' : 'plan'; go('res', { replace: screen === 'login' }); }
 function login() {
-if (otp.intent !== 'login') { const d = otp.dest; otpReset('login'); otp.dest = d; }
-return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div><div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Faire le diagnostic gratuit</button></p>` : ''}`;
+if (otp.intent !== 'login') { const d = otp.dest, n = otp.note; otpReset('login'); otp.dest = d; otp.note = n; }
+return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div>${otp.note && otp.step === 'code' ? `<p class="help" role="note" style="padding:0 20px 14px;font-size:16px;color:#111">${esc(otp.note)}</p>` : ''}<div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Faire le diagnostic gratuit</button></p>` : ''}`;
 }
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
