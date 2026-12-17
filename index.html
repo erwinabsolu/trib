@@ -834,7 +834,11 @@ const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 let cfg = null, aidsState = 'loading', priceState = 'loading', space = null;
 let offer = { months: 12, busy: '', err: '', from: '', picked: '' };
 let pendingProject = null; // { name } : le prochain enregistrement crée un nouveau projet
-const ent = () => (account && account.ent) || { tier: 'free' };
+let deviceUnlock = null;
+try { deviceUnlock = JSON.parse(localStorage.getItem('trib-unlock') || 'null'); } catch (e) {}
+const unlockKey = () => JSON.stringify([p.finance || null, p.region || null, p.titres || null]);
+const deviceEnt = () => deviceUnlock && deviceUnlock.key === unlockKey() ? { tier: 'essentiel', source: 'projet', device: true } : null;
+const ent = () => (account && account.ent) || deviceEnt() || { tier: 'free' };
 const has = (t) => TIER_RANK[ent().tier] >= TIER_RANK[t];
 const tierReady = (t) => !!cfg && (cfg.tiers_ready || []).includes(t);
 const priceOf = (t, m) => cfg && cfg.offers && cfg.offers[t] ? cfg.offers[t][String(m)] : null;
@@ -845,7 +849,7 @@ const saving = (t, m) => { const a = priceOf(t, 1), c = priceOf(t, m); return a 
 const priceLine = () => { const c = priceOf('essentiel', 12); return c ? `Diagnostic gratuit. Abonnements dès ${eurc(Math.round(c / 12))} par mois en annuel.` : 'Diagnostic gratuit. Le plan complet est sur abonnement.'; };
 /* ---------- Aides : chargées depuis la base, jamais écrites dans le site ---------- */
 const aidsOnly = (d) => ({ aids: d.aids, verified_on: d.verified_on });
-function applyAids(d) { cfg = d; T.load(d.aids, d.verified_on); if (space && space.fiches) T.attach(space.fiches); aidsState = 'ok'; }
+function applyAids(d) { cfg = d; T.load(d.aids, d.verified_on); if (space && space.fiches) T.attach(space.fiches); else if (deviceEnt()) T.attach(deviceUnlock.fiches); aidsState = 'ok'; }
 async function bootAids() {
 let c = null;
 try { c = JSON.parse(localStorage.getItem('trib-aids') || 'null'); } catch (e) {}
@@ -869,7 +873,7 @@ const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); 
 function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
-function endSession() { account = null; space = null; T.attach(null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
+function endSession() { account = null; space = null; T.attach(deviceEnt() ? deviceUnlock.fiches : null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
 async function loadSpace(projectId, applyProfile) {
 if (!sb || !account) return null;
 const { data, error } = await sb.rpc('tribartist_space', { p_token: account.token, p_project: projectId || null });
@@ -933,8 +937,15 @@ if (d.token) sheet = { kind: 'pw', err: '' };
 flash('Ton plan est débloqué');
 return true;
 }
+if (d.device && d.fiches) {
+deviceUnlock = { sid, key: unlockKey(), fiches: d.fiches, email: d.email };
+try { localStorage.setItem('trib-unlock', JSON.stringify(deviceUnlock)); } catch (e) {}
+T.attach(d.fiches); results = T.run(p, new Date()); view = 'plan'; go('res', { replace: true, noload: true });
+flash('Ton plan est débloqué');
+return true;
+}
 otpReset('login'); otp.email = d.email; otp.dest = 'plan';
-otp.note = 'Paiement reçu. Cet email a déjà un compte Tribartist : connecte-toi pour ouvrir ton plan.';
+otp.note = 'Paiement reçu. Connecte-toi pour ouvrir ton plan.';
 go('login', { replace: true });
 return true;
 }
@@ -1153,6 +1164,7 @@ return true;
 /* ---------- Mon projet : abonnement et projets ---------- */
 function subCells() {
 const e = ent();
+if (e.device) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Sur cet appareil. Pour le retrouver ailleurs, connecte-toi avec l’email du paiement.', value: 'Se connecter', onclick: 'login()' })}</div>`;
 if (!account) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
 if (e.tier === 'free') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
 if (e.source === 'projet') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Payé une fois, sans abonnement. Un autre EP ou un autre clip : ' + PROJECT_PRICE + '.', value: '' })}</div>`;
@@ -1775,8 +1787,8 @@ return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre 
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
 if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
-space = null; T.attach(null); account = null; p = blankProfile(); chat = null; reveal = null; pendingProject = null; view = 'plan';
-['trib-account', 'trib-profil', 'trib-chat', 'trib-offer'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+space = null; T.attach(null); account = null; deviceUnlock = null; p = blankProfile(); chat = null; reveal = null; pendingProject = null; view = 'plan';
+['trib-account', 'trib-profil', 'trib-chat', 'trib-offer', 'trib-unlock'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
 if (sb) sb.auth.signOut();
 go('home');
 }
