@@ -511,6 +511,15 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 /* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
 @media (hover:hover){.cta:hover{background:#2f2f2f}.primary:hover,.accessBtn:hover{background:#2f2f2f}}
 .rv .rvcta,.rv .rvcta:hover,.rv .rvcta:active{background:#fff;color:#0d0d0d}
+.cta.pay,.rv .rvcta.rvpay,.rv .rvcta.rvpay:hover,.rv .rvcta.rvpay:active{background:#f5a623;color:#0d0d0d}
+@media (hover:hover){.cta.pay:hover{background:#e8990f}}
+.lkrows{margin-top:16px;border-bottom:.5px solid #dedede}.p0 .lkrows+.cta{margin-top:20px}
+.lkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-top:.5px solid #dedede;padding:14px 0;font:inherit;text-align:left;color:#0d0d0d;cursor:pointer}
+.lkrow b{display:block;font-size:17px;line-height:22px;font-weight:500}.lkrow small{display:block;font-size:14px;line-height:20px;color:#5d5d5d}.lkrow svg{color:#d48806;flex-shrink:0;width:20px;height:20px}
+.lkmore{margin:12px 0 0;text-align:center;font-size:14px;color:#5d5d5d}
+.paynote{margin:10px 0 0;text-align:center;font-size:14px;line-height:20px;color:#5d5d5d}.rvnote{margin:10px 0 0;text-align:center;font-size:14px;color:rgba(255,255,255,.7);flex-shrink:0}
+.payavis{margin:20px 0 0;padding-top:16px;border-top:.5px solid #dedede;text-align:center}.payavis blockquote{margin:0;font-size:16px;line-height:22px;font-weight:500;color:#0d0d0d}.payavis figcaption{margin-top:4px;font-size:13px;color:#8f8f8f}
+.ohavis .stars{color:#0d0d0d}
 </style>
 </head>
 <body>
@@ -888,7 +897,17 @@ if (np) { pendingProject = null; track('project_new', curDiag()); if (space) spa
 return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
-function openOffers(from) { offer.from = from || ''; offer.err = ''; offer.busy = ''; offer.x = null; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; reveal = null; screen = 'offers'; nav(); render(); window.scrollTo(0, 0); track('offers_view', curDiag());
+const PROJECT_PRICE = '6,99 €';
+const subscribed = () => { const e = ent(); return e.source === 'stripe' && !e.legacy && e.tier !== 'free'; };
+function buyProject(from) { track('lock_click', curDiag()); track('buy_click', curDiag()); flash('Le paiement à ' + PROJECT_PRICE + ' n’est pas encore branché sur cette version de test.'); }
+const liveAids = () => { const o = { yes: 0, wait: 1, cond: 2, info: 3 }; return results.filter((r) => stateOf(r) !== 'no').sort((x, y) => o[stateOf(x)] - o[stateOf(y)] || x.missing.length - y.missing.length); };
+const lockLabel = (r) => { const st = stateOf(r), n = r.missing.length; return st === 'yes' ? 'Accessible' : st === 'wait' ? 'Accessible, dates à venir' : st === 'info' ? 'Une réponse à compléter' : n + ' condition' + (n > 1 ? 's' : '') + ' à remplir'; };
+const lockRows = (l, from) => l.map((r, i) => `<button class="lkrow" onclick="buyProject('${from}')"><span><b>Aide ${i + 1}</b><small>${lockLabel(r)}</small></span>${LOCK}</button>`).join('');
+const countLine = (l) => { const st = l.map(stateOf), a = st.filter((x) => x === 'yes' || x === 'wait').length, c = l.length - a; return [a ? a + ' accessible' + (a > 1 ? 's' : '') : '', c ? c + ' avec une condition' : ''].filter(Boolean).join(', '); };
+const payBox = (label, from) => `<button class="cta pay" onclick="buyProject('${from}')">${label} · ${PROJECT_PRICE}</button><p class="paynote">Paiement unique, sans abonnement</p><figure class="payavis"><blockquote>« ${AVIS[1][0]} »</blockquote><figcaption>${AVIS[1][1]}, ${AVIS[1][2]}</figcaption></figure>`;
+const seeLabel = (n) => n > 1 ? `Voir mes ${n} aides` : 'Voir mon aide';
+const srcLine = () => `<p class="fine">D’après les règlements officiels, vérifiés le ${T.VERIFIED_ON}. La commission décide.</p>`;
+function openOffers(from) { if (!subscribed()) return buyProject(from); offer.from = from || ''; offer.err = ''; offer.busy = ''; offer.x = null; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; reveal = null; screen = 'offers'; nav(); render(); window.scrollTo(0, 0); track('offers_view', curDiag());
 if (account && !space) loadSpace(account.project, false).then(() => { if (screen === 'offers') render(); }).catch(() => {}); }
 function placeOffers() {
 const r = document.getElementById('ofrow'); if (!r) return;
@@ -901,48 +920,41 @@ function lockBox(title, items, from) {
 return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Débloquer mon plan${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
 }
 function freePlanView() {
-const X = decide(results), s = (n) => n > 1 ? 's' : '', st = results.map(stateOf), b = X.best || null, today = new Date();
-const nOk = st.filter((x) => x === 'yes' || x === 'wait').length, nCond = st.filter((x) => x === 'cond' || x === 'info').length, nNo = st.filter((x) => x === 'no').length;
-const pills = `<div class="p1c">${nOk ? `<span class="pill ok">${nOk} accessible${s(nOk)}</span>` : ''}${nCond ? `<span class="pill warn">${nCond} avec une condition</span>` : ''}${nNo ? `<span class="pill no">${nNo} fermée${s(nNo)}</span>` : ''}</div>`;
-const unlock = (label) => `<button class="cta" onclick="openOffers('plan')">${label}${ARROW}</button>`;
+const X = decide(results), s = (n) => n > 1 ? 's' : '', b = X.best || null, today = new Date(), live = liveAids(), n = live.length;
 let p0;
 if (X.d === 'info' && X.info) {
 const f = INFO_FIELD(X.info.m), age = /^Indiquer ta date/.test(X.info.m);
-p0 = `<div class="p0"><div class="lbl warn">Une info à compléter</div><div class="p0t">${age ? 'Indique ta date de naissance' : 'Réponds à une question'}</div><div class="p0w">${age ? 'Une aide est réservée à une tranche d’âge' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que '))}. Ta réponse termine ton diagnostic.</div>${pills}${f ? `<button class="cta" onclick="editField('${f}')">${age ? 'Indiquer ma date de naissance' : 'Répondre'}${ARROW}</button>` : ''}</div>`;
-} else if (b && stateOf(b) !== 'no') {
-const a = amountOf(b);
-p0 = `<div class="p0"><div class="lbl ${stateOf(b) === 'yes' ? 'ok' : 'warn'}">${stateOf(b) === 'wait' ? 'Tu pourras demander' : DIAG_K[X.d]}</div><div class="p0t">${b.estimate ? `${a.pre ? a.pre : ''}${nb(a.val)}` : aidName(b)}</div><div class="p0w">${b.estimate ? `avec ${aidName(b)}, si ta demande est acceptée. ` : ''}${esc(reasonOf(b))} <span class="p0src">Source : <a class="link" href="${b.aid.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">règlement officiel ${esc(b.aid.org)}</a>, vérifié le ${b.aid.verifiedOn || T.VERIFIED_ON}.</span></div>${pills}${unlock('Débloquer mon plan')}</div>`;
+p0 = `<div class="p0"><div class="p0t">${age ? 'Indique ta date de naissance' : 'Réponds à une question'}</div><div class="p0w">${age ? 'Une aide est réservée à une tranche d’âge' : esc(X.info.m.replace(/^Confirmer que /, 'Confirme que '))}. Ta réponse termine ton diagnostic.</div>${f ? `<button class="cta" onclick="editField('${f}')">${age ? 'Indiquer ma date de naissance' : 'Répondre'}</button>` : ''}</div>`;
+} else if (n) {
+const cap = 4, more = n - cap;
+p0 = `<div class="p0"><div class="p0t">${n} aide${s(n)} pour ton projet</div><div class="p0w">${countLine(live)}</div><div class="lkrows">${lockRows(live.slice(0, cap), 'row')}</div>${more > 0 ? `<p class="lkmore">+ ${more} autre${s(more)} aide${s(more)}</p>` : ''}${payBox(seeLabel(n), 'plan')}</div>`;
 } else if (X.d === 'later' && b) {
 const hd = hardOf(b);
-p0 = `<div class="p0"><div class="lbl warn">Pas possible pour cette session</div><div class="p0t">${aidName(b)}</div><div class="p0w">Il te manque : ${esc(low(hd[0]))}. Ça ne se règle pas avant la date limite. Si l’aide est reconduite, Pro te prévient dès qu’elle rouvre ou publie ses dates.</div>${pills}${unlock('Être prévenu de la prochaine session')}</div>`;
+p0 = `<div class="p0"><div class="p0t">Une aide hors délai pour cette session</div><div class="p0w">Il te manque : ${esc(low(hd[0]))}. Ça ne se règle pas avant la date limite.</div><button class="cta" onclick="setView('aids')">Voir pourquoi, aide par aide</button></div>`;
 } else {
 const r0 = results.find((r) => r.blockers[0]) || results.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : '';
 const w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
-p0 = `<div class="p0"><div class="lbl no">Aucune aide accessible pour l’instant</div><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce projet'))}</div><div class="p0w">${w ? `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, ${w.recovered.length} aide${s(w.recovered.length)} rouvre${w.recovered.length > 1 ? 'nt' : ''}. Le mois à viser est dans le plan complet.` : `${pv ? esc(pv) + '. ' : ''}C’est le résultat de la comparaison avec ${results.length} règlement${s(results.length)} officiel${s(results.length)}. Un abonnement ne change pas ce résultat.`}</div>${pills}${w ? unlock('Débloquer mon plan') : `<button class="cta" onclick="setView('aids')">Voir pourquoi, aide par aide${ARROW}</button>`}</div>`;
+p0 = `<div class="p0"><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce projet'))}</div><div class="p0w">${w ? `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, ${w.recovered.length} aide${s(w.recovered.length)} rouvre${w.recovered.length > 1 ? 'nt' : ''}.` : `${pv ? esc(pv) + '. ' : ''}Aucune aide n’est accessible pour ce projet. Payer ne change pas ce résultat.`}</div>${w ? payBox('Voir quel mois viser', 'plan') : `<button class="cta" onclick="setView('aids')">Voir pourquoi, aide par aide</button>`}</div>`;
 }
 const ended = account && space && space.ended ? `<div class="alert" role="note"><b>Abonnement terminé</b>Ton abonnement a pris fin le ${dfr(space.ended)}. Ton diagnostic reste gratuit.</div>` : '';
 const keep = !account ? `<button class="link2" onclick="openSignup()">Retrouver ce diagnostic sur un autre appareil</button>` : '';
-return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
+return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}${srcLine()}</main>`;
 }
 function freeAidsView() {
-const X = decide(results), best = X.best || null, open = X.d === 'no' && !T.whatIf(p, new Date()), rec = recommend();
-const G = [['yes', 'Tu peux faire une demande'], ['cond', 'Il te manque une condition'], ['info', 'Une information à compléter'], ['wait', 'Dates pas encore publiées'], ['no', 'Pas possible pour ce projet']];
-const by = (k) => results.filter((r) => stateOf(r) === k).sort((a, b) => (b === best) - (a === best) || hiOf(b) - hiOf(a));
-const card = (r) => {
-const st = stateOf(r), i = results.indexOf(r);
-if (open) return `<div class="acard"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${r.aid.short || esc(r.aid.name)}</b><small>${esc(r.aid.org)} · finance ${esc(finLabel(r))}</small></span></span><span class="acs no">${esc(reasonOf(r))}</span></div>`;
-if (r === best) return `<button class="acard" onclick="openSheet(${i})"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${r.aid.short || esc(r.aid.name)}</b><small>${esc(r.aid.org)} · finance ${esc(finLabel(r))}</small></span>${CHEV}</span>${st === 'no' ? '' : `<span class="aca">${amountLine(r)}</span>`}<span class="acs ${STATE[st][0]}">${esc(reasonOf(r))}</span></button>`;
-return `<button class="acard locked" onclick="openOffers('aid')"><span class="acrow"><span class="ico lk">${LOCK}</span><span class="acn"><b>Aide réservée aux abonnés</b><small>Finance ${esc(finLabel(r))}</small></span>${CHEV}</span>${st === 'no' || !r.estimate ? '' : `<span class="aca">${amountLine(r)}</span>`}</button>`;
-};
-const body = G.map(([k, t]) => { const l = by(k); return l.length ? `<section class="grp"><h2 class="sec2"><span class="dot ${STATE[k][0]}" aria-hidden="true"></span>${t} <span class="cnt">${l.length}</span></h2>${k === 'no' && !open && results.length > l.length ? `<p class="intro" style="margin:0 4px">La raison, aide par aide, est dans le plan complet.</p>` : l.map(card).join('')}</section>` : ''; }).join('');
-return `${head('Mes aides')}<main class="page"><p class="intro">${results.length} aides officielles comparées à ton projet. ${open ? 'Aucune n’est accessible pour ce projet : voici pourquoi, aide par aide.' : 'Le diagnostic est gratuit. Le nom, les conditions et les démarches de chaque aide sont réservés aux abonnés.'}</p>${body}${rec ? `<button class="cta" style="margin-top:20px" onclick="openOffers('aids')">Débloquer mon plan${ARROW}</button>` : ''}</main>`;
+const live = liveAids(), n = live.length, w = T.whatIf(p, new Date()), open = !n && !w, s = (k) => k > 1 ? 's' : '', closed = results.length - n;
+if (open) {
+const card = (r) => `<div class="acard"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${r.aid.short || esc(r.aid.name)}</b><small>${esc(r.aid.org)} · finance ${esc(finLabel(r))}</small></span></span><span class="acs no">${esc(reasonOf(r))}</span></div>`;
+return `${head('Mes aides')}<main class="page"><p class="intro">Aucune aide n’est accessible pour ce projet. Voici pourquoi, aide par aide.</p>${results.map(card).join('')}${srcLine()}</main>`;
+}
+const body = n ? `<div class="p0"><div class="p0t">${n} aide${s(n)} pour ton projet</div><div class="p0w">${countLine(live)}${closed ? `, ${closed} fermée${s(closed)}` : ''}</div><div class="lkrows">${lockRows(live, 'aid')}</div>${payBox(seeLabel(n), 'aids')}</div>`
+: `<div class="p0"><div class="p0t">${w.recovered.length} aide${s(w.recovered.length)} à rouvrir</div><div class="p0w">En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}.</div>${payBox('Voir quel mois viser', 'aids')}</div>`;
+return `${head('Mes aides')}<main class="page">${body}${srcLine()}</main>`;
 }
 function freeAidSheet(r, wrap) {
 const a = r.aid, st = stateOf(r);
 return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`, `<div class="sec"><span class="pill ${STATE[st][0]}">${STATE[st][1]}</span><div class="help" style="margin-top:6px">${esc(a.name)}</div><div class="help" style="margin-top:2px">${esc(a.org)} · ${esc(orgWhat(a.org))}</div></div>
 <div class="sec"><div class="lab">Montant</div>${r.estimate ? `<div class="val" style="font-size:20px;font-weight:800">${esc(r.estimate.text)}</div><div class="help">Si ta demande est acceptée. La commission décide.</div>` : `<div class="val">${esc(a.amount)}</div>`}</div>
 <div class="sec"><div class="lab">Pourquoi cette aide</div><div class="help">${esc(reasonOf(r))}</div></div>
-${recommend() ? `<div class="sec">${lockBox('Dans la fiche complète', ['Les conditions à vérifier toi-même', 'Les étapes et les justificatifs', 'Les échéances et ce qui se passe après l’accord'], 'fiche')}</div>` : ''}
 <div class="sec"><div class="info">Règlement officiel vérifié le ${a.verifiedOn || T.VERIFIED_ON}. On te dit si tu peux demander, la commission décide.</div></div>`,
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
@@ -1041,6 +1053,7 @@ if (!sb) return go(p.done ? 'res' : 'home', { replace: true });
 if (paid === '0') {
 track('checkout_cancel', curDiag());
 try { const o = JSON.parse(localStorage.getItem('trib-offer') || 'null'); if (o && TIER_RANK[o.tier] && periodOf(o.months)[0] === Number(o.months)) { offer.months = Number(o.months); offer.picked = o.tier; offer.x = null; } } catch (e) {}
+if (!subscribed()) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
 screen = 'offers'; nav(true); render(); return true;
 }
 if (!account) return claimPayment(sid);
@@ -1097,8 +1110,8 @@ return true;
 /* ---------- Mon projet : abonnement et projets ---------- */
 function subCells() {
 const e = ent();
-if (!account) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Voir les offres', sub: priceLine(), onclick: "openOffers('menu')" })}</div>`;
-if (e.tier === 'free') return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Diagnostic gratuit', sub: 'Le plan, les fiches et les rappels sont réservés aux abonnés.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
+if (!account) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
+if (e.tier === 'free') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
 if (e.legacy) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Accès conservé', sub: 'Ton plan et tes rappels restent ouverts, comme avant. Les alertes et les nouveaux projets sont dans les offres.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
 const stripe = e.source === 'stripe', can = stripe && e.refundable_until && new Date(e.refundable_until) > new Date(), P = periodOf(e.months), nx = stripe && !e.cancel ? e.next : null, NP = nx ? periodOf(nx.months) : P;
 const due = e.status === 'past_due';
@@ -1149,7 +1162,7 @@ function projectCells() {
 if (!account) return '';
 const list = (space && space.projects) || [], canNew = has('essentiel') && !ent().legacy;
 const rows = list.length > 1 ? list.map((x) => cell({ title: esc(x.name), sub: x.saved_at ? 'Mis à jour le ' + new Date(x.saved_at).toLocaleDateString('fr-FR') : '', value: x.id === account.project ? 'Ouvert' : '', onclick: x.id === account.project ? `renameProject('${x.id}')` : `switchProject('${x.id}')` })).join('') : '';
-return `<div class="igh">Tes projets</div><div class="ig">${rows}${cell({ title: 'Nouveau projet', sub: canNew ? 'Un autre EP ou un autre clip. Tes projets précédents sont gardés.' : 'Réservé aux abonnés. Ton projet actuel est gardé.', value: canNew ? '' : 'Offres', onclick: canNew ? 'askNewProject()' : "openOffers('project')" })}</div>`;
+return `<div class="igh">Tes projets</div><div class="ig">${rows}${cell({ title: 'Nouveau projet', sub: canNew ? 'Un autre EP ou un autre clip. Tes projets précédents sont gardés.' : 'Un autre EP ou un autre clip : ' + PROJECT_PRICE + ' par projet.', value: '', onclick: canNew ? 'askNewProject()' : "openOffers('project')" })}</div>`;
 }
 async function switchProject(id) {
 planLoading = true; render();
@@ -1829,35 +1842,28 @@ return { pre: Math.round(e.lo) < Math.round(e.hi) ? 'jusqu’à ' : '', val: eur
 /* Révélation : chaque carte apporte une information nouvelle. Sans abonnement, les cartes dépendent du diagnostic. */
 function freeCards(rs, X, today) {
 const s = (n) => n > 1 ? 's' : '', b = X.best, C = [];
-const big = (r) => { const a = amountOf(r); return r.estimate ? `${a.pre ? `<span class="rvof">${a.pre}</span>` : ''}${a.val}` : esc(amountText(r) || aidName(r)); };
-const amountCard = (k, r) => { const e = r.estimate, bb = r.aid.est && r.aid.est.base && r.aid.est.rate ? T.budgetFor(r.aid.est.base, p) : null;
-const share = e && e.hi !== null && bb && bb[1] ? ` Jusqu’à ${Math.min(100, Math.round(e.hi / bb[1] * 100))} % de ton budget ${FIN_LABEL_APP[r.aid.est.base] || ''} financé.` : e && r.aid.est && r.aid.est.fixed ? ' Montant fixe.' : '';
-return { k, big: big(r), small: !e, t: `avec ${aidName(r)}.${share} D’après son règlement officiel, vérifié le ${T.VERIFIED_ON}.` }; };
-if ((X.d === 'yes' || X.d === 'doable') && b) {
-C.push(amountCard(X.d === 'doable' ? 'À ta portée' : stateOf(b) === 'wait' ? 'Tu pourras demander' : 'Tu peux demander', b));
-if (X.d === 'doable') { const m = b.missing, more = m.length - 1; C.push({ k: 'La condition à remplir', big: esc(T.toDo(m[0]).replace(/ \(.*\)$/, '')), small: 1, t: `${thirdParty(m[0]) ? 'Elle dépend d’une autre personne. ' : 'Tu peux la remplir avant la date de dépôt. '}${more ? `Il reste ${more} autre${s(more)} étape${s(more)}. ` : ''}Comment faire et avant quand : dans le plan complet.` }); }
-const o = rs.filter((x) => x !== b && stateOf(x) !== 'no');
-if (o.length) C.push({ k: 'Et ce n’est pas tout', big: `+${o.length} aide${s(o.length)}`, t: `${o.length > 1 ? 'D’autres aides sont ouvertes' : 'Une autre aide est ouverte'} pour ton projet. ${o.length > 1 ? 'Leurs noms, leurs montants et leurs conditions sont' : 'Son nom, son montant et ses conditions sont'} dans le plan complet.` });
-else if (X.d === 'yes' && X.alert) C.push({ k: 'Ce qui peut te la faire perdre', big: esc(X.alert.title), small: 1, t: `C’est une condition du règlement ${esc(b.aid.org)}.` });
-C[C.length - 1].cta = 'offers';
+const live = rs.filter((r) => stateOf(r) !== 'no'), n = live.length;
+if (X.d === 'info' && X.info) {
+const m = X.info.m, age = /^Indiquer ta date/.test(m), f = INFO_FIELD(m);
+C.push({ k: 'Une réponse décide', big: 'Une aide de plus', small: 1, t: 'Selon ta réponse, tu peux la demander ou non.' });
+C.push({ k: 'La question', big: age ? 'Ta date de naissance' : esc(m.replace(/^Confirmer que /, 'Confirme que ')), small: 1, t: age ? 'Cette aide est réservée à une tranche d’âge.' : 'Ta réponse termine ton diagnostic.', cta: f ? 'answer' : 'plan', field: f });
 return C;
 }
-if (X.d === 'info' && X.info) {
-const r = X.info.r, m = X.info.m, age = /^Indiquer ta date/.test(m), f = INFO_FIELD(m);
-C.push({ k: 'Une réponse décide', big: big(r), small: !r.estimate, t: r.estimate ? `avec ${aidName(r)}, selon ta réponse.` : 'Selon ta réponse, tu peux la demander ou non.' });
-C.push({ k: 'La question', big: age ? 'Ta date de naissance' : esc(m.replace(/^Confirmer que /, 'Confirme que ')), small: 1, t: age ? 'Cette aide est réservée à une tranche d’âge.' : 'Ta réponse termine ton diagnostic.', cta: f ? 'answer' : 'plan', field: f });
+if (n) {
+const st = live.map(stateOf), ok = st.filter((x) => x === 'yes' || x === 'wait').length, cond = n - ok;
+C.push({ k: 'Ton résultat', big: `${n} aide${s(n)}`, t: `pour ton projet. ${[ok ? `${ok} accessible${s(ok)}` : '', cond ? `${cond} avec une condition` : ''].filter(Boolean).join(', ')}. D’après les règlements officiels.`, cta: 'buy', buy: n > 1 ? `Voir mes ${n} aides` : 'Voir mon aide' });
 return C;
 }
 if (X.d === 'later' && b) {
 const hd = hardOf(b);
-C.push({ k: 'Pas possible pour cette session', big: aidName(b), small: 1, t: `Montant : ${amountLine(b)}. Une condition ne peut pas être remplie avant la date limite de cette session.` });
-C.push({ k: 'À préparer pour la prochaine session', big: esc(T.toDo(hd[0]).replace(/ \(.*\)$/, '')) + (hd.length > 1 ? ` (+${hd.length - 1})` : ''), small: 1, t: 'Si l’aide est reconduite, Pro te prévient dès qu’elle rouvre ou publie ses dates.', cta: 'notify' });
+C.push({ k: 'Pas possible pour cette session', big: 'Une aide hors délai', small: 1, t: 'Une condition ne peut pas être remplie avant la date limite de cette session.' });
+C.push({ k: 'À préparer pour la prochaine session', big: esc(T.toDo(hd[0]).replace(/ \(.*\)$/, '')) + (hd.length > 1 ? ` (+${hd.length - 1})` : ''), small: 1, t: 'Si l’aide est reconduite, c’est ce qu’il faudra avoir.', cta: 'aids' });
 return C;
 }
 const r0 = rs.find((r) => r.blockers[0]) || rs.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : 'Aucune aide pour ce projet';
 const closed = rs.filter((r) => stateOf(r) === 'no').length, w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
-C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} sur ${rs.length} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. Vérifié sur les règlements officiels.` });
-if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}. Le mois à viser et les aides concernées sont dans le plan complet.`, cta: 'offers' });
+C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. D’après les règlements officiels.` });
+if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}.`, cta: 'buy', buy: 'Voir quel mois viser' });
 else { if (pv) C.push({ k: 'Ce qui changerait', big: esc(pv), small: 1, t: 'Pour un prochain projet. Pour celui-ci, la raison de chaque aide est dans « Mes aides ».' }); C[C.length - 1].cta = 'aids'; }
 return C;
 }
@@ -1899,8 +1905,7 @@ const nb = (t) => t.replace(/(\d) (?=\d|€)/g, '$1&nbsp;');
 const cards = revealCards().map((x) => Object.assign(x, { t: nb(x.t), big: nb(x.big) })), c = cards[reveal.step];
 clearTimeout(revealTimer);
 const last = reveal.step === cards.length - 1;
-const act = { offers: `<button class="cta rvcta" onclick="openOffers('reveal')">Débloquer mon plan${ARROW}</button>`,
-notify: `<button class="cta rvcta" onclick="openOffers('reveal')">Être prévenu de la prochaine session${ARROW}</button>`,
+const act = { buy: `<button class="cta rvcta rvpay" onclick="buyProject('reveal')">${c.buy || 'Voir mon plan'} · ${PROJECT_PRICE}</button><p class="rvnote">Paiement unique, sans abonnement</p>`,
 answer: `<button class="cta rvcta" onclick="reveal=null;render();editField('${c.field}')">Répondre${ARROW}</button>`,
 aids: `<button class="cta rvcta" onclick="reveal=null;setView('aids')">Voir pourquoi, aide par aide${ARROW}</button>` }[c.cta] || `<button class="cta rvcta" onclick="revealNext()">Voir mon plan${ARROW}</button>`;
 return `<div class="rv" onclick="if(!event.target.closest('button'))revealNext()">
