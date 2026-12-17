@@ -511,11 +511,12 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 /* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
 @media (hover:hover){.cta:hover{background:#2f2f2f}.primary:hover,.accessBtn:hover{background:#2f2f2f}}
 .rv .rvcta,.rv .rvcta:hover,.rv .rvcta:active{background:#fff;color:#0d0d0d}
-.cta.pay,.rv .rvcta.rvpay,.rv .rvcta.rvpay:hover,.rv .rvcta.rvpay:active{background:#f5a623;color:#0d0d0d}
-@media (hover:hover){.cta.pay:hover{background:#e8990f}}
+.cta.pay{background:linear-gradient(135deg,#fce2ba 0%,#f3c47a 30%,#e7a33e 62%,#b07f00 100%);color:#2b1d00;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(120,80,0,.25)}
+@media (hover:hover){.cta.pay:hover{background:linear-gradient(135deg,#f8d8a6 0%,#eab869 30%,#d9952f 62%,#9c7000 100%)}}
+.p0:has(.lkrows){background:linear-gradient(180deg,#fce2ba 0,#fdf3e3 120px,#fff 260px)}
 .lkrows{margin-top:16px;border-bottom:.5px solid #dedede}.p0 .lkrows+.cta{margin-top:20px}
 .lkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-top:.5px solid #dedede;padding:14px 0;font:inherit;text-align:left;color:#0d0d0d;cursor:pointer}
-.lkrow b{display:block;font-size:17px;line-height:22px;font-weight:500}.lkrow small{display:block;font-size:14px;line-height:20px;color:#5d5d5d}.lkrow svg{color:#d48806;flex-shrink:0;width:20px;height:20px}
+.lkrow b{display:block;font-size:17px;line-height:22px;font-weight:500}.lkrow small{display:block;font-size:14px;line-height:20px;color:#5d5d5d}.lkrow svg{color:#b07f00;flex-shrink:0;width:20px;height:20px}
 .lkmore{margin:12px 0 0;text-align:center;font-size:14px;color:#5d5d5d}
 .paynote{margin:10px 0 0;text-align:center;font-size:14px;line-height:20px;color:#5d5d5d}.rvnote{margin:10px 0 0;text-align:center;font-size:14px;color:rgba(255,255,255,.7);flex-shrink:0}
 .payavis{margin:20px 0 0;padding-top:16px;border-top:.5px solid #dedede;text-align:center}.payavis blockquote{margin:0;font-size:16px;line-height:22px;font-weight:500;color:#0d0d0d}.payavis figcaption{margin-top:4px;font-size:13px;color:#8f8f8f}
@@ -1469,7 +1470,7 @@ if (chat.an >= n) { clearInterval(t); finishChat(); }
 }
 function finishChat() {
 chat.phase = 'done'; p.done = true; save(); saveChat(); track('chat_done', curDiag());
-reveal = { step: 0 }; view = 'plan';
+reveal = revealCards().length ? { step: 0 } : null; view = 'plan';
 if (!account) return go('res');
 planLoading = true; screen = 'res'; render();
 resave().then(() => { planLoading = false; go('res', { noload: true }); });
@@ -1849,11 +1850,7 @@ C.push({ k: 'Une réponse décide', big: 'Une aide de plus', small: 1, t: 'Selon
 C.push({ k: 'La question', big: age ? 'Ta date de naissance' : esc(m.replace(/^Confirmer que /, 'Confirme que ')), small: 1, t: age ? 'Cette aide est réservée à une tranche d’âge.' : 'Ta réponse termine ton diagnostic.', cta: f ? 'answer' : 'plan', field: f });
 return C;
 }
-if (n) {
-const st = live.map(stateOf), ok = st.filter((x) => x === 'yes' || x === 'wait').length, cond = n - ok;
-C.push({ k: 'Ton résultat', big: `${n} aide${s(n)}`, t: `pour ton projet. ${[ok ? `${ok} accessible${s(ok)}` : '', cond ? `${cond} avec une condition` : ''].filter(Boolean).join(', ')}. D’après les règlements officiels.`, cta: 'buy', buy: n > 1 ? `Voir mes ${n} aides` : 'Voir mon aide' });
-return C;
-}
+if (n) return C;
 if (X.d === 'later' && b) {
 const hd = hardOf(b);
 C.push({ k: 'Pas possible pour cette session', big: 'Une aide hors délai', small: 1, t: 'Une condition ne peut pas être remplie avant la date limite de cette session.' });
@@ -1863,7 +1860,7 @@ return C;
 const r0 = rs.find((r) => r.blockers[0]) || rs.find((r) => hardOf(r).length), why = r0 ? (r0.blockers[0] || hardOf(r0)[0]) : 'Aucune aide pour ce projet';
 const closed = rs.filter((r) => stateOf(r) === 'no').length, w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
 C.push({ k: 'Ce qui bloque ton financement', big: esc(causeOf(why)), small: 1, t: `${closed} aide${s(closed)} ${closed > 1 ? 'sont fermées' : 'est fermée'} pour ce projet. D’après les règlements officiels.` });
-if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}.`, cta: 'buy', buy: 'Voir quel mois viser' });
+if (w) C.push({ k: 'Ce que tu peux changer', big: `${w.recovered.length} aide${s(w.recovered.length)} à rouvrir`, small: 1, t: `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}.`, cta: 'plan' });
 else { if (pv) C.push({ k: 'Ce qui changerait', big: esc(pv), small: 1, t: 'Pour un prochain projet. Pour celui-ci, la raison de chaque aide est dans « Mes aides ».' }); C[C.length - 1].cta = 'aids'; }
 return C;
 }
