@@ -1262,7 +1262,7 @@ const rows = W.ants.map(antLine).join('') + (W.needDate ? `<li><b>Date de créat
 const an = rows ? `<div class="watch"><div class="lbl">Dates à venir</div><ul>${rows}</ul>${pro && W.ants.length ? '<p class="watchn">Tu reçois un email 30 jours avant chacune de ces dates.</p>' : ''}</div>` : '';
 let sv = '';
 if (pro) sv = `<div class="watch"><div class="lbl">Surveillance</div><ul>${W.closed.length ? `<li><b>${W.closed.length} aide${s(W.closed.length)} fermée${s(W.closed.length)} sous surveillance</b><small>${W.closed.map(aidName).join(', ')}. Tu reçois un email dès la réouverture ou la publication d’une date.</small></li>` : ''}<li><b>Tes aides sont suivies</b><small>Tu reçois un email si une date, une condition ou un montant change, ou si une nouvelle aide correspond à ton projet.</small></li></ul></div>`;
-else if (tierReady('pro') && (W.live.length || W.closed.length)) sv = `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>Être prévenu par email</b><small>${W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : W.ants.length ? 'Sois prévenu si une aide change, et avant chacune de tes dates à venir.' : 'Sois prévenu si une date, une condition ou un montant change.'} Avec l’offre Pro.</small></span>${CHEV}</button>`;
+else if (subscribed() && tierReady('pro') && (W.live.length || W.closed.length)) sv = `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>Être prévenu par email</b><small>${W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : W.ants.length ? 'Sois prévenu si une aide change, et avant chacune de tes dates à venir.' : 'Sois prévenu si une date, une condition ou un montant change.'} Avec l’offre Pro.</small></span>${CHEV}</button>`;
 return ch + an + sv;
 }
 window.addEventListener('pageshow', (ev) => { if (ev.persisted && offer.busy) { offer.busy = ''; render(); } });
@@ -1743,6 +1743,9 @@ render();
 async function saveEdit() {
 const { id, val } = sheet;
 if (id === 'finance' && !val.length) return;
+const di = document.querySelector('.sheet input[type=date]'); const v2 = di && di.value ? di.value : val;
+if ((id === 'birth' || id === 'structureDate') && !v2) { flash('Choisis une date'); return; }
+if (v2 !== val) { sheet.val = v2; return saveEdit(); }
 if (id === 'birth' && !validBirth(val)) { flash('Entre une date de naissance valide'); return; }
 if (id === 'structureDate' && val && (!/^\d{4}-\d{2}-\d{2}$/.test(val) || val > todayIso() || val < '1950-01-01')) { flash('Entre une date valide'); return; }
 p[id] = val; if (id === 'titres') p.titresLabel = '';
@@ -1759,8 +1762,8 @@ flash(ok ? 'Plan mis à jour' : 'Pas enregistré. Réessaie.');
 }
 function editSheetBody(s) {
 const f = ALLQ.find((x) => x.id === s.id);
-if (s.id === 'birth') return `<div style="padding:16px"><input class="field" type="date" min="1926-01-01" max="${todayIso()}" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Demandée parce qu’une des aides qui te concernent est réservée à une tranche d’âge.</div></div>`;
-if (s.id === 'structureDate') return `<div style="padding:16px"><input class="field" type="date" min="1950-01-01" max="${todayIso()}" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Celle de ton Kbis ou de ton récépissé de déclaration. Demandée parce qu’une aide de ton projet exige une ancienneté : avec la date exacte, ton plan se met à jour tout seul.</div><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Je ne la connais pas</button></div>`;
+if (s.id === 'birth') return `<div style="padding:16px"><input class="field" type="date" min="1926-01-01" max="${todayIso()}" value="${esc(s.val || '')}" oninput="sheet.val=this.value" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Demandée parce qu’une des aides qui te concernent est réservée à une tranche d’âge.</div></div>`;
+if (s.id === 'structureDate') return `<div style="padding:16px"><input class="field" type="date" min="1950-01-01" max="${todayIso()}" value="${esc(s.val || '')}" oninput="sheet.val=this.value" onchange="sheet.val=this.value"><div class="help" style="margin-top:8px">Celle de ton Kbis ou de ton récépissé de déclaration. Demandée parce qu’une aide de ton projet exige une ancienneté : avec la date exacte, ton plan se met à jour tout seul.</div><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Je ne la connais pas</button></div>`;
 if (s.id === 'titres') return `<div style="padding:24px 16px;display:flex;align-items:center;justify-content:center;gap:24px"><button class="sq" aria-label="Retirer un titre" onclick="sheet.val=Math.max(1,sheet.val-1);render()">−</button><b style="font-size:34px;min-width:60px;text-align:center">${s.val}</b><button class="sq" aria-label="Ajouter un titre" onclick="sheet.val=Math.min(40,sheet.val+1);render()">+</button></div>`;
 if (s.id === 'shoot') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val && s.val !== 'done' ? s.val : '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='done';saveEdit()">Déjà tourné</button><button class="link" style="margin-top:12px;display:block" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
 if (s.id === 'release') return `<div style="padding:16px"><input class="field" type="month" value="${esc(s.val || '')}" onchange="sheet.val=this.value"><button class="link" style="margin-top:12px" onclick="sheet.val='';saveEdit()">Pas encore de date</button></div>`;
