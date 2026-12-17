@@ -2085,7 +2085,7 @@ ${cell({ title: 'Un pro peut te recommander', value: yn(p.entourage), onclick: "
 </div>
 ${subCells()}
 <div class="igh">Ton compte</div><div class="ig">
-${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', sub: 'Pour te connecter sans code.', value: 'Créer ou changer', onclick: 'askPw()' }) + (has('essentiel') ? cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : cell({ title: 'Rappels par email', sub: 'Réservés aux abonnés.', value: 'Tarifs', onclick: "openOffers('reminders')" })) : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
+${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', sub: 'Pour te connecter sans code.', value: 'Créer ou changer', onclick: 'askPw()' }) + (subscribed() ? cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : '') : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
