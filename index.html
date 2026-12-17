@@ -434,30 +434,6 @@ h1{font-size:28px;line-height:1.2}.feature h1{font-size:clamp(28px,7.5vw,36px);l
 /* ===== Calque ChatGPT, mesuré sur leurs écrans (1 px CSS = 1 pt iPhone) ===== */
 body{font-size:17px;letter-spacing:-.01em}
 /* Tarifs : copie de la page d'abonnement ChatGPT */
-.app:has(.pw){max-width:560px}
-.pw{background:#fff;min-height:100dvh;padding:8px 32px calc(190px + env(safe-area-inset-bottom));box-sizing:border-box}
-.pwtop{display:flex;justify-content:flex-end;margin:0 -16px}
-.pwx{width:44px;height:44px;border-radius:9999px;border:0;background:#f9f9f9;color:#0d0d0d;display:grid;place-items:center;cursor:pointer}
-.pwt{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.02em;text-align:center;margin:28px 0 0;color:#0d0d0d;text-wrap:balance}
-.pwsub{font-size:17px;line-height:22px;color:#5d5d5d;text-align:center;margin:14px 0 0;text-wrap:balance}
-.pwseg{display:flex;justify-content:center;gap:6px;margin:28px 0 0;flex-wrap:nowrap}
-.pwseg button{height:36px;padding:0 12px;white-space:nowrap;border-radius:9999px;border:0;background:#f9f9f9;color:#5d5d5d;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
-.pwseg button.on{background:#0d0d0d;color:#fff}
-.pwtiles{display:flex;gap:16px;overflow-x:auto;margin:16px -32px 0;padding:0 32px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pwtiles::-webkit-scrollbar{display:none}
-.pwtile{flex:0 0 148px;height:84px;border-radius:20px;border:2px solid transparent;background:#f9f9f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer;scroll-snap-align:center;position:relative;padding:0}
-.pwtile b{font-size:20px;line-height:24px;font-weight:600;color:#8f8f8f;letter-spacing:-.01em}.pwtile span{font-size:16px;line-height:20px;color:#8f8f8f}
-.pwtile i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:18px;font-weight:600;background:#3a83f6;color:#fff;border-radius:9999px;padding:0 8px;white-space:nowrap}
-.pwtile.on{background:#fff;border-color:#0d0d0d}.pwtile.on b{color:#0d0d0d}.pwtile.on span{color:#5d5d5d}
-.pwtiles{padding-top:10px;margin-top:6px}
-.pwcard{margin:16px 0 0;border:1px solid #e5e5e5;border-radius:24px;padding:24px 24px 4px}
-.pwhead{font-size:17px;line-height:22px;color:#5d5d5d;margin:0 0 20px}
-.pwcard ul{list-style:none;margin:0;padding:0}.pwcard li{display:flex;gap:16px;align-items:flex-start;font-size:17px;line-height:22px;color:#0d0d0d;margin:0 0 20px}.pwcard li svg{flex:none;color:#3a83f6;margin-top:0}
-.pwlegal{font-size:13px;line-height:18px;color:#8f8f8f;text-align:center;margin:20px 0 0}.pwlegal a,.pwlegal button{color:#8f8f8f;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer}
-.pwlink{display:block;margin:16px auto 0;background:none;border:0;font:inherit;font-size:15px;color:#0d0d0d;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pwbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;box-sizing:border-box;padding:28px 32px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 28px);z-index:6}
-.pwcta{width:100%;height:56px;border-radius:9999px;border:0;background:#0d0d0d;color:#fff;font:inherit;font-size:18px;font-weight:600;letter-spacing:-.01em;cursor:pointer}
-.pwcta:disabled{background:#f9f9f9;color:#8f8f8f;cursor:default}
-.pwfoot{font-size:15px;line-height:20px;color:#0d0d0d;text-align:center;margin:14px 0 0;text-wrap:balance}
 /* Espace connecté : copie de l'écran Compte de ChatGPT */
 .app:has(.apphead){background:#fcfcfc}.page{background:#fcfcfc}.apphead,.chathead.apphead{background:rgba(252,252,252,.96)}
 .chattitle{font-size:17px;font-weight:600}
@@ -821,18 +797,9 @@ if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const TIER_RANK = { free: 0, essentiel: 1, pro: 2 };
-const TIERS = [
-{ id: 'essentiel', name: 'Essentiel', verb: 'Savoir et s’organiser', promise: 'Sache quoi demander, quand et à qui, et organise-toi.',
-points: ['Toutes tes aides : conditions, montants et sources officielles', 'Tes démarches dans l’ordre et la liste officielle des justificatifs', 'Toutes tes dates : dépôts, délais après ta sortie, ancienneté et limite d’âge', 'Un rappel 14 jours puis 3 jours avant chaque date de dépôt', 'La simulation de dates, les corrections importantes, plusieurs projets'] },
-{ id: 'pro', name: 'Pro', verb: 'Être prévenu', promise: 'Tribartist surveille tes aides et te prévient quand quelque chose change.', plus: 'Tout Essentiel, et en plus :',
-points: ['Un email dès qu’une aide de ton plan rouvre ou publie une date', 'Un email quand une condition ou un montant est modifié', 'Un email quand une nouvelle aide correspond à ton projet', 'Un email avant chaque date liée à ta situation : ancienneté atteinte, délai qui se termine, limite d’âge'] }
-];
-const PERIODS = [[1, 'Mensuel', 'chaque mois'], [3, 'Trimestriel', 'tous les 3 mois'], [12, 'Annuel', 'chaque année']];
-const periodOf = (m) => PERIODS.find((x) => x[0] === Number(m)) || PERIODS[2];
 const LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 let cfg = null, aidsState = 'loading', priceState = 'loading', space = null;
-let offer = { months: 12, busy: '', err: '', from: '', picked: '' };
 let pendingProject = null; // { name } : le prochain enregistrement crée un nouveau projet
 let deviceUnlock = null;
 try { deviceUnlock = JSON.parse(localStorage.getItem('trib-unlock') || 'null'); } catch (e) {}
@@ -840,13 +807,8 @@ const unlockKey = () => JSON.stringify([p.finance || null, p.region || null, p.t
 const deviceEnt = () => deviceUnlock && deviceUnlock.key === unlockKey() ? { tier: 'essentiel', source: 'projet', device: true } : null;
 const ent = () => (account && account.ent) || deviceEnt() || { tier: 'free' };
 const has = (t) => TIER_RANK[ent().tier] >= TIER_RANK[t];
-const tierReady = (t) => !!cfg && (cfg.tiers_ready || []).includes(t);
-const priceOf = (t, m) => cfg && cfg.offers && cfg.offers[t] ? cfg.offers[t][String(m)] : null;
 const eurc = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) + ' €';
 const dfr = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const tierName = (t) => (TIERS.find((x) => x.id === t) || { name: '' }).name;
-const saving = (t, m) => { const a = priceOf(t, 1), c = priceOf(t, m); return a && c && m > 1 ? Math.round((1 - c / (a * m)) * 100) : 0; };
-const priceLine = () => { const c = priceOf('essentiel', 12); return c ? `Diagnostic gratuit. Abonnements dès ${eurc(Math.round(c / 12))} par mois en annuel.` : 'Diagnostic gratuit. Le plan complet est sur abonnement.'; };
 /* ---------- Aides : chargées depuis la base, jamais écrites dans le site ---------- */
 const aidsOnly = (d) => ({ aids: d.aids, verified_on: d.verified_on });
 function applyAids(d) { cfg = d; T.load(d.aids, d.verified_on); if (space && space.fiches) T.attach(space.fiches); else if (deviceEnt()) T.attach(deviceUnlock.fiches); aidsState = 'ok'; }
@@ -883,15 +845,7 @@ space = data;
 setAccount(Object.assign({}, account, { email: data.email, reminders: data.reminders, ent: data.ent, project: data.project || null }));
 T.attach(data.fiches || null);
 if (applyProfile && data.profile) { p = projectId ? Object.assign(blankProfile(), data.profile) : Object.assign(p, data.profile); p.done = true; save(); }
-resyncIfDue();
 return data;
-}
-let resynced = false;
-async function resyncIfDue() {
-const e = ent();
-if (resynced || e.source !== 'stripe' || !(e.status === 'past_due' || new Date(e.ends_at) <= new Date())) return;
-resynced = true;
-try { const d = await payCall({ action: 'sync' }); if (d.ok) { await loadSpace(account.project, false); render(); } } catch (err) {}
 }
 async function saveProject() {
 const np = pendingProject;
@@ -905,7 +859,6 @@ return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
 const PROJECT_PRICE = '6,99 €';
-const subscribed = () => { const e = ent(); return e.source === 'stripe' && !e.legacy && e.tier !== 'free'; };
 let buying = false;
 async function buyProject(from) {
 if (buying) return;
@@ -958,18 +911,7 @@ const countLine = (l) => { const st = l.map(stateOf), a = st.filter((x) => x ===
 const payBox = (label, from) => `<button class="cta pay" onclick="buyProject('${from}')">${label} · ${PROJECT_PRICE}</button><p class="paynote">Paiement unique, sans abonnement</p><figure class="payavis"><blockquote>« ${AVIS[1][0]} »</blockquote><figcaption>${AVIS[1][1]}, ${AVIS[1][2]}</figcaption></figure>`;
 const seeLabel = (n) => n > 1 ? `Voir mes ${n} aides` : 'Voir mon aide';
 const srcLine = () => `<p class="fine">D’après les règlements officiels, vérifiés le ${T.VERIFIED_ON}. La commission décide.</p>`;
-function openOffers(from) { if (!subscribed()) return buyProject(from); offer.from = from || ''; offer.err = ''; offer.busy = ''; offer.x = null; if (from && from !== 'menu') track('lock_click', curDiag()); sheet = null; reveal = null; screen = 'offers'; nav(); render(); window.scrollTo(0, 0); track('offers_view', curDiag());
-if (account && !space) loadSpace(account.project, false).then(() => { if (screen === 'offers') render(); }).catch(() => {}); }
-function placeOffers() {
-const r = document.getElementById('ofrow'); if (!r) return;
-if (offer.x == null) { const el = r.querySelector('.pwtile.on') || r.children[0]; offer.x = el ? el.offsetLeft - r.offsetLeft - (r.clientWidth - el.clientWidth) / 2 : 0; }
-r.scrollLeft = offer.x;
-}
-function closeOffers() { goBack(p.done || account ? 'res' : 'home'); }
 const reasonOf = (r) => { const st = stateOf(r); return st === 'yes' ? 'D’après tes réponses, tu remplis les conditions que Tribartist peut vérifier.' : st === 'wait' ? 'Tu remplis les conditions vérifiables. L’organisme n’a pas encore publié ses prochaines dates.' : st === 'cond' ? 'Il te manque une condition : ' + low(T.toDo(r.missing[0]).replace(/ \(.*\)$/, '')) + '.' : st === 'info' ? 'Une réponse manque pour savoir si elle est pour toi.' : causeOf(r.blockers[0] || hardOf(r)[0] || 'Pas pour ce projet') + '.'; };
-function lockBox(title, items, from) {
-return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Débloquer mon plan${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
-}
 function isPaywall() { if (has('essentiel') || view !== 'plan' || !results || !liveAids().length) return false; const X = decide(results); return !(X.d === 'info' && X.info); }
 function freePlanView() {
 const X = decide(results), s = (n) => n > 1 ? 's' : '', b = X.best || null, today = new Date(), live = liveAids(), n = live.length;
@@ -988,10 +930,9 @@ const r0 = results.find((r) => r.blockers[0]) || results.find((r) => hardOf(r).l
 const w = T.whatIf(p, today), pv = (PREVENT.find(([re]) => re.test(why)) || [])[1];
 p0 = `<div class="p0"><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce projet'))}</div><div class="p0w">${w ? `En décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, ${w.recovered.length} aide${s(w.recovered.length)} rouvre${w.recovered.length > 1 ? 'nt' : ''}.` : `${pv ? esc(pv) + '. ' : ''}Aucune aide n’est accessible pour ce projet. Payer ne change pas ce résultat.`}</div>${w ? payBox('Voir quel mois viser', 'plan') : `<button class="cta" onclick="setView('aids')">Voir pourquoi, aide par aide</button>`}</div>`;
 }
-const ended = account && space && space.ended ? `<div class="alert" role="note"><b>Abonnement terminé</b>Ton abonnement a pris fin le ${dfr(space.ended)}. Ton diagnostic reste gratuit.</div>` : '';
 const keep = !account ? `<button class="link2" onclick="openSignup()">Retrouver ce diagnostic sur un autre appareil</button>` : '';
 if (isPaywall()) return `<main class="page paywall">${p0}<button class="pwedit" onclick="setView('project')">Modifier mes réponses</button></main>`;
-return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}${srcLine()}</main>`;
+return `${head('Mon plan')}<main class="page">${p0}${keep}${srcLine()}</main>`;
 }
 function freeAidsView() {
 const live = liveAids(), n = live.length, w = T.whatIf(p, new Date()), open = !n && !w, s = (k) => k > 1 ? 's' : '', closed = results.length - n;
@@ -1012,213 +953,33 @@ return wrap(`${esc(a.org)} · ${a.short || esc(a.name)}`, `<div class="sec"><spa
 `<a class="cta" href="${a.link}" target="_blank" rel="noopener" onclick="track('aid_link', curDiag())">Ouvrir la page officielle${ARROW}</a>`);
 }
 /* ---------- Page des offres ---------- */
-function recommend() {
-if (!p.done || !T.AIDS.length) return null;
-const today = new Date(), rs = T.run(p, today), X = decide(rs);
-if (X.d === 'info') return null;
-if (X.d === 'later') return { tier: 'pro', why: 'Ton aide n’est pas possible pour cette session : Pro te prévient dès qu’elle rouvre ou publie ses dates.' };
-if (X.d === 'no') return T.whatIf(p, today) ? { tier: 'essentiel', why: 'En décalant une date, des aides rouvrent : Essentiel te donne le mois à viser et tout ton plan.' } : null;
-const live = rs.filter((r) => stateOf(r) !== 'no');
-const moving = live.filter((r) => r.aid.closed || stateOf(r) === 'wait' || r.aid.externalDates).length;
-const later = T.anticipate(p, today).filter((a) => { const r = rs.find((x) => x.aid.id === a.aid); return r && stateOf(r) !== 'no'; }).length;
-if (moving || later) return { tier: 'pro', why: `${moving ? `${moving} de tes aides ${moving > 1 ? 'n’ont' : 'n’a'} pas encore de date de dépôt publiée` : ''}${moving && later ? ' et ' : ''}${later ? `${later} date${later > 1 ? 's' : ''} liée${later > 1 ? 's' : ''} à ta situation arrive${later > 1 ? 'nt' : ''}` : ''} : Pro te prévient par email.` };
-return { tier: 'essentiel', why: 'Tes aides ont des dates de dépôt connues : Essentiel te donne tout le plan et un rappel avant chaque date.' };
-}
-function unlockList() {
-const today = new Date(), rs = T.run(p, today), X = decide(rs), s = (n) => n > 1 ? 's' : '', n = rs.filter((r) => stateOf(r) !== 'no').length;
-const w = X.d === 'no' ? T.whatIf(p, today) : null, dates = X.steps.filter((a) => a.date).length, li = [];
-if (n) li.push(`<b>${n} aide${s(n)}</b> avec ${n > 1 ? 'leurs noms, montants, conditions et sources' : 'son nom, son montant, ses conditions et sa source'}`);
-if (X.steps.length) li.push(`<b>${X.steps.length} démarche${s(X.steps.length)}</b> dans l’ordre, avec les justificatifs`);
-if (dates) li.push(`<b>${dates} date${s(dates)}</b> à respecter, dans ton calendrier`);
-if (w) li.push(`<b>${w.recovered.length} aide${s(w.recovered.length)}</b> qui rouvre${w.recovered.length > 1 ? 'nt' : ''} en décalant ${w.field === 'release' ? 'ta sortie' : 'ton tournage'}, avec le mois à viser`);
-if (X.d === 'later' && X.best) li.push(`<b>Une alerte</b> dès que ${aidName(X.best)} rouvre ou publie ses dates, avec Pro`);
-return li;
-}
-function offersHtml() {
-const e = ent(), m = offer.months, sub = e.source === 'stripe' && !e.legacy && e.tier !== 'free', nx = sub ? e.next : null, rec = recommend();
-const priced = !!(cfg && cfg.offers && cfg.refund_days), days = priced ? cfg.refund_days : 0;
-const tiers = TIERS.filter((t) => tierReady(t.id) && priceOf(t.id, m) != null);
-const ids = (sub ? [] : ['free']).concat(tiers.map((t) => t.id));
-let sel = offer.picked && ids.includes(offer.picked) ? offer.picked : sub && ids.includes(e.tier) ? e.tier : ids.includes('essentiel') ? 'essentiel' : ids[0];
-const s = (n) => n > 1 ? 's' : '';
-let subt = 'Quoi demander, quand et à qui, à partir des sources officielles.';
-if (sub) subt = nx ? `Tu passes à ${tierName(nx.tier)} ${periodOf(nx.months)[1].toLowerCase()} le ${dfr(e.ends_at)}.` : 'Change de formule quand tu veux.';
-else if (p.done && T.AIDS.length) {
-const rs = T.run(p, new Date()), X = decide(rs), n = rs.filter((r) => stateOf(r) !== 'no').length, st = X.steps.length, d = X.steps.filter((a) => a.date).length;
-subt = X.d === 'info' ? 'Réponds d’abord à la question en attente : elle décide si une aide est pour toi.' : !rec ? 'Aucune aide n’est accessible pour ce projet. Un abonnement ne change pas ce résultat.'
-: `${n} aide${s(n)}${st ? `, ${st} démarche${s(st)}` : ''}${d ? ` et ${d} date${s(d)}` : ''} pour ton projet, avec les sources officielles.`;
-}
-const tile = (id) => {
-const t = TIERS.find((x) => x.id === id), c = id === 'free' ? 0 : priceOf(id, m);
-return `<button class="pwtile${id === sel ? ' on' : ''}" role="radio" aria-checked="${id === sel}" aria-label="${id === 'free' ? 'Gratuit' : t.name}" onclick="offer.picked='${id}';offer.x=null;render()"><b>${id === 'free' ? '0 €' : eurc(Math.round(c / m))}</b><span>${id === 'free' ? 'Gratuit' : t.name}</span>${id === 'essentiel' && !sub ? '<i>Recommandé</i>' : ''}</button>`;
-};
-const T0 = TIERS.find((x) => x.id === sel);
-const head = sel === 'free' ? 'Inclus :' : T0 && T0.plus ? 'Tout ce qui est inclus dans Essentiel, et :' : 'Inclus :';
-const pts = sel === 'free' ? ['Ton diagnostic, sans compte', 'Le montant de ta meilleure aide', 'Sa source officielle'] : T0 ? T0.points : [];
-const ck = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
-let cta, when = '';
-if (sel === 'free') cta = p.done ? '<button class="pwcta" disabled>Ton offre actuelle</button>' : '<button class="pwcta" onclick="startChat()">Faire le diagnostic gratuit</button>';
-else {
-const c = priceOf(sel, m), mine = sub && e.tier === sel && Number(e.months) === m, planned = !!nx && nx.tier === sel && Number(nx.months) === m;
-if (sub && !mine && !planned) when = c >= (e.amount || 0) && m >= Number(e.months) ? 'Démarre tout de suite, le temps déjà payé est déduit. ' : `Démarre le ${dfr(e.ends_at)}. `;
-cta = planned ? `<button class="pwcta" disabled>Prévu le ${dfr(e.ends_at)}</button>` : mine && !nx ? '<button class="pwcta" disabled>Ton abonnement actuel</button>'
-: `<button class="pwcta" ${offer.busy ? 'disabled' : ''} onclick="startCheckout('${sel}')">${offer.busy ? 'Un instant…' : mine ? 'Garder cette formule' : sub ? 'Changer pour ' + tierName(sel) : 'Choisir ' + tierName(sel)}</button>`;
-}
-const c = sel === 'free' ? 0 : priceOf(sel, m);
-const foot = sel === 'free' ? 'Sans carte bancaire.' : `${when}${m === 1 ? 'Renouvellement automatique mensuel' : m === 3 ? `${eurc(c)} tous les 3 mois, renouvellement automatique` : `${eurc(c)} par an, renouvellement automatique`}. Annulation possible à tout moment.`;
-const seg = `<div class="pwseg" role="radiogroup" aria-label="Facturation">${PERIODS.map(([k, l]) => `<button role="radio" aria-checked="${m === k}" class="${m === k ? 'on' : ''}" onclick="offer.months=${k};render()">${l}${k === 12 && saving('pro', k) ? ` -${saving('pro', k)} %` : ''}</button>`).join('')}</div>`;
-const X0 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const body = !priced ? `<p class="pwsub">${priceState === 'loading' ? 'Chargement des prix…' : 'Les prix ne sont pas disponibles. Vérifie ta connexion.'}</p>${priceState === 'loading' ? '' : '<button class="pwlink" onclick="retryAids()">Réessayer</button>'}`
-: `${seg}<div class="pwtiles" id="ofrow" role="radiogroup" aria-label="Formules" onscroll="offer.x=this.scrollLeft">${ids.map(tile).join('')}</div>
-<div class="pwcard"><p class="pwhead">${head}</p><ul>${pts.map((x) => `<li>${ck}<span>${x}</span></li>`).join('')}</ul></div>
-${offer.err ? `<div class="err" role="alert" style="margin-top:16px">${esc(offer.err)}</div>` : ''}
-<p class="pwlegal">Prix TTC. ${days} jours pour renoncer, remboursé en totalité. Tribartist ne garantit pas l’obtention d’une aide. <a href="/cgv" target="_blank" rel="noopener">Conditions de vente</a>${sub ? ' · <button type="button" onclick="openCancel()">Résilier</button>' : ''}</p>
-${!account ? `<button class="pwlink" onclick="requireLogin('plan')">Déjà abonné ? Se connecter</button>` : ''}`;
-return `<main class="pw"><div class="pwtop"><button class="pwx" aria-label="Fermer" onclick="closeOffers()">${X0}</button></div>
-<h1 class="pwt">${sub ? 'Ton abonnement' : sel === 'free' ? 'Tribartist' : 'Passe à Tribartist ' + tierName(sel)}</h1>
-<p class="pwsub">${subt}</p>${body}</main>
-${priced ? `<div class="pwbar">${cta}<p class="pwfoot">${foot}</p></div>` : ''}`;
-}
-const payMsg = (r) => ({ name: 'Indique ton nom et ton prénom.', planned: 'Ce changement est déjà prévu.', not_configured: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', closed: 'Le paiement n’est pas encore ouvert. Reviens bientôt.', already: 'C’est déjà ton abonnement.', session: 'Reconnecte-toi pour continuer.', too_late: 'Le délai de rétractation est passé.', none: 'Aucun abonnement actif.' }[r] || 'Ça n’a pas marché. Réessaie dans un instant.');
-async function payCall(body) {
-const { data, error } = await sb.functions.invoke('tribartist-offres', { body: Object.assign({ token: account ? account.token : null, origin: location.origin }, body) });
-if (error) throw error;
-return data || {};
-}
-async function startCheckout(tier) {
-track('offer_' + tier, curDiag());
-offer.busy = tier; offer.err = ''; offer.picked = tier; render();
-try {
-const action = !account ? 'guest_checkout' : has('essentiel') && !ent().legacy && ent().source === 'stripe' ? 'upgrade' : 'checkout';
-const d = await payCall(Object.assign({ action, tier, months: offer.months }, action === 'guest_checkout' && p.done ? { profile: p, results: savedResults() } : {}));
-if (d.url) { try { localStorage.setItem('trib-offer', JSON.stringify({ tier, months: offer.months })); } catch (e) {} track('checkout_start', curDiag()); location.href = d.url; return; }
-if (d.ok && d.kept) { await loadSpace(account.project, false); offer.busy = ''; render(); return flash('Changement annulé : tu gardes ta formule'); }
-if (d.reason === 'session') { offer.busy = ''; endSession(); return requireLogin('offers', 'Ta session a expiré. Reconnecte-toi pour continuer.'); }
-offer.err = payMsg(d.reason);
-} catch (e) { offer.err = payMsg(''); }
-offer.busy = ''; render();
-}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pay = null;
 async function openFromPayment() {
 const qs = new URLSearchParams(location.search), paid = qs.get('paid'), sid = qs.get('session_id');
-if (!sb) return go(p.done ? 'res' : 'home', { replace: true });
-if (paid === '0') {
-track('checkout_cancel', curDiag());
-try { const o = JSON.parse(localStorage.getItem('trib-offer') || 'null'); if (o && TIER_RANK[o.tier] && periodOf(o.months)[0] === Number(o.months)) { offer.months = Number(o.months); offer.picked = o.tier; offer.x = null; } } catch (e) {}
-if (!subscribed()) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
-screen = 'offers'; nav(true); render(); return true;
-}
-if (paid === '3') return claimProject(sid);
-if (!account) return claimPayment(sid);
-return confirmPaid(paid, sid);
+if (!sb || paid !== '3') { if (paid === '0') track('checkout_cancel', curDiag()); go(p.done ? 'res' : 'home', { replace: true }); return true; }
+return claimProject(sid);
 }
 function payView() {
 const late = pay && pay.late;
 return `<div class="chathead apphead"><span style="width:40px"></span><span class="chattitle">Paiement</span><span style="width:40px"></span></div><main class="page">${late
-? `<div class="p0"><div class="lbl warn">Confirmation en attente</div><div class="p0t">Stripe n’a pas encore confirmé ton paiement</div><div class="p0w">Rien n’est perdu. Dès que Stripe confirme, ${pay && pay.projet ? 'ton plan se débloque' : 'ton abonnement s’active'} et tu reçois un email avec l’accès à ton plan, même si tu fermes cette page.</div><button class="cta" onclick="retryPay()">Vérifier maintenant${ARROW}</button></div>${p.done ? '<button class="link2" onclick="pay=null;go(&quot;res&quot;)">Voir mon diagnostic</button>' : ''}`
+? `<div class="p0"><div class="lbl warn">Confirmation en attente</div><div class="p0t">Stripe n’a pas encore confirmé ton paiement</div><div class="p0w">Rien n’est perdu. Dès que Stripe confirme, ton plan se débloque et tu reçois un email avec l’accès à ton plan, même si tu fermes cette page.</div><button class="cta" onclick="retryPay()">Vérifier maintenant${ARROW}</button></div>${p.done ? '<button class="link2" onclick="pay=null;go(&quot;res&quot;)">Voir mon diagnostic</button>' : ''}`
 : `<div style="padding:80px 24px;text-align:center;color:#4B5563"><span class="pulse"></span><p>Confirmation de ton paiement…</p></div>`}</main>`;
 }
-function retryPay() { const x = pay; if (!x) return; if (x.projet) return claimProject(x.sid, true); if (x.logged) confirmPaid(x.paid, x.sid, true); else claimPayment(x.sid, true); }
-async function claimPayment(sid, again) {
-if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
-pay = { sid, late: false, logged: false }; screen = 'pay'; nav(!again); render();
-let d = {};
-for (let i = 0; i < 10; i++) { try { d = await payCall({ action: 'claim', session_id: sid }); } catch (e) { d = {}; } if (d.ok) break; await sleep(i < 3 ? 1500 : 3000); }
-if (!d.ok) { pay.late = true; render(); return true; }
-pay = null; track('checkout_done', curDiag());
-if (d.token) {
-setAccount({ email: d.email, token: d.token });
-try { await loadSpace(null, false); if (p.done && !(space && space.project)) await saveProject(); } catch (e) {}
-if (!p.done) { startChat(); flash('Abonnement ' + tierName(ent().tier) + ' actif. Réponds aux questions pour obtenir ton plan.'); return true; }
-view = 'plan'; go('res', { replace: true, noload: true }); sheet = { kind: 'pw', err: '' }; flash('Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
-return true;
-}
-otpReset('login'); otp.email = d.email; otp.dest = 'plan';
-otp.note = d.duplicate ? 'Cet email a déjà un abonnement Tribartist actif : ce second paiement est remboursé automatiquement, sous 5 à 10 jours. Entre le code reçu par email pour ouvrir ton espace.' : 'Paiement reçu. Cet email a déjà un compte Tribartist : connecte-toi pour l’ouvrir avec ton abonnement.';
-if (d.duplicate) otp.note = 'Cet email a déjà un abonnement Tribartist actif : ce second paiement est remboursé automatiquement, sous 5 à 10 jours. Connecte-toi pour ouvrir ton espace.';
-go('login', { replace: true });
-return true;
-}
-async function confirmPaid(paid, sid, again) {
-pay = { sid, paid, late: false, logged: true }; screen = 'pay'; nav(!again); render();
-const cs = sid && /^cs_[A-Za-z0-9_]+$/.test(sid) ? sid : null, tries = paid === '2' ? 2 : 10;
-let ok = false;
-for (let i = 0; i < tries && !ok; i++) {
-try {
-const d = await payCall({ action: 'sync', session_id: cs });
-if (d.reason === 'session' || !account) { pay = null; endSession(); requireLogin(paid === '2' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true); return true; }
-if (!(await loadSpace(account.project, true))) { pay = null; requireLogin(paid === '2' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true); return true; }
-ok = !!d.ok && (paid === '2' || has('essentiel'));
-} catch (e) {}
-if (!ok && i < tries - 1) await sleep(i < 3 ? 1500 : 3000);
-}
-if (!ok && paid !== '2') { pay.late = true; render(); return true; }
-pay = null;
-if (paid === '1') track('checkout_done', curDiag());
-if (!p.done) { startChat(); flash('Abonnement actif. Réponds aux questions pour obtenir ton plan.'); return true; }
-view = paid === '2' ? 'project' : 'plan'; go('res', { replace: true, noload: true });
-flash(paid === '2' ? 'Ton abonnement est à jour' : 'Bienvenue : ton abonnement ' + tierName(ent().tier) + ' est actif');
-return true;
-}
+function retryPay() { if (pay) claimProject(pay.sid, true); }
 /* ---------- Mon projet : abonnement et projets ---------- */
 function subCells() {
-const e = ent();
+const e = ent(), buy = `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
 if (e.device) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Sur cet appareil. Pour le retrouver ailleurs, connecte-toi avec l’email du paiement.', value: 'Se connecter', onclick: 'login()' })}</div>`;
-if (!account) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
-if (e.tier === 'free') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
-if (e.source === 'projet') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Payé une fois, sans abonnement. Un autre EP ou un autre clip : ' + PROJECT_PRICE + '.', value: '' })}</div>`;
-if (e.legacy) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Accès conservé', sub: 'Ton plan et tes rappels restent ouverts, comme avant. Les alertes et les nouveaux projets sont dans les offres.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
-const stripe = e.source === 'stripe', can = stripe && e.refundable_until && new Date(e.refundable_until) > new Date(), P = periodOf(e.months), nx = stripe && !e.cancel ? e.next : null, NP = nx ? periodOf(nx.months) : P;
-const due = e.status === 'past_due';
-return `<div class="igh">Abonnement</div><div class="ig">
-${cell({ title: 'Offre', sub: nx ? `Tu passes à ${tierName(nx.tier)} ${NP[1].toLowerCase()} le ${dfr(e.ends_at)}.` : '', value: `${tierName(e.tier)} · ${P[1].toLowerCase()}` })}
-${due ? cell({ title: 'Prélèvement refusé', sub: 'Ta banque est relancée automatiquement. Mets ta carte à jour pour garder ton accès.', value: 'Mettre à jour', danger: true, onclick: "subAct('portal')" })
-: cell({ title: e.cancel || !stripe ? 'Se termine le' : 'Prochain prélèvement le', sub: e.cancel ? 'Résiliation enregistrée : aucun prélèvement à cette date.' : stripe ? `${(nx ? nx.amount : e.amount) ? eurc(nx ? nx.amount : e.amount) + ' ' : ''}${NP[2]}${nx ? '' : ', au même prix'}.${Number(nx ? nx.months : e.months) > 1 ? ' On te prévient par email avant.' : ''}` : 'Accès offert, sans renouvellement.', value: dfr(e.ends_at) })}
-${cell({ title: 'Changer d’offre ou de fréquence', onclick: "openOffers('menu')" })}
-${stripe ? cell({ title: 'Factures et moyen de paiement', onclick: "subAct('portal')" }) : ''}
-${can ? cell({ title: 'Renoncer au contrat', sub: `Droit de rétractation jusqu’au ${dfr(new Date(new Date(e.refundable_until).getTime() - 1000))} inclus. Remboursement intégral.`, onclick: "askSub('refund')" }) : ''}
-${stripe ? (e.cancel ? cell({ title: 'Annuler la résiliation', onclick: "subAct('resume')" }) : cell({ title: 'Résilier mon abonnement', danger: true, onclick: "askSub('cancel')" })) : ''}
-</div>`;
-}
-async function openCancel() {
-if (!account) return requireLogin('abonnement', 'Connecte-toi pour résilier ton abonnement.');
-try { await loadSpace(account.project, false); } catch (err) {}
-const e = ent(), can = e.source === 'stripe' && !e.cancel && !e.legacy && e.tier !== 'free';
-view = 'project'; go('res', { noload: true }); sheet = can ? { kind: 'confirm', act: 'cancel', busy: false, err: '' } : null; render();
-if (!can) flash(e.cancel ? 'Ta résiliation est déjà enregistrée' : 'Aucun abonnement à résilier');
-}
-function askSub(kind) { sheet = { kind: 'confirm', act: kind, busy: false, err: '' }; render(); }
-function confirmSheet(s, wrap) {
-const e = ent(), P = periodOf(e.months), what = `Abonnement Tribartist ${tierName(e.tier)} ${P[1].toLowerCase()}`, err = s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : '';
-if (s.act === 'refund') return wrap('Renoncer au contrat', `<form id="wdf" class="form" style="padding:16px" onsubmit="event.preventDefault();subAct('refund')">
-<p class="help" style="font-size:16px;color:#1F2937">Tu te rétractes de ton contrat. Tu es remboursé de la totalité${e.amount ? ' (' + eurc(e.amount) + ')' : ''} sur ton moyen de paiement et ton abonnement s’arrête tout de suite. Ton diagnostic reste gratuit.</p>
-<div class="recap"><b>Contrat concerné</b><span>${what}, conclu le ${dfr(e.started_at)}</span><span>Compte : ${esc(account.email)}</span></div>
-<label for="wdn">Ton nom et ton prénom</label><input id="wdn" name="name" class="field" maxlength="120" required autocomplete="name" value="${esc(s.name || '')}" oninput="sheet.name=this.value">
-<label for="wde">Adresse pour l’accusé de réception</label><input id="wde" name="ack" type="email" class="field" required autocomplete="email" value="${esc(s.ack === undefined ? account.email : s.ack)}" oninput="sheet.ack=this.value">${err}</form>`,
-`<button class="cta" ${s.busy ? 'disabled' : ''} onclick="document.getElementById('wdf').requestSubmit()">${s.busy ? 'Un instant…' : 'Confirmer la rétractation'}${ARROW}</button>`);
-return wrap('Résilier ton abonnement', `<div style="padding:16px"><div class="recap"><b>Contrat à résilier</b><span>${what}</span><span>Compte : ${esc(account.email)}</span><b>Date de fin</b><span>${dfr(e.ends_at)}</span></div>
-<p class="help" style="font-size:16px;color:#1F2937">Ton abonnement ne sera pas renouvelé. Tu gardes ton accès jusqu’à cette date. Aucun autre prélèvement. Tu reçois une confirmation par email.</p>${err}</div>`,
-`<button class="cta" ${s.busy ? 'disabled' : ''} onclick="subAct('cancel')">${s.busy ? 'Un instant…' : 'Notifier ma résiliation'}${ARROW}</button>`);
-}
-async function subAct(act) {
-const form = act === 'refund' && sheet && sheet.kind === 'confirm' ? { name: (sheet.name || '').trim(), ack_email: (sheet.ack === undefined ? account.email : sheet.ack).trim() } : {};
-if (sheet && sheet.kind === 'confirm') { sheet.busy = true; sheet.err = ''; render(); }
-try {
-const d = await payCall(Object.assign({ action: act }, form));
-if (d.url) { track('sub_manage', curDiag()); location.href = d.url; return; }
-if (!d.ok) { if (sheet && sheet.kind === 'confirm') { sheet.busy = false; sheet.err = payMsg(d.reason); return render(); } return flash(payMsg(d.reason)); }
-if (act === 'cancel') track('sub_cancel', curDiag()); if (act === 'refund') track('sub_refund', curDiag());
-await loadSpace(account.project, false);
-sheet = null; render();
-flash(act === 'refund' ? 'Rétractation enregistrée. Tu es remboursé et tu reçois un accusé de réception.' : act === 'cancel' ? 'Résiliation enregistrée. Tu reçois une confirmation par email.' : 'Abonnement maintenu');
-} catch (e) { if (sheet && sheet.kind === 'confirm') { sheet.busy = false; sheet.err = payMsg(''); render(); } else flash(payMsg('')); }
+if (!account || e.tier === 'free') return buy;
+if (e.legacy) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Accès conservé', sub: 'Ton plan reste ouvert, comme avant.', value: '' })}</div>`;
+return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Payé une fois, sans abonnement. Un autre EP ou un autre clip : ' + PROJECT_PRICE + '.', value: '' })}</div>`;
 }
 function projectCells() {
 if (!account) return '';
 const list = (space && space.projects) || [], canNew = has('essentiel') && !ent().legacy;
 const rows = list.length > 1 ? list.map((x) => cell({ title: esc(x.name), sub: x.saved_at ? 'Mis à jour le ' + new Date(x.saved_at).toLocaleDateString('fr-FR') : '', value: x.id === account.project ? 'Ouvert' : '', onclick: x.id === account.project ? `renameProject('${x.id}')` : `switchProject('${x.id}')` })).join('') : '';
-return `<div class="igh">Tes projets</div><div class="ig">${rows}${cell({ title: 'Nouveau projet', sub: canNew ? 'Un autre EP ou un autre clip. Tes projets précédents sont gardés.' : 'Un autre EP ou un autre clip : ' + PROJECT_PRICE + ' par projet.', value: '', onclick: canNew ? 'askNewProject()' : "openOffers('project')" })}</div>`;
+return `<div class="igh">Tes projets</div><div class="ig">${rows}${cell({ title: 'Nouveau projet', sub: canNew ? 'Un autre EP ou un autre clip. Tes projets précédents sont gardés.' : 'Un autre EP ou un autre clip : ' + PROJECT_PRICE + ' par projet.', value: '', onclick: canNew ? 'askNewProject()' : "buyProject('project')" })}</div>`;
 }
 async function switchProject(id) {
 planLoading = true; render();
@@ -1256,16 +1017,12 @@ return `<li><b>Dépôt au plus tard le ${d}</b><small>${n} se dépose au moins 3
 }
 function watchBlocks() {
 if (!has('essentiel')) return '';
-const W = watchData(), pro = has('pro'), s = (n) => n > 1 ? 's' : '';
+const W = watchData(), s = (n) => n > 1 ? 's' : '';
 const ch = W.changes.length ? `<div class="watch"><div class="lbl">Mises à jour de tes aides</div><ul>${W.changes.map((c) => { const r = aidOf(c.aid); return `<li><b${c.critical ? ' class="crit"' : ''}>${CHANGE_K[c.kind] || 'Mise à jour'}${r ? ' : ' + aidName(r) : ''}</b><small>${esc(c.summary)} · ${new Date(c.at).toLocaleDateString('fr-FR')}</small></li>`; }).join('')}</ul></div>` : '';
 const rows = W.ants.map(antLine).join('') + (W.needDate ? `<li><b>Date de création de ta structure</b><small>Une aide de ton plan exige une ancienneté. Indique la date exacte pour connaître le jour où la condition sera remplie.</small><button class="link" style="margin-top:6px" onclick="editField('structureDate')">Indiquer la date</button></li>` : '');
-const an = rows ? `<div class="watch"><div class="lbl">Dates à venir</div><ul>${rows}</ul>${pro && W.ants.length ? '<p class="watchn">Tu reçois un email 30 jours avant chacune de ces dates.</p>' : ''}</div>` : '';
-let sv = '';
-if (pro) sv = `<div class="watch"><div class="lbl">Surveillance</div><ul>${W.closed.length ? `<li><b>${W.closed.length} aide${s(W.closed.length)} fermée${s(W.closed.length)} sous surveillance</b><small>${W.closed.map(aidName).join(', ')}. Tu reçois un email dès la réouverture ou la publication d’une date.</small></li>` : ''}<li><b>Tes aides sont suivies</b><small>Tu reçois un email si une date, une condition ou un montant change, ou si une nouvelle aide correspond à ton projet.</small></li></ul></div>`;
-else if (subscribed() && tierReady('pro') && (W.live.length || W.closed.length)) sv = `<button class="watch lockw" onclick="openOffers('watch')">${LOCK}<span><b>Être prévenu par email</b><small>${W.closed.length ? `${W.closed.length} de tes aides ${W.closed.length > 1 ? 'sont fermées' : 'est fermée'} : sois prévenu dès la réouverture.` : W.ants.length ? 'Sois prévenu si une aide change, et avant chacune de tes dates à venir.' : 'Sois prévenu si une date, une condition ou un montant change.'} Avec l’offre Pro.</small></span>${CHEV}</button>`;
-return ch + an + sv;
+const an = rows ? `<div class="watch"><div class="lbl">Dates à venir</div><ul>${rows}</ul></div>` : '';
+return ch + an;
 }
-window.addEventListener('pageshow', (ev) => { if (ev.persisted && offer.busy) { offer.busy = ''; render(); } });
 </script>
 <script>
 const T = window.Tribartist;
@@ -1720,11 +1477,6 @@ openDest(dest || 'plan');
 if (!data.pwLogin && screen === 'res') { sheet = { kind: 'pw', err: '' }; render(); }
 flash('Connecté');
 }
-async function setReminders(on) {
-if (!account || !sb) return;
-const { data } = await sb.rpc('tribartist_set_reminders', { p_token: account.token, p_on: on });
-if (data) { setAccount(Object.assign({}, account, { reminders: on })); if (on) track('reminders_on', curDiag()); flash(on ? 'Rappels activés' : 'Rappels désactivés'); }
-}
 async function resave() {
 if (!sb || !account) return;
 try {
@@ -1777,12 +1529,12 @@ let data;
 try { data = await loadSpace(account.project, true); }
 catch (e) { planLoading = false; if (screen === 'res') { if (!p.done) return go('home', { replace: true }); render(); } return; }
 planLoading = false;
-if (!data) return requireLogin(view === 'project' ? 'abonnement' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true);
+if (!data) return requireLogin(view === 'project' ? 'projet' : 'plan', 'Ta session a expiré. Reconnecte-toi avec ton email.', true);
 if (!p.done && screen === 'res') return startChat();
-if (screen === 'res' || screen === 'offers') render();
+if (screen === 'res') render();
 }
 function requireLogin(dest, msg, replace) { otpReset('login'); otp.dest = dest || 'plan'; go('login', { replace }); if (msg) flash(msg); }
-function openDest(d) { if (d === 'offers') return openOffers('login'); view = d === 'abonnement' ? 'project' : 'plan'; go('res', { replace: screen === 'login' }); }
+function openDest(d) { view = d === 'projet' ? 'project' : 'plan'; go('res', { replace: screen === 'login' }); }
 function login() {
 if (otp.intent !== 'login') { const d = otp.dest, n = otp.note; otpReset('login'); otp.dest = d; otp.note = n; }
 return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div>${otp.note && otp.step !== 'choose' ? `<p class="help" role="note" style="padding:0 20px 14px;font-size:16px;color:#111">${esc(otp.note)}</p>` : ''}<div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Faire le diagnostic gratuit</button></p>` : ''}`;
@@ -2039,8 +1791,7 @@ const same = b && X.next && (X.next.ids || [X.next.aid]).includes(b.aid.id) && !
 const p1 = nOk + nCond ? `<button class="p1" onclick="setView('aids')"><div class="lbl">Ton financement</div>${same ? '' : b && b.estimate ? `<div class="p1a">${a.pre ? `<span>${a.pre}</span>` : ''}${nb(a.val)}</div><div class="p1s">avec ${aidName(b)}</div>` : b ? `<div class="p1s"><b>${aidName(b)}</b> · ${amountLine(b)}</div>` : ''}<div class="p1c">${nOk ? `<span class="pill ok">${nOk} accessible${s(nOk)}</span>` : ''}${nCond ? `<span class="pill warn">${nCond} avec une condition</span>` : ''}</div><span class="more">Voir mes aides ${CHEV}</span></button>` : '';
 const rest = X.steps.filter((x) => x !== X.next);
 const p2 = rest.length ? `<div class="sec2">Ensuite</div><ol class="steps">${(showAll ? rest : rest.slice(0, 3)).map((x, k) => stepRow(x, k + 2)).join('')}</ol>${rest.length > 3 ? `<button class="link2" onclick="showAll=!showAll;render()">${showAll ? 'Voir moins' : `Voir les ${rest.length} démarches`}</button>` : ''}` : '';
-const due = ent().status === 'past_due' ? `<div class="alert" role="alert"><b>Prélèvement refusé</b>Mets ta carte à jour pour garder ton accès. <button class="link" onclick="subAct('portal')">Mettre à jour</button></div>` : '';
-return `${head('Mon plan')}<main class="page">${due}${p0}${alert}${typeof watchBlocks === 'function' ? watchBlocks() : ''}${p1}${p2}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
+return `${head('Mon plan')}<main class="page">${p0}${alert}${typeof watchBlocks === 'function' ? watchBlocks() : ''}${p1}${p2}<p class="fine">On te dit si tu peux demander, jamais si tu vas obtenir : la commission décide. Règlements officiels vérifiés le ${T.VERIFIED_ON}.</p></main>`;
 }
 /* ---------- Mes aides : à quels financements puis-je prétendre ? ---------- */
 function aidCard(r) {
@@ -2085,7 +1836,7 @@ ${cell({ title: 'Un pro peut te recommander', value: yn(p.entourage), onclick: "
 </div>
 ${subCells()}
 <div class="igh">Ton compte</div><div class="ig">
-${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', sub: 'Pour te connecter sans code.', value: 'Créer ou changer', onclick: 'askPw()' }) + (subscribed() ? cell({ title: 'Rappels par email', sub: 'Un email 14 jours puis 3 jours avant chaque date de dépôt de ton plan.', value: account.reminders === false ? 'Désactivés' : 'Activés', onclick: `setReminders(${account.reminders === false})` }) : '') : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
+${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', sub: 'Pour te connecter sans code.', value: 'Créer ou changer', onclick: 'askPw()' }) : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
 </div>
@@ -2113,7 +1864,6 @@ return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s),
 }
 if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'pw') return wrap('Crée ton mot de passe', `<form class="form" style="padding:0 16px 16px" onsubmit="event.preventDefault();savePw(this)"><div class="otpb">La prochaine fois, tu te connectes avec ton email et ce mot de passe, sans code.</div><label for="npw">Mot de passe</label>${pwInput('npw', 'new-password')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit">Enregistrer${ARROW}</button><button type="button" class="link2" onclick="sheet=null;render()">Plus tard</button></form>`);
-if (s.kind === 'confirm') return confirmSheet(s, wrap);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
 if (s.kind === 'sources') {
 return wrap('Sources officielles', `<div class="src" style="margin:12px 16px 16px">${sources.map((a, i) => `<a href="${a.link}" target="_blank" rel="noopener"><b>${i + 1}</b><span>${esc(a.org)} · ${esc(a.name)}<small>Règlement officiel, vérifié le ${a.verifiedOn || T.VERIFIED_ON}</small></span></a>`).join('')}</div>`);
@@ -2143,17 +1893,16 @@ ${(() => { const txt = [a.name, a.amount, a.where, r.when].concat(r.missing, r.b
 }
 function render() {
 const sb0 = document.querySelector('.sheet .body'), keep = sb0 && sheet && sheet === render.last ? sb0.scrollTop : 0; render.last = sheet;
-const views = { home, login, res, chat: chatView, offers: offersHtml, pay: payView };
+const views = { home, login, res, chat: chatView, pay: payView };
 if (screen === 'chat' && !chat) screen = 'home';
 let main = (views[screen] || home)();
 const inl = toast && main.includes('<main class="page">');
 if (inl) main = main.replace('<main class="page">', `<main class="page"><div class="inltoast" role="status">✓ ${esc(toast)}</div>`);
 app.innerHTML = main + (sheet ? sheetHtml(sheet) : '') + (toast && !inl && !sheet ? `<div class="toast" role="status"><i>✓</i>${esc(toast)}</div>` : '');
 document.body.style.overflow = sheet ? 'hidden' : '';
-document.body.style.background = screen === 'home' || screen === 'chat' || screen === 'offers' || screen === 'login' ? '#fff' : '#fcfcfc';
+document.body.style.background = screen === 'home' || screen === 'chat' || screen === 'login' ? '#fff' : '#fcfcfc';
 if (keep && sheet) { const b = document.querySelector('.sheet .body'); if (b) b.scrollTop = keep; }
 if (screen === 'chat' && chat) saveChat();
-if (screen === 'offers') placeOffers();
 syncSheet();
 }
 window.addEventListener('popstate', (ev) => {
@@ -2172,7 +1921,6 @@ if ((st.n || 0) >= k) { setTimeout(() => history.go(-k)); return; }
 return go(account || p.done ? 'res' : 'home', { replace: true });
 }
 view = st.v || 'plan';
-if (st.s === 'offers') { sheet = null; reveal = null; screen = 'offers'; render(); window.scrollTo(0, 0); return; }
 if (st.s === 'pay' || (st.s === 'login' && account)) return go(account || p.done ? 'res' : 'home');
 go(st.s || 'home');
 }
@@ -2180,10 +1928,10 @@ function boot() {
 const qs = new URLSearchParams(location.search);
 bootAids();
 if (qs.has('paid')) return openFromPayment();
-const g = qs.get('go'), dest = g === 'plan' || g === 'abonnement' ? g : qs.has('plan') ? 'plan' : '';
+const g = qs.get('go'), dest = g === 'plan' || g === 'abonnement' ? 'plan' : qs.has('plan') ? 'plan' : '';
 if (dest) {
-if (account) { view = dest === 'abonnement' ? 'project' : 'plan'; return go('res', { replace: true }); }
-return requireLogin(dest, dest === 'abonnement' ? 'Connecte-toi pour gérer ton abonnement.' : 'Connecte-toi pour ouvrir ton plan.', true);
+if (account) { view = 'plan'; return go('res', { replace: true }); }
+return requireLogin(dest, 'Connecte-toi pour ouvrir ton plan.', true);
 }
 const c = loadChat();
 if (c) return resumeChat(c, true);
