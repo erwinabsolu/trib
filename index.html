@@ -902,7 +902,44 @@ return data;
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
 const PROJECT_PRICE = '6,99 €';
 const subscribed = () => { const e = ent(); return e.source === 'stripe' && !e.legacy && e.tier !== 'free'; };
-function buyProject(from) { track('lock_click', curDiag()); track('buy_click', curDiag()); flash('Le paiement à ' + PROJECT_PRICE + ' n’est pas encore branché sur cette version de test.'); }
+let buying = false;
+async function buyProject(from) {
+if (buying) return;
+track('lock_click', curDiag()); track('buy_click', curDiag());
+if (!sb) return flash('Connexion impossible. Réessaie.');
+buying = true; flash('Ouverture du paiement…');
+try {
+const { data, error } = await sb.functions.invoke('tribartist-projet', { body: { action: 'checkout', token: account ? account.token : null, project: account ? account.project : null, origin: location.origin, profile: p.done ? p : null, results: p.done ? savedResults() : [] } });
+if (!error && data && data.url) { track('checkout_start', curDiag()); location.href = data.url; return; }
+flash(data && (data.reason === 'closed' || data.reason === 'not_configured') ? 'Le paiement n’est pas encore ouvert. Reviens bientôt.' : 'Ça n’a pas marché. Réessaie dans un instant.');
+} catch (e) { flash('Ça n’a pas marché. Réessaie dans un instant.'); }
+buying = false;
+}
+async function claimProject(sid, again) {
+if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
+pay = { sid, late: false, logged: false, projet: true }; screen = 'pay'; nav(!again); render();
+let d = {};
+for (let i = 0; i < 10; i++) {
+try { const r = await sb.functions.invoke('tribartist-projet', { body: { action: 'claim', session_id: sid, token: account ? account.token : null } }); d = r.data || {}; } catch (e) { d = {}; }
+if (d.ok) break; await sleep(i < 3 ? 1500 : 3000);
+}
+if (!d.ok) { pay.late = true; render(); return true; }
+pay = null; track('checkout_done', curDiag());
+if (d.token) setAccount({ email: d.email, token: d.token });
+if (d.token || (account && !d.login)) {
+try { await loadSpace(d.project || null, true); } catch (e) {}
+results = T.run(p, new Date()); view = 'plan'; go('res', { replace: true, noload: true });
+if (d.token) sheet = { kind: 'pw', err: '' };
+flash('Ton plan est débloqué');
+return true;
+}
+otpReset('login'); otp.email = d.email; otp.dest = 'plan';
+otp.note = 'Paiement reçu. Cet email a déjà un compte Tribartist : connecte-toi pour ouvrir ton plan.';
+go('login', { replace: true });
+return true;
+}
+const LOCKED_FIELDS = ['finance', 'region', 'titres'];
+const paidProject = () => ent().source === 'projet';
 const liveAids = () => { const o = { yes: 0, wait: 1, cond: 2, info: 3 }; return results.filter((r) => stateOf(r) !== 'no').sort((x, y) => o[stateOf(x)] - o[stateOf(y)] || x.missing.length - y.missing.length); };
 const lockLabel = (r) => { const st = stateOf(r), n = r.missing.length; return st === 'yes' ? 'Accessible' : st === 'wait' ? 'Accessible, dates à venir' : st === 'info' ? 'Une réponse à compléter' : n + ' condition' + (n > 1 ? 's' : '') + ' à remplir'; };
 const lockRows = (l, from) => l.map((r, i) => `<button class="lkrow" onclick="buyProject('${from}')"><span><b>Aide ${i + 1}</b><small>${lockLabel(r)}</small></span>${LOCK}</button>`).join('');
@@ -1061,16 +1098,17 @@ try { const o = JSON.parse(localStorage.getItem('trib-offer') || 'null'); if (o 
 if (!subscribed()) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
 screen = 'offers'; nav(true); render(); return true;
 }
+if (paid === '3') return claimProject(sid);
 if (!account) return claimPayment(sid);
 return confirmPaid(paid, sid);
 }
 function payView() {
 const late = pay && pay.late;
 return `<div class="chathead apphead"><span style="width:40px"></span><span class="chattitle">Paiement</span><span style="width:40px"></span></div><main class="page">${late
-? `<div class="p0"><div class="lbl warn">Confirmation en attente</div><div class="p0t">Stripe n’a pas encore confirmé ton paiement</div><div class="p0w">Rien n’est perdu. Dès que Stripe confirme, ton abonnement s’active et tu reçois un email avec l’accès à ton plan, même si tu fermes cette page.</div><button class="cta" onclick="retryPay()">Vérifier maintenant${ARROW}</button></div>${p.done ? '<button class="link2" onclick="pay=null;go(&quot;res&quot;)">Voir mon diagnostic</button>' : ''}`
+? `<div class="p0"><div class="lbl warn">Confirmation en attente</div><div class="p0t">Stripe n’a pas encore confirmé ton paiement</div><div class="p0w">Rien n’est perdu. Dès que Stripe confirme, ${pay && pay.projet ? 'ton plan se débloque' : 'ton abonnement s’active'} et tu reçois un email avec l’accès à ton plan, même si tu fermes cette page.</div><button class="cta" onclick="retryPay()">Vérifier maintenant${ARROW}</button></div>${p.done ? '<button class="link2" onclick="pay=null;go(&quot;res&quot;)">Voir mon diagnostic</button>' : ''}`
 : `<div style="padding:80px 24px;text-align:center;color:#4B5563"><span class="pulse"></span><p>Confirmation de ton paiement…</p></div>`}</main>`;
 }
-function retryPay() { const x = pay; if (!x) return; if (x.logged) confirmPaid(x.paid, x.sid, true); else claimPayment(x.sid, true); }
+function retryPay() { const x = pay; if (!x) return; if (x.projet) return claimProject(x.sid, true); if (x.logged) confirmPaid(x.paid, x.sid, true); else claimPayment(x.sid, true); }
 async function claimPayment(sid, again) {
 if (!sid || !/^cs_[A-Za-z0-9_]+$/.test(sid)) { go(p.done ? 'res' : 'home', { replace: true }); return true; }
 pay = { sid, late: false, logged: false }; screen = 'pay'; nav(!again); render();
@@ -1117,6 +1155,7 @@ function subCells() {
 const e = ent();
 if (!account) return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
 if (e.tier === 'free') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Débloquer ce projet', sub: 'Paiement unique, sans abonnement.', value: PROJECT_PRICE, onclick: "buyProject('menu')" })}</div>`;
+if (e.source === 'projet') return `<div class="igh">Plan complet</div><div class="ig">${cell({ title: 'Ce projet est débloqué', sub: 'Payé une fois, sans abonnement. Un autre EP ou un autre clip : ' + PROJECT_PRICE + '.', value: '' })}</div>`;
 if (e.legacy) return `<div class="igh">Abonnement</div><div class="ig">${cell({ title: 'Accès conservé', sub: 'Ton plan et tes rappels restent ouverts, comme avant. Les alertes et les nouveaux projets sont dans les offres.', value: 'Voir les offres', onclick: "openOffers('menu')" })}</div>`;
 const stripe = e.source === 'stripe', can = stripe && e.refundable_until && new Date(e.refundable_until) > new Date(), P = periodOf(e.months), nx = stripe && !e.cancel ? e.next : null, NP = nx ? periodOf(nx.months) : P;
 const due = e.status === 'past_due';
@@ -1682,7 +1721,7 @@ return !!data;
 } catch (e) { return false; }
 }
 /* ---------- Modifier une caractéristique depuis Mon plan (enregistré en base) ---------- */
-function editField(id) { const f = ALLQ.find((x) => x.id === id), v = p[id]; sheet = { kind: 'edit', id, val: v === undefined || v === null ? (f && f.multi ? [] : null) : JSON.parse(JSON.stringify(v)) }; render(); }
+function editField(id) { if (typeof paidProject === 'function' && paidProject() && LOCKED_FIELDS.includes(id)) return flash('Ça change de projet. Crée un nouveau projet pour ça : ' + PROJECT_PRICE + '.'); const f = ALLQ.find((x) => x.id === id), v = p[id]; sheet = { kind: 'edit', id, val: v === undefined || v === null ? (f && f.multi ? [] : null) : JSON.parse(JSON.stringify(v)) }; render(); }
 function pickEdit(k) {
 const f = ALLQ.find((x) => x.id === sheet.id), v = f.opts[k][0];
 if (f.multi) sheet.val = sheet.val.includes(v) ? sheet.val.filter((x) => x !== v) : sheet.val.concat(v);
