@@ -522,6 +522,7 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .payavis{margin:20px 0 0;padding-top:16px;border-top:.5px solid #dedede;text-align:center}.payavis blockquote{margin:0;font-size:16px;line-height:22px;font-weight:500;color:#0d0d0d}.payavis figcaption{margin-top:4px;font-size:13px;color:#8f8f8f}
 .ohavis .stars{color:#0d0d0d}
 .page.paywall{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.pwedit{display:block;margin:16px auto 0;background:none;border:0;font:inherit;font-size:14px;color:#8f8f8f;padding:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -941,7 +942,7 @@ p0 = `<div class="p0"><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce
 }
 const ended = account && space && space.ended ? `<div class="alert" role="note"><b>Abonnement terminé</b>Ton abonnement a pris fin le ${dfr(space.ended)}. Ton diagnostic reste gratuit.</div>` : '';
 const keep = !account ? `<button class="link2" onclick="openSignup()">Retrouver ce diagnostic sur un autre appareil</button>` : '';
-if (isPaywall()) return `<main class="page paywall">${p0}</main>`;
+if (isPaywall()) return `<main class="page paywall">${p0}<button class="pwedit" onclick="setView('project')">Modifier mes réponses</button></main>`;
 return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}${srcLine()}</main>`;
 }
 function freeAidsView() {
