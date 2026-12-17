@@ -521,6 +521,7 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .paynote{margin:10px 0 0;text-align:center;font-size:14px;line-height:20px;color:#5d5d5d}.rvnote{margin:10px 0 0;text-align:center;font-size:14px;color:rgba(255,255,255,.7);flex-shrink:0}
 .payavis{margin:20px 0 0;padding-top:16px;border-top:.5px solid #dedede;text-align:center}.payavis blockquote{margin:0;font-size:16px;line-height:22px;font-weight:500;color:#0d0d0d}.payavis figcaption{margin-top:4px;font-size:13px;color:#8f8f8f}
 .ohavis .stars{color:#0d0d0d}
+.page.paywall{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 </style>
 </head>
 <body>
@@ -920,6 +921,7 @@ const reasonOf = (r) => { const st = stateOf(r); return st === 'yes' ? 'D’apr�
 function lockBox(title, items, from) {
 return `<div class="lockbox"><div class="lockt">${LOCK}<b>${title}</b></div><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul><button class="cta" onclick="openOffers('${from}')">Débloquer mon plan${ARROW}</button><p class="locks">${priceLine()}</p></div>`;
 }
+function isPaywall() { if (has('essentiel') || view !== 'plan' || !results || !liveAids().length) return false; const X = decide(results); return !(X.d === 'info' && X.info); }
 function freePlanView() {
 const X = decide(results), s = (n) => n > 1 ? 's' : '', b = X.best || null, today = new Date(), live = liveAids(), n = live.length;
 let p0;
@@ -939,6 +941,7 @@ p0 = `<div class="p0"><div class="p0t">${esc(causeOf(why || 'Aucune aide pour ce
 }
 const ended = account && space && space.ended ? `<div class="alert" role="note"><b>Abonnement terminé</b>Ton abonnement a pris fin le ${dfr(space.ended)}. Ton diagnostic reste gratuit.</div>` : '';
 const keep = !account ? `<button class="link2" onclick="openSignup()">Retrouver ce diagnostic sur un autre appareil</button>` : '';
+if (isPaywall()) return `<main class="page paywall">${p0}</main>`;
 return `${head('Mon plan')}<main class="page">${ended}${p0}${keep}${srcLine()}</main>`;
 }
 function freeAidsView() {
@@ -2038,7 +2041,7 @@ if (planLoading) return `${head('Mon plan')}<div style="padding:80px 24px;text-a
 if (!T.AIDS.length) return `${head('Mon plan')}${aidsLoadingHtml()}`;
 results = T.run(p, new Date()); sources = results.map((r) => r.aid);
 if (reveal) return revealHtml();
-if (!has('essentiel')) { if (!planTracked && view === 'plan') { planTracked = true; track('plan_view', curDiag()); } return ({ plan: freePlanView, aids: freeAidsView, project: projectView }[view] || freePlanView)() + tabBar(); }
+if (!has('essentiel')) { if (!planTracked && view === 'plan') { planTracked = true; track('plan_view', curDiag()); } return ({ plan: freePlanView, aids: freeAidsView, project: projectView }[view] || freePlanView)() + (isPaywall() ? '' : tabBar()); }
 if (!planTracked && view === 'plan') { planTracked = true; track('plan_view', curDiag()); }
 return ({ plan: planView, aids: aidsView, project: projectView }[view] || planView)() + tabBar();
 }
