@@ -480,7 +480,8 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohimg figcaption{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:16px;padding:12px 18px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 .ohimg figcaption small{font-size:13px;line-height:16px;color:#0d0d0d}.ohimg figcaption strong{font-size:22px;line-height:28px;font-weight:600;color:#147950;letter-spacing:-.01em}
 .ohavis{margin:40px 0 0;display:flex;flex-direction:column}
-.ohavis article{padding:24px 0;border-top:.5px solid #dedede}.ohavis article:first-child{border-top:0;padding-top:0}
+.ohavis article{padding:24px 0;border-top:.5px solid #dedede}.ohavis article:first-of-type{border-top:0;padding-top:0}
+.ohavis h2{margin:0 0 16px;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em;color:#0d0d0d}
 .ohavis blockquote{margin:10px 0 0;font-size:22px;line-height:28px;font-weight:500;letter-spacing:-.01em;color:#000}
 .ohavis p{margin:10px 0 0;font-size:17px;line-height:22px;color:#666}.ohavis p b{font-weight:400;color:#000}
 /* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
@@ -1093,12 +1094,12 @@ return `<div class="top">${back ? `<button class="logo" aria-label="Retour" oncl
 }
 /* ---------- Accueil ---------- */
 const AVIS = [
-['J’ai gagné du temps, enfin je peux faire ça sans intermédiaires.', 'Sanlluistv', '20 ans d’expérience'],
-['C’est le prix d’un kebab.', 'Nguisa', '7 ans d’expérience'],
-['J’ai trouvé ce qu’il me fallait direct, c’était déjà prêt.', 'Nmnpf', '3 ans d’expérience'],
-['Je savais même pas que des aides pour le marketing existaient.', 'mai_officiel__', 'Artiste solo'],
-['On touche le plafond de verre… ce qu’il manque c’est des moyens.', 'Aw2menace', 'Producteur'],
-['Dans la musique, personne n’est honnête. Là au moins c’est clair.', 'Erwan.keissoff', 'Artiste']
+["Gain de temps pour avoir les dates, plutôt qu’aller sur chaque site chercher les dates.", "Sanlluistv", "20 ans d’expérience"],
+["Tu t’occupes de tout rassembler au même endroit, ça facilite la tâche.", "Nguisa", "7 ans d’expérience"],
+["J’ai acheté parce que je voulais un truc déjà préparé avec une liste déjà faite.", "Artiste", "26 ans"],
+["Je ne savais pas qu’on pouvait se faire financer le marketing.", "mai_officiel__", "Artiste solo"],
+["Là, y avait tout ce que je cherchais avec directement les liens.", "Aw2menace", "Producteur"],
+["En plus, c’est complet, il tient la route ton dossier.", "Erwan.keissoff", "Artiste"]
 ];
 let quoteIdx = 0;
 const keyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>';
@@ -1109,7 +1110,7 @@ block.querySelector('input,button')?.focus({preventScroll:true});
 }
 function quoteBody() {
 const [q,who,context] = AVIS[quoteIdx];
-return `<span aria-hidden="true">“</span><blockquote>${esc(q)}</blockquote><footer><b>${esc(who)}</b>${esc(context)}</footer>`;
+return `<span aria-hidden="true">“</span><blockquote>${esc(q)}</blockquote><footer><b>${esc(who)}</b>${esc(context)} · ancien répertoire</footer>`;
 }
 function turnQuote(dir) {
 quoteIdx = (quoteIdx + dir + AVIS.length) % AVIS.length;
@@ -1137,7 +1138,7 @@ ${account ? '' : `<button class="ohnav" onclick="requireLogin('plan')">Se connec
 <div class="ohchips">${chips.map(([l, a]) => `<button onclick="${a}">${l}</button>`).join('')}</div>
 <figure class="ohimg"><img width="1402" height="1122" src="/studio.webp" fetchpriority="high" alt="Artiste en studio d’enregistrement">
 <figcaption><small>Exemple · EP</small><strong>Jusqu’à 6 000 €</strong><small>Estimation sous conditions</small></figcaption></figure>
-<section class="ohavis" aria-label="Témoignages d’artistes">${AVIS.map(([q, who, ctx]) => `<article><blockquote>${esc(q)}</blockquote><p><b>${esc(who)}</b> · ${esc(ctx)}</p></article>`).join('')}</section>
+<section class="ohavis" aria-labelledby="temoignages-titre"><h2 id="temoignages-titre">Retours sur l’ancien répertoire de subventions</h2>${AVIS.map(([q, who, ctx]) => `<article><blockquote>${esc(q)}</blockquote><p><b>${esc(who)}</b> · ${esc(ctx)}</p></article>`).join('')}</section>
 <footer class="ohfoot"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv">Conditions de vente</a></footer>
 </main>
 </div>`;
