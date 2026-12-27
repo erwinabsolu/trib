@@ -481,7 +481,6 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohimg figcaption small{font-size:13px;line-height:16px;color:#0d0d0d}.ohimg figcaption strong{font-size:22px;line-height:28px;font-weight:600;color:#147950;letter-spacing:-.01em}
 .ohavis{margin:40px 0 0;display:flex;flex-direction:column}
 .ohavis article{padding:24px 0;border-top:.5px solid #dedede}.ohavis article:first-child{border-top:0;padding-top:0}
-.ohavis .stars{color:#f5a623;font-size:18px;letter-spacing:2px;line-height:22px}
 .ohavis blockquote{margin:10px 0 0;font-size:22px;line-height:28px;font-weight:500;letter-spacing:-.01em;color:#000}
 .ohavis p{margin:10px 0 0;font-size:17px;line-height:22px;color:#666}.ohavis p b{font-weight:400;color:#000}
 /* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
@@ -1138,7 +1137,7 @@ ${account ? '' : `<button class="ohnav" onclick="requireLogin('plan')">Se connec
 <div class="ohchips">${chips.map(([l, a]) => `<button onclick="${a}">${l}</button>`).join('')}</div>
 <figure class="ohimg"><img width="1402" height="1122" src="/studio.webp" fetchpriority="high" alt="Artiste en studio d’enregistrement">
 <figcaption><small>Exemple · EP</small><strong>Jusqu’à 6 000 €</strong><small>Estimation sous conditions</small></figcaption></figure>
-<section class="ohavis" aria-label="Avis d’artistes">${AVIS.map(([q, who, ctx]) => `<article><div class="stars" role="img" aria-label="5 étoiles sur 5">★★★★★</div><blockquote>${esc(q)}</blockquote><p><b>${esc(who)}</b> · ${esc(ctx)}</p></article>`).join('')}</section>
+<section class="ohavis" aria-label="Témoignages d’artistes">${AVIS.map(([q, who, ctx]) => `<article><blockquote>${esc(q)}</blockquote><p><b>${esc(who)}</b> · ${esc(ctx)}</p></article>`).join('')}</section>
 <footer class="ohfoot"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv">Conditions de vente</a></footer>
 </main>
 </div>`;
