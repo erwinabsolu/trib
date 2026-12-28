@@ -483,7 +483,12 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohcta i{width:18px;height:2px;background:currentColor;position:relative;flex:none;border-radius:2px}
 .ohcta i:after{content:"";position:absolute;right:1px;top:-4px;width:9px;height:9px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0;border-radius:1px}
 .oh .ohprice{font-size:14px;color:var(--quiet);margin-top:14px;line-height:1.55;text-wrap:balance}
-.ohprice b{white-space:nowrap;color:var(--ink);font-weight:650}
+.introprice{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:600;line-height:1.35;color:#232323;margin-bottom:3px}
+.introprice s{color:#bd2935;font-size:18px;text-decoration-thickness:2px}
+.introprice strong{color:#08743c;font-size:23px;font-weight:750}
+.introprice s,.introprice strong{white-space:nowrap}
+.ohend .introprice,.paynote .introprice,.otpb .introprice{justify-content:center}
+@media(max-width:720px){.ohprice .introprice{justify-content:center}}
 .ohrecord{position:relative;width:96%;margin:0 1% 0 auto;aspect-ratio:1.43;isolation:isolate;transform:rotate(-5deg);user-select:none;pointer-events:none}
 .ohdisc{position:absolute;height:97%;aspect-ratio:1;right:0;top:1.5%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0px,transparent 1px,rgba(255,255,255,.13) 1.5px,rgba(0,0,0,.32) 2px,transparent 2.5px),conic-gradient(from 25deg,#161618,#08080a 23deg,#303032 48deg,#757578 62deg,#171719 79deg,#09090a 113deg,#272729 142deg,#080808 175deg,#424245 220deg,#111113 279deg,#333336 310deg,#161618);border:4px solid #121214;box-shadow:inset 0 0 0 2px #38383b,inset 0 0 0 4px #101011,0 13px 22px -12px #0006}
 .ohdisc:after,.ohdisc:before{content:"";position:absolute;inset:10%;border-radius:50%;box-shadow:0 0 0 2px #08080a99,0 0 0 3px #ffffff12}
@@ -1008,7 +1013,19 @@ return data;
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
 /* Le tarif affiché est une estimation jusqu'à la confirmation par le serveur. */
 const FIRST_PLAN = 2400, NEXT_PLAN = 4400;
+// Lu avant le nettoyage de l’URL, pour cette page seulement.
+const AD_VARIANT = (() => {
+  const q = new URLSearchParams(location.search);
+  const one = key => q.getAll(key).length === 1 ? q.get(key) : null;
+  if (q.has('paid') || q.has('session_id') || one('utm_source') !== 'meta' ||
+      one('utm_medium') !== 'paid_social' || one('utm_campaign') !== 'trib_ep_v2') return null;
+  const code = one('utm_content');
+  return code && /^(budget|dates|label|temps)_(fil|story)$/.test(code) ? code : null;
+})();
 const PROJECT_PRICE = eurc(NEXT_PLAN);
+function introPrice() {
+  return `<span class="introprice"><s aria-label="Tarif standard ${PROJECT_PRICE}">${PROJECT_PRICE}</s><strong>${eurc(FIRST_PLAN)}</strong> le 1er plan</span>`;
+}
 let buying = false, confirmedPrice = null;
 function planCents() {
   if (account?.token && confirmedPrice?.token === account.token && confirmedPrice.project === account.project) return confirmedPrice.cents;
@@ -1034,7 +1051,8 @@ async function buyProject(from) {
     if (!project || account.token !== token || key !== unlockKey() || has('essentiel')) return;
     flash('Vérification du tarif…');
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
-      action:'checkout', token, project, expected_cents:expected, origin:location.origin
+      action:'checkout', token, project, expected_cents:expected, origin:location.origin,
+      ...(AD_VARIANT ? { ad_variant: AD_VARIANT } : {})
     } });
     if (account?.token !== token || account?.project !== project || key !== unlockKey() || screen !== 'res' || sheet || view !== 'plan') return;
     if (error || !data) throw new Error('paiement');
@@ -1181,7 +1199,7 @@ function freePlanView() {
       <p class="paydetail">${pitch}</p>
       <p class="terms">Après l’achat, changer de région, de nombre de titres ou de dépenses à financer nécessite un nouveau plan payant.</p>
       <button class="cta pay" onclick="buyProject('plan')">${w?'Voir quel mois viser':'Débloquer mon plan'} · ${eurc(planCents())}</button>
-      <p class="paynote">${planCents() === FIRST_PLAN ? '1er plan à ' + eurc(FIRST_PLAN) + ', puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
+      <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
   } else {
     body=`<h1 class="p0t">Aucune piste retenue pour le moment</h1>
       <p class="paydetail">Parmi les aides examinées, aucune ne correspond à tes réponses. Tu n’as rien à payer.</p>
@@ -1379,7 +1397,7 @@ function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
 const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre mon diagnostic' : 'Faire mon diagnostic gratuit';
-const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice"><b>${eurc(FIRST_PLAN)} le 1er plan</b>, puis ${PROJECT_PRICE} par projet. Sans abonnement.</p>`}`;
+const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : PROJECT_PRICE + ' par projet.'} Sans abonnement.</p>`}`;
 const logo = `${tribMark}tribartist`;
 return `<div class="oh">
 <header class="ohbar ohwrap">
@@ -2090,7 +2108,7 @@ if (s.kind === 'edit') {
 const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
-if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Ton email permet de vérifier ton tarif et de retrouver ton plan. Le premier coûte ' + eurc(FIRST_PLAN) + ', les suivants ' + PROJECT_PRICE + ' chacun.</div>' : ''}${gateForm()}</div>`);
+if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">' + introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet. Ton email permet de vérifier ton tarif et de retrouver ton plan.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'pw') return wrap('Ton mot de passe', `<form class="form" style="padding:0 16px 16px" onsubmit="event.preventDefault();savePw(this)"><div class="otpb">Tu pourras te connecter sans demander de code.</div><label for="npw">Mot de passe</label>${pwInput('npw', 'new-password')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit">Enregistrer${ARROW}</button></form>`);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
