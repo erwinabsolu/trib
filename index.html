@@ -471,7 +471,7 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohmark{display:inline-flex;align-items:center;gap:3px;transform:skewX(-11deg)}
 .ohmark i{width:4px;display:block;background:currentColor;border-radius:4px;height:12px}
 .ohmark i:nth-child(2){height:24px}.ohmark i:nth-child(3){height:32px}.ohmark i:nth-child(4){height:20px}.ohmark i:last-child{height:9px}
-.ohlinks{gap:34px;font-size:15px;font-weight:600}
+.ohlinks{font-size:15px;font-weight:600}
 .ohlinks button{min-height:44px}
 .oh .ohnav{border:1px solid #cececb;border-radius:40px;padding:10px 20px}
 .ohhero{display:grid;grid-template-columns:47% 50%;justify-content:space-between;align-items:center;padding:clamp(54px,6.6vw,102px) 0 clamp(80px,8.2vw,126px)}
@@ -498,21 +498,26 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohdemo p{margin-top:20px}
 .ohdemo p b{color:var(--ink)}
 .ohexample{padding:30px 34px;background:#fff;box-shadow:0 16px 36px -24px #25190e33;border:1px solid #e9e7e2;border-radius:24px}
-.oh .ohexample>p{margin:0 0 18px;font-size:14px;font-weight:600;color:#62615d}
-.ohexample h3{font-size:25px;line-height:1.28;letter-spacing:-.04em;margin-bottom:16px}
-.ohexample .lkrow{cursor:default;padding:17px 0}
-.ohexample .lkrow svg{color:#686868}
-.ohexample .lkrow b{font-weight:650}
+.oh .ohexample>p,.ohsample b{font-size:14px;font-weight:650;letter-spacing:-.01em}
+.oh .ohexample>p{margin:0 0 8px;color:var(--quiet)}
+.ohexample h3{font-size:28px;line-height:1.28;letter-spacing:-.04em}
+.ohexample ul{padding:0;list-style:none;margin:17px 0 22px}
+.ohexample li{display:flex;align-items:baseline;gap:12px;padding:4px 0;font-weight:550}
+.ohexample li:before{content:"";width:9px;height:9px;flex-shrink:0;border-radius:50%;background:#c66c15}
+.ohexample li+li:before{background:#82828d}
+.ohsample{border-top:1px solid var(--line);padding-top:17px}
+.ohsample b{color:#2448af}
+.oh .ohsample p{margin:6px 0 0;font-size:16px;line-height:1.55;color:var(--ink)}
 .ohsources{border-top:1px solid #dedcd6;text-align:center;padding:32px 0 42px;color:#565553;font-size:15px}
 .ohsources div{display:flex;gap:18px clamp(22px,5vw,64px);flex-wrap:wrap;justify-content:center;align-items:center;margin-top:18px;color:#32312f;font-size:clamp(16px,2vw,22px);font-weight:750;letter-spacing:-.04em}
-.ohvoices{padding-block:clamp(68px,7vw,100px);border-bottom:1px solid var(--line)}
+.ohvoices{padding-top:clamp(64px,6.6vw,92px)}
 .ohvoices>p{color:var(--quiet);margin:14px 0 40px}
 .ohquotes{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
 .ohquotes figure{display:flex;flex-direction:column;justify-content:space-between;gap:26px}
 .ohquotes blockquote{font-size:clamp(19px,1.8vw,23px);line-height:1.45;letter-spacing:-.025em;font-weight:600;text-wrap:pretty}
 .ohquotes figcaption{font-size:14px;color:var(--quiet)}
 .ohquotes b{color:var(--ink);display:block;font-size:16px}
-.ohfaq{align-items:start;grid-template-columns:35% 1fr}
+.ohfaq{align-items:start;grid-template-columns:35% 1fr;border-top:1px solid var(--line);padding-block:clamp(54px,5.5vw,80px)}
 .ohfaq details{border-bottom:1px solid var(--line)}
 .ohfaq summary{font-size:18px;font-weight:650;letter-spacing:-.03em;padding:23px 0;list-style:none;display:flex;gap:24px;align-items:center;justify-content:space-between;line-height:1.4}
 .ohfaq details:first-child summary{padding-top:7px}
@@ -520,30 +525,29 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohfaq summary:after{content:"+";font:400 25px/1 system-ui}
 .ohfaq details[open] summary:after{content:"−"}
 .ohfaq p{margin:0 0 24px;font-size:16px}
-.ohend{padding:clamp(60px,6vw,90px) 18px;text-align:center}
-.ohend h2{max-width:770px;margin:0 auto 30px}
+.ohend{padding-block:clamp(40px,4vw,60px) clamp(56px,6vw,82px);text-align:center}
 .ohend .ohcta{margin-inline:auto}
-.ohfoot{padding:30px 0 calc(32px + env(safe-area-inset-bottom));gap:26px;flex-wrap:wrap}
+.ohfoot{border-top:1px solid var(--line);padding:30px 0 calc(32px + env(safe-area-inset-bottom));gap:26px;flex-wrap:wrap}
 .ohlegal{gap:22px;flex-wrap:wrap}
 .ohlegal a{font-size:14px;text-decoration:none;color:#555}
-@media (hover:hover){.oh .ohcta:hover{background:#333}.oh .ohnav:hover{background:#f4f4f4}.ohlinks button:not(.ohnav):hover,.ohlegal a:hover{text-decoration:underline;text-underline-offset:4px}}
+@media (hover:hover){.oh .ohcta:hover{background:#333}.oh .ohnav:hover{background:#f4f4f4}.ohlegal a:hover{text-decoration:underline;text-underline-offset:4px}}
 @media(max-width:850px){
-.ohbar{height:72px}.ohlinks{gap:18px}.ohhero{grid-template-columns:50% 46%}.oh h1{font-size:5.7vw}.ohdemo,.ohfaq{gap:6%}.ohexample{padding:24px}
+.ohbar{height:72px}.ohhero{grid-template-columns:50% 46%}.oh h1{font-size:5.7vw}.ohdemo,.ohfaq{gap:6%}.ohexample{padding:24px}
 }
 @media(max-width:720px){
 .ohwrap{max-width:505px}.oh{font-size:16px}.oh .ohlogo{font-size:23px;gap:6px}.ohlogo .ohmark{transform:skewX(-11deg) scale(.85);transform-origin:left center}
-.ohlinks button:not(.ohnav){display:none}.oh .ohnav{font-size:14px;min-height:40px;padding:8px 16px}
+.oh .ohnav{font-size:14px;min-height:40px;padding:8px 16px}
 .ohhero,.ohdemo,.ohfaq,.ohquotes{display:flex;flex-direction:column;gap:32px}
 .ohhero{padding:32px 0 62px;gap:48px;text-align:center}.oh h1{font-size:clamp(33px,9.45vw,51px);line-height:1.1}
 .ohlead{max-width:395px;margin:17px auto 23px;font-size:16px;text-wrap:balance}.oh .ohcta{width:100%;font-size:16px;min-height:54px;padding-inline:16px;gap:18px}
 .oh .ohprice{margin-top:12px;font-size:13px}.ohrecord{width:90%;margin:auto}.ohsleeve .ohmark{transform:skewX(-11deg) scale(.62)}
-.oh h2{font-size:clamp(30px,8.3vw,39px)}.ohdemo,.ohfaq,.ohvoices{padding-block:52px}
-.ohdemo p{margin-top:16px}.ohexample{width:100%;padding:22px;border-radius:18px}.ohexample h3{font-size:21px}
+.oh h2{font-size:clamp(30px,8.3vw,39px)}.ohdemo,.ohfaq{padding-block:46px}.ohvoices{padding-top:46px}
+.ohdemo p{margin-top:16px}.ohexample{width:100%;padding:22px;border-radius:18px}.ohexample h3{font-size:24px}
 .ohsources{padding:28px 0 36px}.ohsources div{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 0;font-size:16px}
 .ohvoices>p{margin:12px 0 26px}.ohquotes{gap:24px}.ohquotes figure{gap:12px}.ohquotes figcaption b{display:inline;margin-right:8px}
 .ohquotes figure+figure{border-top:1px solid var(--line);padding-top:22px}
 .ohfaq{gap:16px;align-items:stretch}.ohfaq summary,.ohfaq details:first-child summary{font-size:17px;padding:18px 0}
-.ohend .ohcta{max-width:420px}.ohfoot{gap:12px}.ohlegal{gap:10px 18px}
+.ohend .ohcta{max-width:420px}.ohend{padding-block:34px 46px}.ohfoot{gap:12px}.ohlegal{gap:10px 18px}
 }
 /* Survol seulement sur ordinateur : sur téléphone, le survol reste collé après le toucher */
 @media (hover:hover){.cta:hover{background:#2f2f2f}.primary:hover,.accessBtn:hover{background:#2f2f2f}}
@@ -1325,37 +1329,27 @@ return `<div class="top">${back ? `<button class="logo" aria-label="Retour" oncl
 }
 /* ---------- Accueil ---------- */
 const AVIS = [
-["Gain de temps pour avoir les dates, plutôt qu’aller sur chaque site chercher les dates.", "Sanlluistv", "20 ans d’expérience"],
-["Tu t’occupes de tout rassembler au même endroit, ça facilite la tâche.", "Nguisa", "7 ans d’expérience"],
-["J’ai acheté parce que je voulais un truc déjà préparé avec une liste déjà faite.", "Artiste", "26 ans"],
 ["Je ne savais pas qu’on pouvait se faire financer le marketing.", "mai_officiel__", "Artiste solo"],
-["Là, y avait tout ce que je cherchais avec directement les liens.", "Aw2menace", "Producteur"],
-["En plus, c’est complet, il tient la route ton dossier.", "Erwan.keissoff", "Artiste"]
+["Gain de temps pour avoir les dates, plutôt qu’aller sur chaque site chercher les dates.", "Sanlluistv", "20 ans d’expérience"],
+["Là, y avait tout ce que je cherchais avec directement les liens.", "Aw2menace", "Producteur"]
 ];
 const tribMark = '<span class="ohmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
-function jumpHome(id) {
-const block = document.getElementById(id);
-block?.focus({preventScroll:true});
-block?.scrollIntoView({block:'start'});
-}
 function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
 const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre mon diagnostic' : 'Faire mon diagnostic gratuit';
 const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">Plan détaillé à <b>${PROJECT_PRICE} par projet</b>, sans abonnement</p>`}`;
-const logo = `<button type="button" class="ohlogo" onclick="window.scrollTo(0,0)" aria-label="Tribartist, haut de page">${tribMark}tribartist</button>`;
-const voices = [AVIS[3], AVIS[0], AVIS[4]];
+const logo = `${tribMark}tribartist`;
 return `<div class="oh">
-<header class="ohbar ohwrap">${logo}
-<nav class="ohlinks" aria-label="Navigation principale">
-<button onclick="jumpHome('exemple')">Comment ça marche</button>
-<button onclick="jumpHome('questions')">Questions fréquentes</button>
-${account ? `<button class="ohnav" onclick="view='plan';go('res')">Mon espace</button>` : `<button class="ohnav" onclick="requireLogin('plan')">Se connecter</button>`}
-</nav></header>
+<header class="ohbar ohwrap">
+<span class="ohlogo">${logo}</span>
+<div class="ohlinks">
+${account ? `<button type="button" class="ohnav" onclick="view='plan';go('res')">Mon espace</button>` : `<button type="button" class="ohnav" onclick="requireLogin('plan')">Se connecter</button>`}
+</div></header>
 <main>
 <section class="ohhero ohwrap">
-<div><h1>Quelles aides pour financer ta musique&#8239;?</h1>
-<p class="ohlead">Tu prépares un EP, un clip ou sa promo ? Repère les aides pour ton projet et les dates à ne pas manquer.</p>
+<div><h1>Quelles aides peuvent financer ta musique ?</h1>
+<p class="ohlead">Certaines aides se demandent avant de tourner ton clip ou de sortir ton EP. Vérifie lesquelles correspondent à ton projet.</p>
 ${action}</div>
 <figure class="ohrecord">
 <div class="ohdisc" aria-hidden="true"><i></i></div>
@@ -1363,41 +1357,41 @@ ${action}</div>
 </figure>
 </section>
 <div class="ohband">
-<section class="ohdemo ohwrap" id="exemple" tabindex="-1" aria-labelledby="titre-exemple">
-<div><h2 id="titre-exemple">Ton EP est enregistré. Et la promo&#8239;?</h2>
-<p>Tu as payé les prods, le studio et le mix. Il te reste combien pour faire connaître tes morceaux&#8239;?</p>
-<p><b>Le diagnostic gratuit</b> distingue les pistes à vérifier, les conditions à remplir et les aides en attente de dates.</p>
-<p><b>Le plan à ${PROJECT_PRICE.replace(' ', '&nbsp;')}</b> te donne le nom de chaque aide, les montants et les dates publiés, les liens officiels et les pièces à préparer.</p></div>
+<section class="ohdemo ohwrap" id="exemple" aria-labelledby="titre-exemple">
+<div><h2 id="titre-exemple">Ton EP est prêt. Et la promo ?</h2>
+<p>Tu veux tourner ton teaser vendredi. Est-ce que tu risques de perdre une aide ?</p>
+<p><b>Le diagnostic gratuit</b> te donne le nombre d’aides à explorer et leur statut.</p>
+<p><b>Le plan détaillé</b> te donne les noms des aides, les montants et les dates connus, les pièces à réunir et les liens officiels.</p></div>
 <div class="ohexample">
-<p>Exemple de diagnostic · Promo d’un EP</p>
+<p>Exemple de diagnostic gratuit</p>
 <h3>2 aides à explorer</h3>
-<div class="lkrow"><b>1 aide sous conditions</b>${LOCK}</div>
-<div class="lkrow"><b>1 aide en attente de dates</b>${LOCK}</div>
+<ul><li>1 aide sous conditions</li><li>1 aide en attente de dates</li></ul>
+<div class="ohsample"><b>Extrait du plan détaillé</b>
+<p>Pour cette aide, le tournage doit avoir lieu après la commission. Vérifie sa date avant de réserver.</p></div>
 </div>
 </section>
 <section class="ohsources ohwrap" aria-label="Sources officielles">
-<p>On s’appuie sur les règlements officiels de ces organismes et d’autres acteurs de la musique.</p>
+<p>Parmi les sources officielles du diagnostic</p>
 <div><span>Sacem</span><span>Adami</span><span>CNM</span><span>SPPF</span><span>CNC</span><span>Spedidam</span></div>
 </section>
 </div>
 <section class="ohvoices ohwrap" aria-labelledby="temoignages-titre">
-<h2 id="temoignages-titre">Ils préparaient leur sortie</h2>
-<p>Retours d’artistes et de producteurs sur l’ancien répertoire de subventions de Tribartist.</p>
-<div class="ohquotes">${voices.map(([q, who, ctx]) => `<figure><blockquote>«&#8239;${esc(q)}&#8239;»</blockquote><figcaption><b>${esc(who)}</b> ${esc(ctx)}</figcaption></figure>`).join('')}</div>
+<h2 id="temoignages-titre">Les artistes en parlent</h2>
+<p>Ces témoignages portent sur l’ancien répertoire d’aides de Tribartist.</p>
+<div class="ohquotes">${AVIS.map(([q, who, ctx]) => `<figure><blockquote>«&#8239;${esc(q)}&#8239;»</blockquote><figcaption><b>${esc(who)}</b> ${esc(ctx)}</figcaption></figure>`).join('')}</div>
 </section>
-<section class="ohfaq ohwrap" id="questions" tabindex="-1" aria-labelledby="titre-questions">
+<div class="ohend ohwrap">${action}</div>
+<section class="ohfaq ohwrap" id="questions" aria-labelledby="titre-questions">
 <h2 id="titre-questions">Questions fréquentes</h2>
 <div>
-<details><summary>Je sors mes sons sans label. Je peux quand même demander une aide&#8239;?</summary><p>Ça dépend de l’aide. Certaines sont ouvertes aux artistes qui se produisent eux-mêmes. D’autres passent par une association ou une société. Indique comment tu sors ta musique pour qu’on vérifie les critères qui te concernent.</p></details>
-<details><summary>Mon EP est déjà enregistré. C’est trop tard pour la promo&#8239;?</summary><p>Pas forcément. La date de sortie compte aussi. Choisis «&#8239;Promo&#8239;» dans le diagnostic et indique le mois de sortie prévu ou passé. On vérifiera les délais des aides recensées.</p></details>
-<details><summary>Je n’ai pas encore de date de sortie. Je fais comment&#8239;?</summary><p>Choisis «&#8239;Pas encore de date&#8239;». Tu pourras préciser le mois plus tard et revoir les délais sans repayer pour le même projet.</p></details>
-<details><summary>Qu’est-ce que je paie exactement&#8239;?</summary><p>Le diagnostic est gratuit. Pour ${PROJECT_PRICE}, tu débloques le détail des aides pour un projet, sans abonnement. Changer la région, le nombre de titres ou ce que tu veux financer crée un nouveau projet payant. Tu peux modifier le budget, les dates, tes adhésions et ta structure sans repayer.</p></details>
-<details><summary>Vous vous occupez du dossier&#8239;?</summary><p>On t’indique à qui t’adresser, quand déposer et quelles pièces réunir. Tu envoies toi-même ton dossier à l’organisme. C’est lui qui décide de t’accorder l’aide. Aucun financement n’est garanti.</p></details>
+<details><summary>Je sors ma musique sans label. Ça marche aussi ?</summary><p>Oui. Certaines aides s’adressent directement aux artistes. D’autres exigent une association ou une société. Indique comment tu sors ta musique dans le diagnostic.</p></details>
+<details><summary>Et si je n’ai pas encore de date de sortie ?</summary><p>Choisis « Pas encore de date ». Tu pourras ajouter ou modifier le mois de sortie plus tard, sans repayer.</p></details>
+<details><summary>Qu’est-ce que je peux modifier après l’achat ?</summary><p>Tu peux changer ton budget, tes dates, tes adhésions et ta structure sans repayer. Si tu changes de région, de nombre de titres ou de dépenses à financer, il faudra un nouveau plan à ${PROJECT_PRICE.replace(' ', '&nbsp;')}.</p></details>
+<details><summary>Qui dépose le dossier ?</summary><p>Toi ou la structure qui porte ton projet. Tribartist t’indique les démarches. Chaque organisme décide à qui il accorde son aide. Aucun financement n’est garanti.</p></details>
 </div>
 </section>
-<section class="ohend ohband"><h2>Avant de caler ta date de sortie, vérifie les aides pour ton projet.</h2>${action}</section>
 </main>
-<footer class="ohfoot ohwrap">${logo}<div class="ohlegal"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv">Conditions de vente</a></div></footer>
+<footer class="ohfoot ohwrap"><button type="button" class="ohlogo" onclick="window.scrollTo(0,0)" aria-label="Tribartist, haut de page">${logo}</button><div class="ohlegal"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv">Conditions de vente</a></div></footer>
 </div>`;
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
