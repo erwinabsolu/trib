@@ -6,7 +6,8 @@
 <title>Tribartist | Les aides pour ton EP, ton clip et ta promo</title>
 <meta name="description" content="Vérifie gratuitement combien d’aides correspondent à ton projet musical. Retrouve les montants, dates et démarches dans ton plan détaillé, sans abonnement.">
 <meta name="theme-color" content="#ffffff">
-<meta name="tribartist-version" content="projet-artiste-3">
+<meta name="tribartist-version" content="trib-ep-consent-1">
+<meta name="referrer" content="no-referrer">
 <link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 *{box-sizing:border-box}
@@ -647,10 +648,45 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .receipt{font-size:13px;font-weight:600;color:#195c42;margin:-8px 0 15px}
 .studioPlan .myMusic{text-wrap:pretty}
 .studioPlan .when,.sheet .sec p{font-variant-numeric:tabular-nums}
+#privacy [hidden]{display:none!important}
+/* Le choix reste facultatif et n'interrompt pas le diagnostic. */
+#privacy{position:fixed;z-index:80;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:min(428px,calc(100% - 24px));max-height:65vh;max-height:65dvh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#161616;border-radius:20px;box-shadow:0 6px 32px #0002;border:1px solid #dedede;padding:18px;font-size:14px;line-height:1.45}
+#privacy h2{margin:0;font-size:17px}
+#privacy p{margin:6px 0 12px}
+#privacy .choices{display:flex;gap:8px}
+#privacy button{cursor:pointer;background:#181818;border:0;border-radius:40px;padding:8px 10px;color:#fff;min-height:44px;font-weight:650;flex:1}
+#privacy button.edit{display:block;color:#222;background:transparent;text-decoration:underline;margin:4px auto -8px}
+#privacy label{display:flex;align-items:flex-start;gap:10px;padding:8px 0;cursor:pointer}
+#privacy input{height:20px;width:20px;flex-shrink:0;accent-color:#171717;margin:1px 0}
+#privacy .save{width:100%;margin:8px 0}
+#privacy a,.privacyLink{text-underline-offset:3px}
+button.privacyLink,.ohlegal button.privacyLink{font:inherit;font-size:14px;line-height:1.4;background:none;color:#555;border:0;padding:10px 0;cursor:pointer;text-decoration:underline}
+.ohlegal button.privacyLink{text-decoration:none}
+.ohlegal button.privacyLink:hover{text-decoration:underline}
+.privacyFooter{margin-top:auto;padding:12px 10px;text-align:center}
+@media(max-width:480px){#privacy{padding:14px;font-size:13px;border-radius:16px}}
+@media(min-width:721px){#privacy{left:auto;right:16px;width:min(428px,42vw)}}
+@media(max-width:720px){#privacy{left:50%;transform:translateX(-50%)}}
+@media(max-width:720px) and (max-height:760px){.ohhero #privacy{position:static;transform:none;width:100%;margin:24px auto 0;text-align:left;overflow:visible;max-height:none;box-shadow:none}}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
+<aside id="privacy" aria-labelledby="privacyTitle" tabindex="-1" hidden>
+  <h2 id="privacyTitle">Tes choix de confidentialité</h2>
+  <p>Avec ton accord, Tribartist mesure le parcours du diagnostic à l’achat et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser Meta à mesurer les visites et les achats. Après paiement, Meta reçoit notamment le montant, une empreinte de ton email et les informations du navigateur.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
+  <div id="consentOptions" hidden>
+    <label><input id="allowInternal" type="checkbox" autocomplete="off"><span>Mesure interne par Tribartist</span></label>
+    <label><input id="allowMeta" type="checkbox" autocomplete="off"><span>Partage publicitaire avec Meta (Facebook et Instagram)</span></label>
+    <button type="button" class="save" onclick="saveChoices(allowInternal.checked,allowMeta.checked)">Enregistrer mes choix</button>
+  </div>
+  <div class="choices">
+    <button type="button" id="rejectTracking" onclick="saveChoices(false,false)">Refuser</button>
+    <button type="button" id="acceptTracking" onclick="saveChoices(true,true)">Accepter</button>
+  </div>
+  <button type="button" class="edit" id="customTracking" onclick="showChoices()" hidden>Personnaliser</button>
+</aside>
+
 <script>
 (function (root) {
 let AIDS = [];
@@ -1052,7 +1088,7 @@ async function buyProject(from) {
     flash('Vérification du tarif…');
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
       action:'checkout', token, project, expected_cents:expected, origin:location.origin,
-      ...(AD_VARIANT ? { ad_variant: AD_VARIANT } : {})
+      ...checkoutChoices()
     } });
     if (account?.token !== token || account?.project !== project || key !== unlockKey() || screen !== 'res' || sheet || view !== 'plan') return;
     if (error || !data) throw new Error('paiement');
@@ -1067,6 +1103,7 @@ async function buyProject(from) {
     }
     if (data.ok && data.price === expected && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
       sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
+      metaEvent('InitiateCheckout');
       location.assign(data.url); return;
     }
     const notes = {
@@ -1201,7 +1238,7 @@ function freePlanView() {
       <button class="cta pay" onclick="buyProject('plan')">${w?'Voir quel mois viser':'Débloquer mon plan'} · ${eurc(planCents())}</button>
       <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
   } else {
-    body=`<h1 class="p0t">Aucune piste retenue pour le moment</h1>
+    body=`<h1 class="p0t" data-no-offer>Aucune piste retenue pour le moment</h1>
       <p class="paydetail">Parmi les aides examinées, aucune ne correspond à tes réponses. Tu n’as rien à payer.</p>
       ${results.length ? `<details class="pool"><summary>Voir les raisons</summary>${results.map(r=>`<p><b>${aidName(r)}</b><br>${esc(reasonOf(r))}</p>`).join('')}</details>`:''}`;
   }
@@ -1328,8 +1365,147 @@ const setAccount = (a) => { account = a; try { localStorage.setItem('trib-accoun
 const save = () => { try { localStorage.setItem('trib-profil', JSON.stringify(p)); } catch (e) {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = document.getElementById('app');
-function visitId() { try { let v = sessionStorage.getItem('trib-sid'); if (!v) { v = crypto.randomUUID(); sessionStorage.setItem('trib-sid', v); } return v; } catch (e) { return null; } }
-function track(ev, diag) { try { if (sb) sb.rpc('tribartist_track', Object.assign({ p_event: ev }, diag ? { p_diag: diag } : {}, visitId() ? { p_sid: visitId() } : {})).then(() => {}, () => {}); } catch (e) {} }
+// Ne rien transmettre avant un accord explicite. Seul le choix est persistant.
+const CHOICE_KEY = 'trib-privacy-v1', CHOICE_TTL = 180 * 86400000;
+const META_PIXEL_ID = '';
+const metaEnabled = /^[1-9][0-9]{5,23}$/.test(META_PIXEL_ID) &&
+  /^https:\/\/(?:www\.)?tribartist\.(?:fr|com)$/.test(location.origin);
+const paymentReturn = ['paid','session_id'].some(k=>new URLSearchParams(location.search).has(k));
+const privacyBox = document.getElementById('privacy');
+const allowInternal = document.getElementById('allowInternal'), allowMeta = document.getElementById('allowMeta');
+const optionsBox = document.getElementById('consentOptions'), customize = document.getElementById('customTracking');
+if (metaEnabled) {
+  document.getElementById('metaNotice').hidden=false;
+  document.getElementById('rejectTracking').textContent='Tout refuser';
+  document.getElementById('acceptTracking').textContent='Tout accepter';
+}
+let consent = loadChoices(), launchButton = null;
+let landingSeen = false, metaPageSeen = false, lastView = '', volatileSid = null;
+if (!consent?.internal) forgetSession();
+function loadChoices() {
+  try {
+    const record = JSON.parse(localStorage.getItem(CHOICE_KEY));
+    if (record && typeof record.internal==='boolean' && typeof record.meta==='boolean' &&
+        Number.isSafeInteger(record.at) && record.at<=Date.now() && Date.now()-record.at<CHOICE_TTL) return record;
+    if (record) localStorage.removeItem(CHOICE_KEY);
+  } catch {}
+  return null;
+}
+function hasConsent(purpose) {
+  if (consent && (consent.at>Date.now() || Date.now()-consent.at>=CHOICE_TTL)) {
+    consent = loadChoices();
+    if (!consent?.internal) forgetSession();
+  }
+  return !!consent && consent[purpose]===true && (purpose!=='meta' || (metaEnabled && consent.pixel===META_PIXEL_ID));
+}
+function forgetSession() {
+  volatileSid=null;
+  lastView='';
+  sessionWrite('trib-sid',null);
+}
+function showChoices(button) {
+  if (button) launchButton=button;
+  if (button || !privacyBox.isConnected) document.body.append(privacyBox);
+  allowInternal.checked=hasConsent('internal');
+  allowMeta.checked=hasConsent('meta');
+  optionsBox.hidden=!metaEnabled;
+  customize.hidden=true;
+  privacyBox.hidden=false;
+  privacyBox.focus({preventScroll:true});
+  privacyBox.scrollTop=0;
+}
+function saveChoices(internal, meta) {
+  if (account?.token && sb && ((consent?.internal && !internal) || (consent?.meta && !meta))) {
+    try { sb.functions.invoke('tribartist-projet',{body:{action:'revoke_measurement',token:account.token}}).then(()=>{},()=>{}); } catch {}
+  }
+  consent={at:Date.now(),internal:internal===true,meta:metaEnabled && meta===true,pixel:metaEnabled?META_PIXEL_ID:null};
+  if (!consent.internal) forgetSession();
+  try { localStorage.setItem(CHOICE_KEY,JSON.stringify(consent)); } catch {
+    try { localStorage.removeItem(CHOICE_KEY); } catch {}
+  }
+  privacyBox.hidden=true;
+  if (launchButton?.isConnected) launchButton.focus({preventScroll:true});
+  launchButton=null;
+  observeView();
+}
+function syncChoices() {
+  consent=loadChoices();
+  if (!consent?.internal) forgetSession();
+  privacyBox.hidden=true;
+  observeView();
+}
+window.addEventListener('storage',e=>{ if (!e.key || e.key===CHOICE_KEY) syncChoices(); });
+window.addEventListener('pageshow',e=>{ if (e.persisted) syncChoices(); });
+function visitId() {
+  if (!hasConsent('internal')) return null;
+  try {
+    const saved=sessionRead('trib-sid');
+    if (!volatileSid) volatileSid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(saved) ? saved : crypto.randomUUID();
+    if (saved!==volatileSid) sessionWrite('trib-sid',volatileSid);
+    return volatileSid;
+  } catch { return null; }
+}
+function track(ev,diag,step=null) {
+  try {
+    if (!sb || !hasConsent('internal')) return;
+    const sid=visitId();
+    sb.rpc('tribartist_track',{p_event:ev,p_variant:AD_VARIANT,p_step:step,...(diag?{p_diag:diag}:{}),...(sid?{p_sid:sid}:{})}).then(()=>{},()=>{});
+  } catch {}
+}
+function checkoutChoices() {
+  const fields={};
+  if (hasConsent('internal')) {
+    fields.analytics_consent=true;
+    if (AD_VARIANT) fields.ad_variant=AD_VARIANT;
+  }
+  if (hasConsent('meta')) { fields.meta_consent=true; fields.meta_pixel=META_PIXEL_ID; }
+  return fields;
+}
+// Un pixel image sans script tiers. Aucune lecture des champs du diagnostic,
+// aucun rapprochement automatique, aucun référent ni paramètre de campagne.
+function metaEvent(event) {
+  try {
+    if (!hasConsent('meta') || paymentReturn || location.href!==location.origin+'/' ||
+        !['PageView','InitiateCheckout'].includes(event)) return;
+    const query=new URLSearchParams({id:META_PIXEL_ID,ev:event,dl:location.origin+'/',noscript:'1'});
+    const pixel=new Image(1,1);
+    pixel.referrerPolicy='no-referrer';
+    pixel.src='https://www.facebook.com/tr/?'+query;
+    return true;
+  } catch {}
+}
+function observeView() {
+  try {
+    if (!privacyBox.isConnected) privacyBox.hidden=true;
+    if (sheet || screen!=='home') privacyBox.hidden=true;
+    else if (!consent && privacyBox.hidden) {
+      (app.querySelector('.ohhero>div') || document.body).append(privacyBox);
+      optionsBox.hidden=true;
+      customize.hidden=!metaEnabled;
+      privacyBox.hidden=false;
+    }
+    if (sheet || document.hidden) return;
+    if (!metaPageSeen && screen==='home' && metaEvent('PageView')) metaPageSeen=true;
+    if (!hasConsent('internal')) return;
+    if (screen==='home' && !landingSeen) { landingSeen=true; track('landing_view'); }
+    let event='', step=null;
+    if (screen==='chat' && app.querySelector('.guide .qr')) {
+      if (chat.phase==='abroad') event='out_of_scope';
+      else if (chat.phase==='q' && FLOW[chat.step]) {
+        event='question_view';
+        step=FLOW[chat.step].id;
+      }
+    } else if (screen==='res' && !has('essentiel')) {
+      if (planLoading) return;
+      if (app.querySelector('.paywall .cta.pay')) event='offer_view';
+      else if (app.querySelector('.paywall [data-no-offer]')) event='no_offer';
+    }
+    const current=step || event;
+    if (current && current!==lastView) track(event,null,step);
+    lastView=current;
+  } catch {}
+}
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) observeView(); });
 function savedResults() {
 const t = new Date(), ants = T.anticipate(p, t);
 return T.run(p, t).map((x) => ({ id: x.aid.id, status: x.status, missing: x.missing, blockers: x.blockers,
@@ -1393,6 +1569,7 @@ const AVIS = [
 ["Là, y avait tout ce que je cherchais avec directement les liens.", "Aw2menace", "Producteur"]
 ];
 const tribMark = '<span class="ohmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+const choiceLink='<button type="button" class="privacyLink" onclick="showChoices(this)">Mes choix de confidentialité</button>';
 function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
@@ -1450,7 +1627,7 @@ ${action}</div>
 </div>
 </section>
 </main>
-<footer class="ohfoot ohwrap"><button type="button" class="ohlogo" onclick="window.scrollTo(0,0)" aria-label="Tribartist, haut de page">${logo}</button><div class="ohlegal"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgv">Conditions de vente</a></div></footer>
+<footer class="ohfoot ohwrap"><button type="button" class="ohlogo" onclick="window.scrollTo(0,0)" aria-label="Tribartist, haut de page">${logo}</button><div class="ohlegal"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a>${choiceLink}<a href="/cgv">Conditions de vente</a><a href="/retractation">Se rétracter du contrat</a></div></footer>
 </div>`;
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
@@ -1636,7 +1813,7 @@ const question = !loading && f ? f.q : '';
 const body = checking ? '<h1>Ton diagnostic</h1>'
 : chat.phase==='abroad' ? `<h1>Hors de France</h1>${loading?'':`<p>${last.html}</p>${chatControls()}`}`
 : loading ? '<span class="pulse"></span>' : `${chat.reuse && !chat.history.length ? '<p class="firstLook">Tu reprends la même région. Tu pourras modifier ta structure et tes adhésions.</p>' : ''}<h1>${esc(question)}</h1>${chatControls()}${questionHelp[f?.id]?`<details><summary>Besoin d’une précision ?</summary><p>${esc(questionHelp[f.id])}</p></details>`:''}`;
-return `<div class="guide"><header><button aria-label="Retour" onclick="chatBack()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><span style="width:44px" aria-hidden="true"></span></header><div class="qbar" aria-hidden="true"><i style="width:${Math.round(checking ? (done ? 100 : 92) : Math.max(4, (Math.max(0, chat.step) + 1) / FLOW.length * 88))}%"></i></div><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.</footer></div>`;
+return `<div class="guide"><header><button aria-label="Retour" onclick="chatBack()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><span style="width:44px" aria-hidden="true"></span></header><div class="qbar" aria-hidden="true"><i style="width:${Math.round(checking ? (done ? 100 : 92) : Math.max(4, (Math.max(0, chat.step) + 1) / FLOW.length * 88))}%"></i></div><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.<br>${choiceLink}</footer></div>`;
 }
 
 /* ---------- Connexion par code à 6 chiffres envoyé par email ----------
@@ -2084,6 +2261,8 @@ ${projectCells()}
 ${account ? cell({ title: 'Email', value: esc(account.email) }) + cell({ title: 'Mot de passe', sub: 'Pour te connecter sans code.', value: 'Créer ou changer', onclick: 'askPw()' }) : ent().device ? '' : cell({ title: 'Se connecter', sub: 'Retrouve ton plan sur tous tes appareils, avec un code par email.', onclick: "requireLogin('plan')" })}
 ${cell({ title: 'Mes données', href: '/confidentialite' })}
 ${cell({ title: 'Mentions légales', href: '/mentions-legales' })}
+${cell({ title: 'Conditions de vente', href: '/cgv' })}
+${cell({ title: 'Se rétracter du contrat', href: '/retractation' })}
 </div>
 ${account ? `<div class="ig" style="margin-top:20px">${cell({ title: 'Se déconnecter', danger: true, onclick: 'logout()' })}</div>` : ''}</main>`;
 }
@@ -2169,6 +2348,7 @@ const sb0 = document.querySelector('.sheet .body'), keep = sb0 && sheet && sheet
 const views = { home, login, res, chat: chatView, pay: payView };
 if (screen === 'chat' && !chat) screen = 'home';
 let main = (views[screen] || home)();
+if (screen==='res' || screen==='login') main+=`<footer class="privacyFooter">${choiceLink}</footer>`;
 app.innerHTML = main + (sheet ? sheetHtml(sheet) : '');
 if (expanded) document.querySelector('details.pool')?.setAttribute('open','');
 if (sheet) for (const e of app.children) if (!e.classList.contains('scrim')) e.inert=true;
@@ -2177,6 +2357,7 @@ document.body.style.background = screen === 'home' || screen === 'chat' || scree
 if (keep && sheet) { const b = document.querySelector('.sheet .body'); if (b) b.scrollTop = keep; }
 if (screen === 'chat' && chat) saveChat();
 syncSheet();
+observeView();
 }
 window.addEventListener('popstate', (ev) => {
 if (skipPop) { skipPop = false; return; }
