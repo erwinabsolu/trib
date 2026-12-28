@@ -634,6 +634,7 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 @media(min-width:740px){.studioHead{padding-top:30px;padding-bottom:24px}.page.paywall{padding-top:45px}.studioPlan .acard{padding:18px 20px}.sheet{max-width:555px}}
 @media(max-width:360px){.studioHead{padding-inline:14px}.studioHead + .page{padding-inline:12px}.nextAction p{font-size:15px}.studioHead .myProject{padding:8px 11px}.sheet .hd{padding:11px 14px}.studioPlan .cta{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.app *{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+.byDate{display:block;color:#734410;font-size:13px;font-weight:650;margin-top:8px;line-height:1.55}
 .receipt{font-size:13px;font-weight:600;color:#195c42;margin:-8px 0 15px}
 .studioPlan .myMusic{text-wrap:pretty}
 .studioPlan .when,.sheet .sec p{font-variant-numeric:tabular-nums}
@@ -1354,7 +1355,7 @@ ${account ? `<button class="ohnav" onclick="view='plan';go('res')">Mon espace</b
 <main>
 <section class="ohhero ohwrap">
 <div><h1>Quelles aides pour financer ta musique&#8239;?</h1>
-<p class="ohlead">Tu prépares un EP, un clip ou sa promo ? Vérifie les aides à explorer et ce qu’il faut faire avant ta sortie.</p>
+<p class="ohlead">Tu prépares un EP, un clip ou sa promo ? Repère les aides pour ton projet et les dates à ne pas manquer.</p>
 ${action}</div>
 <figure class="ohrecord">
 <div class="ohdisc" aria-hidden="true"><i></i></div>
@@ -1850,7 +1851,7 @@ const reasonOf = r => (r.blockers[0] || hardOf(r)[0] || r.missing[0] || r.verify
 const fixedDay = date => date.toLocaleDateString('fr-FR',{day:'numeric', month:'long',year:'numeric'});
 const dueOf = r => {
   if (stateOf(r)==='wait') return r.aid.closed ? 'Prochaines dates non publiées' : 'Aucune session confirmée pour tes dates';
-  if (r.deposit.date) return (r.aid.deadline && /avant le/i.test(r.aid.deadlineLabel || '') ? 'Dépôt avant le ' : 'Date limite de dépôt · ')+fixedDay(r.deposit.date);
+  if (r.deposit.date) return 'Date limite de dépôt · '+fixedDay(r.deposit.date);
   if (r.aid.externalDates) return 'Dates sur le calendrier officiel';
   if (r.aid.when==='before90') return 'Au moins 3 mois avant ta sortie';
   return r.deposit.label || 'Calendrier à vérifier';
@@ -1881,7 +1882,7 @@ function projectLine() {
 }
 const explainer = {
   'sppf-video':['Ton morceau fait partie d’un album ?','Un single sans lien avec un album est exclu de cette aide. Vérifie aussi qui gère les droits de ton clip.'],
-  'spedidam-image':['Tu prépares un teaser ou une vidéo de présentation ?','Avant de réserver le tournage, vérifie quand passe la commission. Le tournage doit avoir lieu après son avis.'],
+  'spedidam-image':['Tu prépares un teaser ou une vidéo de présentation ?','Pour cette aide, le tournage doit avoir lieu après la commission. Vérifie sa date avant de réserver.'],
   'sppf-enregistrement':['Qui va distribuer ton disque ?','Regarde si ton contrat prévoit une distribution physique en France. Une mise en ligne sur les plateformes ne suffit pas.'],
   'sppf-promo':['Quelles dépenses de promo as-tu prévues ?','Vérifie les dépenses retenues et le budget minimum avant de réunir tes justificatifs.'],
   'cnc-clip':['Ton tournage est déjà calé ?','Pour cette aide, le dossier complet doit partir avant le tournage. Vérifie la session qui correspond à ton calendrier.'],
@@ -1945,7 +1946,8 @@ function aidCard(r) {
   const st=stateOf(r), i=results.indexOf(r);
   let caption=st==='no'?reasonOf(r):st==='wait'?dueOf(r):st==='cond'?reasonOf(r):st==='info'?(r.verify[0] || r.missing[0] || dueOf(r)):dueOf(r);
   if (p.structure==='none' && r.aid.structure && st==='cond') caption='Une association ou une société doit porter la demande.';
-  return `<button class="acard" data-state="${st}" data-aid="${esc(r.aid.id)}" onclick="openSheet(${i})"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${esc(programme(r))}</b><small>${esc(r.aid.org)}</small></span>${CHEV}</span><span class="acs">${esc(caption)}</span></button>`;
+  const deadline = st!=='no' && st!=='wait' && r.deposit.date && caption!==dueOf(r) ? dueOf(r) : '';
+  return `<button class="acard" data-state="${st}" data-aid="${esc(r.aid.id)}" onclick="openSheet(${i})"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${esc(programme(r))}</b><small>${esc(r.aid.org)}</small></span>${CHEV}</span><span class="acs">${esc(caption)}</span>${deadline?`<span class="byDate">${esc(deadline)}</span>`:''}</button>`;
 }
 function aidsView(featured=null) {
   const other=rankAids(results.filter(r=>r!==featured));
@@ -1983,7 +1985,7 @@ ${subCells()}
 ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [, 'À renseigner'])[1], onclick: fixed ? '' : "editField('region')" })}
 ${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
 ${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
-${cell({ title: 'Financement', value: p.finance.map((f) => FIN[f]).join(', ') || 'À renseigner', onclick: fixed ? '' : "editField('finance')" })}
+${cell({ title: 'Dépenses à financer', value: p.finance.map((f) => FIN[f]).join(', ') || 'À renseigner', onclick: fixed ? '' : "editField('finance')" })}
 ${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: bud(k), onclick: `editField('bud_${k}')` })).join('')}
 ${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
 ${cell({ title: 'Titres', value: p.titresLabel || String(p.titres || 'À renseigner'), onclick: fixed ? '' : "editField('titres')" })}
