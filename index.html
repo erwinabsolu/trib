@@ -674,7 +674,7 @@ button.privacyLink,.ohlegal button.privacyLink{font:inherit;font-size:14px;line-
 <div id="app" class="app"></div>
 <aside id="privacy" aria-labelledby="privacyTitle" tabindex="-1" hidden>
   <h2 id="privacyTitle">Tes choix de confidentialité</h2>
-  <p>Avec ton accord, Tribartist mesure le parcours du diagnostic à l’achat et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser Meta à mesurer les visites et les achats. Après paiement, Meta reçoit notamment le montant, une empreinte de ton email et les informations du navigateur.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
+  <p>Avec ton accord, Tribartist mesure le parcours du diagnostic à l’achat et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser Meta à mesurer les visites et les achats. Après paiement, ton navigateur transmet le montant et un identifiant aléatoire, sans ton email.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
   <div id="consentOptions" hidden>
     <label><input id="allowInternal" type="checkbox" autocomplete="off"><span>Mesure interne par Tribartist</span></label>
     <label><input id="allowMeta" type="checkbox" autocomplete="off"><span>Partage publicitaire avec Meta (Facebook et Instagram)</span></label>
@@ -1103,6 +1103,7 @@ async function buyProject(from) {
     }
     if (data.ok && data.price === expected && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
       sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
+      await rememberMetaOrder(data);
       metaEvent('InitiateCheckout');
       location.assign(data.url); return;
     }
@@ -1182,7 +1183,7 @@ async function claimProject(sid) {
       if (d?.reason === 'session') { clearPayment(); return requireLogin('plan','Retrouve ton projet avec l’adresse du paiement.',true); }
       throw new Error('pending');
     }
-    if (!request.confirmed) track('checkout_done',curDiag());
+    if (!request.confirmed) { track('checkout_done',curDiag()); void confirmedMetaOrder(sid); }
     request.confirmed = true; request.project = d.project || null; rememberPayment();
     if (d.token) setAccount({email:d.email,token:d.token});
     if (account && !d.login) {
@@ -1367,7 +1368,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const app = document.getElementById('app');
 // Ne rien transmettre avant un accord explicite. Seul le choix est persistant.
 const CHOICE_KEY = 'trib-privacy-v1', CHOICE_TTL = 180 * 86400000;
-const META_PIXEL_ID = '';
+const META_PIXEL_ID = '2452959698806223';
 const metaEnabled = /^[1-9][0-9]{5,23}$/.test(META_PIXEL_ID) &&
   /^https:\/\/(?:www\.)?tribartist\.(?:fr|com)$/.test(location.origin);
 const paymentReturn = ['paid','session_id'].some(k=>new URLSearchParams(location.search).has(k));
@@ -1420,6 +1421,7 @@ function saveChoices(internal, meta) {
   }
   consent={at:Date.now(),internal:internal===true,meta:metaEnabled && meta===true,pixel:metaEnabled?META_PIXEL_ID:null};
   if (!consent.internal) forgetSession();
+  if (!consent.meta) sessionWrite('trib-meta-order',null);
   try { localStorage.setItem(CHOICE_KEY,JSON.stringify(consent)); } catch {
     try { localStorage.removeItem(CHOICE_KEY); } catch {}
   }
@@ -1458,11 +1460,41 @@ function checkoutChoices() {
     fields.analytics_consent=true;
     if (AD_VARIANT) fields.ad_variant=AD_VARIANT;
   }
-  if (hasConsent('meta')) { fields.meta_consent=true; fields.meta_pixel=META_PIXEL_ID; }
+  // Mesure navigateur uniquement. Pas de transmission serveur de l’email.
   return fields;
 }
 // Un pixel image sans script tiers. Aucune lecture des champs du diagnostic,
 // aucun rapprochement automatique, aucun référent ni paramètre de campagne.
+async function orderKey(sid) {
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sid));
+  return Array.from(new Uint8Array(h), b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function rememberMetaOrder(data) {
+  try {
+    sessionWrite('trib-meta-order',null);
+    if (!hasConsent('meta')) return;
+    const sid=new URL(data.url).pathname.match(/^\/c\/pay\/(cs_live_[a-zA-Z0-9_]+)$/)?.[1];
+    if (!sid || ![2400,4400].includes(data.price)) return;
+    const saved={key:await orderKey(sid), at:Date.now(), amount:data.price/100, id:crypto.randomUUID()};
+    if (hasConsent('meta')) sessionWrite('trib-meta-order',JSON.stringify(saved));
+  } catch {}
+}
+// Seulement après confirmation du serveur et dans l'onglet qui a ouvert ce paiement.
+async function confirmedMetaOrder(sid) {
+  try {
+    if (!hasConsent('meta') || !/^cs_live_[a-zA-Z0-9_]+$/.test(sid)) return;
+    const key=await orderKey(sid);
+    const order=JSON.parse(sessionRead('trib-meta-order') || 'null');
+    if (!order || order.key!==key || !hasConsent('meta')) return;
+    sessionWrite('trib-meta-order',null);
+    if (![24,44].includes(order.amount) || !/^[0-9a-f-]{36}$/.test(order.id) ||
+        !Number.isSafeInteger(order.at) || order.at>Date.now() || Date.now()-order.at>=86400000) return;
+    const params=new URLSearchParams({id:META_PIXEL_ID,ev:'Purchase',dl:location.origin+'/',noscript:'1',eid:order.id,'cd[value]':String(order.amount),'cd[currency]':'EUR'});
+    const img=new Image(1,1);
+    img.referrerPolicy='no-referrer';
+    img.src='https://www.facebook.com/tr/?'+params;
+  } catch {}
+}
 function metaEvent(event) {
   try {
     if (!hasConsent('meta') || paymentReturn || location.href!==location.origin+'/' ||
