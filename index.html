@@ -1013,6 +1013,15 @@ return data;
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
 /* Le tarif affiché est une estimation jusqu'à la confirmation par le serveur. */
 const FIRST_PLAN = 2400, NEXT_PLAN = 4400;
+// Lu avant le nettoyage de l’URL, pour cette page seulement.
+const AD_VARIANT = (() => {
+  const q = new URLSearchParams(location.search);
+  const one = key => q.getAll(key).length === 1 ? q.get(key) : null;
+  if (q.has('paid') || q.has('session_id') || one('utm_source') !== 'meta' ||
+      one('utm_medium') !== 'paid_social' || one('utm_campaign') !== 'trib_ep_v2') return null;
+  const code = one('utm_content');
+  return code && /^(budget|dates|label|temps)_(fil|story)$/.test(code) ? code : null;
+})();
 const PROJECT_PRICE = eurc(NEXT_PLAN);
 function introPrice() {
   return `<span class="introprice"><s aria-label="Tarif standard ${PROJECT_PRICE}">${PROJECT_PRICE}</s><strong>${eurc(FIRST_PLAN)}</strong> le 1er plan</span>`;
@@ -1042,7 +1051,8 @@ async function buyProject(from) {
     if (!project || account.token !== token || key !== unlockKey() || has('essentiel')) return;
     flash('Vérification du tarif…');
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
-      action:'checkout', token, project, expected_cents:expected, origin:location.origin
+      action:'checkout', token, project, expected_cents:expected, origin:location.origin,
+      ...(AD_VARIANT ? { ad_variant: AD_VARIANT } : {})
     } });
     if (account?.token !== token || account?.project !== project || key !== unlockKey() || screen !== 'res' || sheet || view !== 'plan') return;
     if (error || !data) throw new Error('paiement');
