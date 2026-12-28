@@ -963,7 +963,7 @@ const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); 
 function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
-function endSession() { account = null; space = null; T.attach(deviceEnt() ? deviceUnlock.fiches : null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
+function endSession() { confirmedPrice=null; account = null; space = null; T.attach(deviceEnt() ? deviceUnlock.fiches : null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
 async function loadSpace(projectId, applyProfile) {
 if (!sb || !account) return null;
 const token=account.token;
@@ -1006,20 +1006,61 @@ try { await loadSpace(data.project, true); } catch (e) { /* La sauvegarde est ac
 return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
-const PROJECT_PRICE = '6,99 €';
-let buying = false;
+/* Le tarif affiché est une estimation jusqu'à la confirmation par le serveur. */
+const FIRST_PLAN = 2400, NEXT_PLAN = 4400;
+const PROJECT_PRICE = eurc(NEXT_PLAN);
+let buying = false, confirmedPrice = null;
+function planCents() {
+  if (account?.token && confirmedPrice?.token === account.token && confirmedPrice.project === account.project) return confirmedPrice.cents;
+  return account && space?.paid_projects?.length ? NEXT_PLAN : FIRST_PLAN;
+}
+function startPurchaseLogin() {
+  otpReset('checkout');
+  sheet = { kind: 'checkout' };
+  render();
+  document.getElementById('em')?.focus();
+}
 async function buyProject(from) {
-if (buying || has('essentiel') || expiredAccess()) return;
-if (pay || pendingPayment()) return retryPay();
-track('lock_click', curDiag()); track('buy_click', curDiag());
-if (!sb) return flash('Connexion impossible. Réessaie.');
-buying = true; flash('Ouverture du paiement…');
-try {
-const { data, error } = await sb.functions.invoke('tribartist-projet', { body: { action: 'checkout', token: account ? account.token : null, project: account ? account.project : null, origin: location.origin, profile: p.done ? p : null, results: p.done ? savedResults() : [] } });
-if (!error && data && data.url) { sessionWrite(CHECKOUT_KEY,unlockKey()); track('checkout_start', curDiag()); location.href = data.url; return; }
-flash(data && (data.reason === 'closed' || data.reason === 'not_configured') ? 'Le paiement n’est pas encore ouvert. Reviens bientôt.' : 'Ça n’a pas marché. Réessaie dans un instant.');
-} catch (e) { flash('Ça n’a pas marché. Réessaie dans un instant.'); }
-buying = false;
+  if (buying || has('essentiel') || expiredAccess() || !p.done || planLoading) return;
+  if (pay || pendingPayment()) return retryPay();
+  if (from !== 'verified') { track('lock_click', curDiag()); track('buy_click', curDiag()); }
+  if (!sb) return flash('Connexion impossible. Réessaie.');
+  if (!account?.token) return startPurchaseLogin();
+  buying = true;
+  const token = account.token, key = unlockKey(), expected = planCents();
+  try {
+    if (!account.project && !await saveProject()) throw new Error('projet');
+    const project = account?.project;
+    if (!project || account.token !== token || key !== unlockKey() || has('essentiel')) return;
+    flash('Vérification du tarif…');
+    const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
+      action:'checkout', token, project, expected_cents:expected, origin:location.origin
+    } });
+    if (account?.token !== token || account?.project !== project || key !== unlockKey() || screen !== 'res' || sheet || view !== 'plan') return;
+    if (error || !data) throw new Error('paiement');
+    if (data.reason === 'session') { endSession(); return startPurchaseLogin(); }
+    if (data.reason === 'owned') {
+      await loadSpace(project,true);
+      return flash('Ce projet est déjà débloqué.');
+    }
+    if (data.reason === 'price_changed' && [FIRST_PLAN, NEXT_PLAN].includes(data.price)) {
+      confirmedPrice = { token, project, cents:data.price };
+      return flash(data.price === NEXT_PLAN ? 'Tu as déjà acheté un plan. Vérifie le tarif avant de continuer.' : 'Ton premier plan est à 24 €. Confirme pour continuer.');
+    }
+    if (data.ok && data.price === expected && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
+      sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
+      location.assign(data.url); return;
+    }
+    const notes = {
+      closed:'Le paiement n’est pas encore ouvert. Reviens bientôt.',
+      not_configured:'Le paiement n’est pas encore ouvert. Reviens bientôt.',
+      pending:'Un paiement est déjà en cours. Attends sa confirmation.',
+      busy:'Paiement en préparation. Réessaie dans quelques secondes.',
+      project:'Recharge ton projet avant de payer.'
+    };
+    flash(notes[data.reason] || 'Paiement indisponible. Réessaie dans un instant.');
+  } catch { flash('Paiement indisponible. Réessaie dans un instant.'); }
+  finally { buying = false; }
 }
 /* Un achat confirmé reste distinct de l’ouverture du projet. */
 const PENDING = 'trib-payment-pending', CHECKOUT_KEY = 'trib-checkout-key';
@@ -1139,8 +1180,8 @@ function freePlanView() {
     body=`<h1 class="p0t">${title}</h1>${rows?`<div class="lkrows">${rows}</div>`:''}
       <p class="paydetail">${pitch}</p>
       <p class="terms">Après l’achat, changer de région, de nombre de titres ou de dépenses à financer nécessite un nouveau plan payant.</p>
-      <button class="cta pay" onclick="buyProject('plan')">${w?'Voir quel mois viser':'Débloquer mon plan'} · ${PROJECT_PRICE}</button>
-      <p class="paynote">Paiement unique par projet, sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
+      <button class="cta pay" onclick="buyProject('plan')">${w?'Voir quel mois viser':'Débloquer mon plan'} · ${eurc(planCents())}</button>
+      <p class="paynote">${planCents() === FIRST_PLAN ? '1er plan à ' + eurc(FIRST_PLAN) + ', puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
   } else {
     body=`<h1 class="p0t">Aucune piste retenue pour le moment</h1>
       <p class="paydetail">Parmi les aides examinées, aucune ne correspond à tes réponses. Tu n’as rien à payer.</p>
@@ -1338,7 +1379,7 @@ function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
 const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre mon diagnostic' : 'Faire mon diagnostic gratuit';
-const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">Plan détaillé à <b>${PROJECT_PRICE} par projet</b>, sans abonnement</p>`}`;
+const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice"><b>${eurc(FIRST_PLAN)} le 1er plan</b>, puis ${PROJECT_PRICE} par projet. Sans abonnement.</p>`}`;
 const logo = `${tribMark}tribartist`;
 return `<div class="oh">
 <header class="ohbar ohwrap">
@@ -1645,11 +1686,13 @@ sheet = null; render(); flash('Mot de passe enregistré');
 }
 let otpTick = null;
 async function otpSend() {
+const requestOtp = otp;
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(otp.email)) { otp.err = 'Cet email ne semble pas valide.'; return render(); }
 otp.err = ''; otp.info = ''; otp.busy = true; render();
 try {
 if (!sb) throw new Error('backend');
 const { data } = await sb.functions.invoke('tribartist-welcome', { body: { otp: otp.email } });
+if (requestOtp !== otp) return;
 otp.busy = false;
 if (data && data.ok) { otp.step = 'code'; otp.sentAt = Date.now(); track('code_request', curDiag()); }
 else if (data && data.reason === 'wait') { otp.step = 'code'; otp.info = 'Un code vient déjà d’être envoyé. Utilise le dernier reçu, ou redemande-en un dans une minute.'; otp.sentAt = otp.sentAt || Date.now(); }
@@ -1661,11 +1704,13 @@ render(); const c = document.getElementById('otpc'); if (c) c.focus();
 }
 async function otpVerify(f) {
 if (otp.busy) return;
+const requestOtp = otp;
 const code = (f.code.value || '').replace(/\D/g, '');
 if (code.length !== 6) { otp.err = 'Le code fait 6 chiffres.'; return render(); }
 otp.err = ''; otp.busy = true; render();
 try {
 const { data, error } = await sb.rpc('tribartist_otp_verify', { p_email: otp.email, p_code: code });
+if (requestOtp !== otp) return;
 if (error) throw error;
 otp.busy = false;
 const st = data && data.status;
@@ -1676,6 +1721,10 @@ return render();
 if (data.new) track('email_confirmed', curDiag());
 track('auth_ok', curDiag());
 otp.data = data;
+if (otp.intent === 'checkout') {
+  if (sheet?.kind !== 'checkout') return;
+  return otpFinish('local');
+}
 const mine = p.done ? JSON.stringify(T.run(p, new Date()).map((r) => r.aid.id + r.status)) : '';
 const theirs = data.plan && data.plan.profile ? JSON.stringify(T.run(Object.assign(blankProfile(), data.plan.profile), new Date()).map((r) => r.aid.id + r.status)) : '';
 if (!pendingPayment() && !resumeId(otp.email) && p.done && theirs && mine !== theirs) { otp.step = 'choose'; return render(); }
@@ -1686,6 +1735,8 @@ async function otpFinish(choice) {
 const data = otp.data, email = otp.email, token = data.token, intent = otp.intent, dest = otp.dest;
 if (otp.busy) return;
 otp.busy = true;
+const purchasing = intent === 'checkout';
+const checkoutSheet = purchasing ? sheet : null;
 const requested=resumeId(email);
 setAccount({ email, token, reminders: data.reminders });
 try {
@@ -1694,7 +1745,11 @@ const remote = await loadSpace(requested, false);
 if (!remote) throw new Error('session');
 const prior = remote.profile || data.plan?.profile;
 if ((ref || requested) && !prior) throw new Error('projet');
-if ((choice === 'server' || ref || requested) && prior) { p = Object.assign(blankProfile(), prior); p.done = true; save(); }
+// Un retour par le paiement ne doit pas racheter le projet déjà ouvert sur un autre appareil.
+const samePaid = purchasing && prior && has('essentiel') && (ent().legacy ||
+  (prior.titres === p.titres && prior.region === p.region &&
+   JSON.stringify([...(prior.finance||[])].sort()) === JSON.stringify([...(p.finance||[])].sort())));
+if ((choice === 'server' || ref || requested || samePaid) && prior) { p = Object.assign(blankProfile(), prior); p.done = true; save(); }
 else if (p.done) {
 const draft = prior && has('essentiel') && !ent().legacy ? nextProjectDraft() : null;
 if (!await saveProject(draft)) throw new Error('save');
@@ -1704,6 +1759,13 @@ track('plan_saved', curDiag()); if (data.new) track('signup_done', curDiag());
 endSession(); otp.busy = false;
 otp.err = 'Impossible de retrouver ton projet. Réessaie.';
 otp.step = 'email'; render(); return;
+}
+if (purchasing) {
+  const active = sheet === checkoutSheet && screen === 'res' && view === 'plan';
+  sheet = null; otpReset('login'); render();
+  if (!active || has('essentiel') || !p.done) return;
+  if (planCents() !== FIRST_PLAN) return flash('Tu as déjà acheté un plan. Vérifie le tarif avant de continuer.');
+  return buyProject('verified');
 }
 sheet = null;  otpReset('login');
 if (!p.done) { startChat(); flash('Connecté. Réponds aux questions pour obtenir ton plan.'); return; }
@@ -1788,6 +1850,7 @@ return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre 
 }
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
+confirmedPrice=null;
 if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
 space = null; T.attach(null); account = null; deviceUnlock = null; p = blankProfile(); chat = null;  pendingProject = null; view = 'plan';
 ['trib-account', 'trib-profil', 'trib-chat', 'trib-offer', 'trib-unlock', 'trib-reconnect'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
@@ -2027,6 +2090,7 @@ if (s.kind === 'edit') {
 const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
+if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Ton email permet de vérifier ton tarif et de retrouver ton plan. Le premier coûte ' + eurc(FIRST_PLAN) + ', les suivants ' + PROJECT_PRICE + ' chacun.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'pw') return wrap('Ton mot de passe', `<form class="form" style="padding:0 16px 16px" onsubmit="event.preventDefault();savePw(this)"><div class="otpb">Tu pourras te connecter sans demander de code.</div><label for="npw">Mot de passe</label>${pwInput('npw', 'new-password')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit">Enregistrer${ARROW}</button></form>`);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
