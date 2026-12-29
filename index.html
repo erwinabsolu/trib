@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tribartist | Les aides pour ton EP, ton clip et ta promo</title>
-<meta name="description" content="Vérifie gratuitement combien d’aides correspondent à ton projet musical. Retrouve les montants, dates et démarches dans ton plan détaillé, sans abonnement.">
+<meta name="description" content="Décris ton projet musical gratuitement. Ton diagnostic détaillé indique les aides à étudier, ce qui te manque et les démarches à faire en premier.">
 <meta name="theme-color" content="#ffffff">
-<meta name="tribartist-version" content="trib-ep-consent-1">
+<meta name="tribartist-version" content="trib-ep-diagnostic-2">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -99,7 +99,7 @@ footer{padding:24px 16px 32px}
 @keyframes pls{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1);opacity:1}}
 .form-bub{background:#fff;border-radius:20px;border:1px solid #e5e5e5;animation:up .3s ease both}
 .form-bub .form{padding:16px}
-.qr{display:flex;flex-wrap:wrap;gap:8px;animation:up .25s ease both}
+.qr{display:flex;flex-wrap:wrap;gap:8px}
 .qr .chip{border-radius:999px;min-height:42px;background:#fff;border:1px solid #e5e5e5;padding:0 16px;font-size:15px;font-weight:500}
 .qr .chip.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
 .qr .field{height:44px}
@@ -631,7 +631,10 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .recover{margin:4px auto;font-size:14px;color:#545454}
 .page.paywall{max-width:540px}
 .paywall .terms{font-size:13px;line-height:1.55;margin:12px 0 0;color:#575550}
-.paywall .lkrow{cursor:default}
+.paywall .lkrow{cursor:default;padding:12px 0}
+.paywall .lkrow b{font-size:16px}
+.paywall .paylimit a{color:inherit;text-underline-offset:2px}
+.paywall .p0:has(.lkrows){background:#fff}
 .paywall .pool p{font-size:14px}
 .page.access{padding-top:56px}
 .access .p0w{margin:16px 0 0;font-size:16px}
@@ -725,6 +728,10 @@ if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym || '')) return null;
 const [y, m] = ym.split('-').map(Number);
 return { start: new Date(y, m - 1, 1, 12), end: new Date(y, m, 0, 12) };
 }
+function clipAlreadyShot(p, today) {
+  const shot = monthBounds(p.shoot);
+  return p.shoot === 'done' || !!(shot && shot.end < localDay(today));
+}
 const plusDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 function evaluate(aid, p, today) {
 today = localDay(today || new Date());
@@ -736,8 +743,9 @@ const deposit = nextDeposit(aid, p, today);
 if (aid.ageMin || aid.ageMax) {
 const range = aid.ageMin && aid.ageMax ? 'de ' + aid.ageMin + ' à ' + aid.ageMax + ' ans' : aid.ageMax ? 'de ' + aid.ageMax + ' ans maximum' : 'à partir de ' + aid.ageMin + ' ans';
 const age = ageOn(p.birth, today);
-if (age === null) missing.push('Indiquer ta date de naissance (aide réservée aux artistes ' + range + ')');
-else if ((aid.ageMin && age < aid.ageMin) || (aid.ageMax && age > aid.ageMax)) blockers.push('Réservée aux artistes ' + range + ' (tu as ' + age + ' ans)');
+if (age === null && aid.closed) verify.push('Dernière session réservée aux artistes ' + range + '. Vérifie la limite d’âge à la réouverture.');
+else if (age === null) missing.push('Indiquer ta date de naissance (aide réservée aux artistes ' + range + ')');
+else if (age !== null && ((aid.ageMin && age < aid.ageMin) || (aid.ageMax && age > aid.ageMax))) blockers.push('Réservée aux artistes ' + range + ' (tu as ' + age + ' ans)');
 }
 if (aid.rangMax && p.rang === undefined) verify.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
 else if (aid.rangMax && p.rang > aid.rangMax) blockers.push(aid.rangMax === 1 ? 'Réservée à une première œuvre' : 'Réservée aux ' + aid.rangMax + ' premiers disques');
@@ -765,13 +773,21 @@ if (aid.clipNotOut) verify.push(aid.commissions ? 'Ton clip doit rester inédit 
 if (aid.deadline && !deposit.date) when = 'Aucune autre session confirmée pour ton calendrier.';
 if (aid.until && parseDay(aid.until) < today) when = 'Date limite du ' + fmt(parseDay(aid.until)) + ' passée. Prochaine session pas encore publiée';
 if (aid.depositBeforeShoot || aid.shootAfter) {
-if (p.shoot === 'done') blockers.push(aid.depositBeforeShoot ? 'À déposer avant le tournage : ton clip est déjà tourné' : 'Le tournage doit avoir lieu après la commission : ton clip est déjà tourné');
+// Le mois du clip ne date pas la réalisation d'un teaser de promo distinct.
+if (aid.finance.includes('clip') && clipAlreadyShot(p, today)) blockers.push(aid.depositBeforeShoot ? 'À déposer avant le tournage : ton clip est déjà tourné' : 'Le tournage doit avoir lieu après la commission : ton clip est déjà tourné');
+else if (aid.depositBeforeShoot && shoot && shoot.start <= today) verify.push('Le tournage a-t-il déjà commencé ? Le dossier complet doit partir avant la première prise de vues.');
 else if (aid.depositBeforeShoot && (!shoot || (deposit.date && deposit.date >= shoot.start))) verify.push('Vérifie que ton dossier complet sera déposé avant le tournage.');
 else if (aid.depositBeforeShoot && shoot && !deposit.date) verify.push('Aucune session confirmée avant ton tournage. Vérifie le calendrier officiel.');
 }
+if (aid.id === 'sppf-enregistrement' && !released) {
+  const session=recordingCommission(aid);
+  if (release && session && session >= release.end) when = 'Aucune commission confirmée avant ta sortie.';
+  if (!release || !session || session < today || session >= release.start)
+    verify.push('Ton dossier doit passer en commission avant la commercialisation physique ou numérique de ton disque.');
+}
 if (aid.labelAlbum) {
-if (p.labelAlbum === false) blockers.push('Réservée aux labels qui ont déjà sorti un album avec un distributeur (pas un agrégateur)');
-else if (p.labelAlbum !== true) missing.push('Confirmer que ta structure a déjà sorti un album avec un distributeur');
+if (p.labelAlbum === false) blockers.push('Le producteur doit déjà avoir produit un album distribué hors agrégateur. Ta structure ne remplit pas ce critère.');
+else if (p.labelAlbum !== true) missing.push('Confirmer que ta structure a déjà produit un album distribué hors agrégateur');
 }
 if (aid.titresMin && p.titres < aid.titresMin) {
 (released ? blockers : missing).push('Au moins ' + aid.titresMin + ' titres (tu en as ' + p.titres + ')');
@@ -779,9 +795,28 @@ if (aid.titresMin && p.titres < aid.titresMin) {
 if (aid.structure && p.structure === 'none' && aid.structureNote) missing.push(aid.structureNote);
 else if (aid.structure && p.structure === 'none') missing.push(aid.structureMonths ? 'Une structure d’au moins ' + aid.structureMonths + ' mois' : 'Une structure (association ou société)');
 const months = monthsOf(p, today);
+// La règle de la Région concerne les associations, pas les sociétés.
+// La réponse 6 représente la tranche « 6 à 12 mois », 12 signifie « plus de 12 mois ».
+if (aid.id === 'naq-labels') {
+  if (p.structure === 'asso') {
+    const created = /^\d{4}-\d{2}-\d{2}$/.test(p.structureDate || '') ? parseDay(p.structureDate) : null;
+    const anniversary = created && new Date(created.getFullYear()+1,created.getMonth(),created.getDate(),12);
+    if (anniversary ? today <= anniversary : months != null && months < 12) {
+      blockers.push('Ton association doit avoir plus d’un an au dépôt. Vérifie sa date de création dans Mon projet.');
+    } else {
+      if (!anniversary && months == null) verify.push('Vérifie que ton association a plus d’un an au dépôt.');
+      verify.push('Vérifie que le siège de ton association est en Nouvelle-Aquitaine et que sa création a été publiée au Journal officiel.');
+    }
+  } else if (p.structure === 'soc') {
+    verify.push('Vérifie le statut de ton label et son inscription au registre du commerce et des sociétés en Nouvelle-Aquitaine.');
+  }
+}
 if (aid.structure && p.structure !== 'none' && aid.structureMonths && months === undefined) verify.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
 else if (aid.structure && p.structure !== 'none' && aid.structureMonths && months < aid.structureMonths) missing.push('Une structure d’au moins ' + aid.structureMonths + ' mois');
-if (aid.member && !p.members.includes(aid.member)) missing.push(MEMBER_LABEL[aid.member]);
+if (aid.member && !p.members.includes(aid.member)) {
+  if (aid.member === 'SPPF') verify.push('Vérifie si le producteur est associé à la SPPF ou si un associé gère ses droits par licence exclusive ou mandat.');
+  else missing.push(MEMBER_LABEL[aid.member]);
+}
 const check = (cond, val, ok, text) => { if (!cond) return; if (val === undefined) verify.push(text); else if (!ok) missing.push(text); };
 check(aid.distribPro, p.distrib, p.distrib === 'pro', 'Un distributeur pro (un agrégateur seul ne suffit pas)');
 check(aid.experience, p.experience, !!p.experience, 'Avoir déjà sorti 10 titres ou 40 min en distribution pro');
@@ -796,7 +831,7 @@ else if (!b || b[0] < min) verify.push('Vérifie que tes dépenses admissibles '
 }
 let status = blockers.length ? 'no' : missing.length ? 'later' : 'yes';
 if (status === 'yes' && !deposit.date && !deposit.open && !deposit.external) status = 'wait';
-return { aid, status, missing, blockers, verify, when, deposit, estimate: estimate(aid, p) };
+return { aid, status, missing, blockers, verify, when, deposit, needsCarrier:aid.structure && p.structure==='none', estimate: estimate(aid, p) };
 }
 const BUDGETS = { b1: [0, 2000], b2: [2000, 5000], b3: [5000, 15000], b4: [15000, null] };
 const FIN_LABEL = { enregistrement: 'd’enregistrement', clip: 'de clip', promo: 'de promo' };
@@ -836,6 +871,11 @@ return d >= today && (!release || d < release.end) && (!shoot || d < shoot.end)
 && (!release || !aid.releaseWithinDays || release.start <= plusDays(d, aid.releaseWithinDays));
 });
 }
+function recordingCommission(aid) {
+  if (aid.id !== 'sppf-enregistrement') return null;
+  const date = /commission du (\d{2})\/(\d{2})\/(\d{4})/i.exec(aid.deadlineLabel || '');
+  return date ? parseDay(date[3]+'-'+date[2]+'-'+date[1]) : null;
+}
 function nextDeposit(aid, p, today) {
 const release = monthBounds(p.release);
 if (aid.closed) return { date: null };
@@ -844,6 +884,8 @@ const first = possibleSessions(aid, p, today)[0];
 return { date: first ? parseDay(first) : null, label: 'Date limite de dépôt' };
 }
 if (aid.deadline || aid.until) {
+const session = recordingCommission(aid);
+if (release && session && session >= release.end) return { date: null };
 const d = parseDay(aid.deadline || aid.until);
 if (d < today || (release && aid.when === 'before' && d >= release.end)) return { date: null };
 if (release && aid.when === 'after' && (d < release.start || plusDays(release.end, aid.windowDays) < today)) return { date: null };
@@ -894,7 +936,7 @@ else { cur.aids.push(short(a)); cur.ids.push(a.id); if (by && (!cur.date || by <
 });
 if (!r.verify.length && d) out.push({ kind: 'deposit', date: d, end: r.deposit.end || null, title: (r.deposit.after ? 'Déposer après ta sortie : ' : 'Déposer : ') + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (r.status === 'later' ? 'Seulement si tu as fait les étapes avant.' : r.verify.length ? 'Vérifie d’abord : ' + r.verify.join(', ').replace(/^./, (c) => c.toLowerCase()) + '.' : 'Tu coches les conditions.'), aid: a.id, ready: r.status === 'yes' });
 else if (!r.verify.length && (dep.open || dep.external)) out.push({ kind: 'deposit', date: null, title: 'Déposer : ' + short(a), detail: (r.estimate ? r.estimate.text + ' pour ton projet. ' : '') + (dep.external ? dep.label + '.' : dep.label + '.') + (r.status === 'later' ? ' Seulement si tu as fait les étapes avant.' : ''), aid: a.id, ready: r.status === 'yes' });
-if (a.shootAfter && !d && p.shoot !== 'done') out.push({ kind: 'warn', date: null, title: 'Ne tourne pas ta vidéo avant la commission Spedidam', detail: 'Le tournage doit avoir lieu après la commission.', aid: a.id });
+if (a.shootAfter && !d && !(a.finance.includes('clip') && clipAlreadyShot(p, today))) out.push({ kind: 'warn', date: null, title: 'Ne tourne pas ta vidéo avant la commission Spedidam', detail: 'Le tournage doit avoir lieu après la commission.', aid: a.id });
 if (a.clipNotOut && d) {
 const i = a.sessions ? a.sessions.indexOf(d.toISOString().slice(0, 10)) : -1;
 const until = a.commissions && i >= 0 ? parseDay(a.commissions[i]) : d;
@@ -939,7 +981,9 @@ function run(p, today) {
 return applicable(p).map((a) => evaluate(a, p, today));
 }
 function needsStructDate(p) {
-return p.structure !== 'none' && (!!p.structureDate || applicable(p).some((a) => a.structure && a.structureMonths && a.structureMonths > (p.months || 0)));
+return p.structure !== 'none' && (!!p.structureDate || applicable(p).some((a) =>
+  (a.id === 'naq-labels' && p.structure === 'asso') ||
+  (a.structure && a.structureMonths && a.structureMonths > (p.months || 0))));
 }
 function anticipate(p, today) {
 today = today || new Date();
@@ -959,7 +1003,7 @@ if (d > today) out.push({ aid: a.id, kind: 'age', closed, date: d, ageMax: a.age
 });
 return out.sort((x, y) => x.date - y.date);
 }
-const api = { get AIDS() { return AIDS; }, get VERIFIED_ON() { return VERIFIED_ON; }, load, attach, monthsOf, needsStructDate, anticipate, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, depositDates, whatIf, share, toDo, budgetFor, doable: (m) => DOABLE.test(m), estimate, fmt };
+const api = { get AIDS() { return AIDS; }, get VERIFIED_ON() { return VERIFIED_ON; }, load, attach, monthsOf, clipAlreadyShot, needsStructDate, anticipate, REGIONS, DEPTS, BUDGETS, applicable, needsAge, needsLabelAlbum, needsMonths, ageOn, evaluate, run, actions, depositDates, whatIf, share, toDo, budgetFor, doable: (m) => DOABLE.test(m), estimate, fmt };
 if (typeof module !== 'undefined') module.exports = api; else root.Tribartist = api;
 })(this);
 </script>
@@ -1060,7 +1104,7 @@ const AD_VARIANT = (() => {
 })();
 const PROJECT_PRICE = eurc(NEXT_PLAN);
 function introPrice() {
-  return `<span class="introprice"><s aria-label="Tarif standard ${PROJECT_PRICE}">${PROJECT_PRICE}</s><strong>${eurc(FIRST_PLAN)}</strong> le 1er plan</span>`;
+  return `<span class="introprice"><s aria-label="Tarif standard ${PROJECT_PRICE}">${PROJECT_PRICE}</s><strong>${eurc(FIRST_PLAN)}</strong> le 1er diagnostic</span>`;
 }
 let buying = false, confirmedPrice = null;
 function planCents() {
@@ -1076,6 +1120,9 @@ function startPurchaseLogin() {
 async function buyProject(from) {
   if (buying || has('essentiel') || expiredAccess() || !p.done || planLoading) return;
   if (pay || pendingPayment()) return retryPay();
+  if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') {
+    render(); return;
+  }
   if (from !== 'verified') { track('lock_click', curDiag()); track('buy_click', curDiag()); }
   if (!sb) return flash('Connexion impossible. Réessaie.');
   if (!account?.token) return startPurchaseLogin();
@@ -1085,6 +1132,7 @@ async function buyProject(from) {
     if (!account.project && !await saveProject()) throw new Error('projet');
     const project = account?.project;
     if (!project || account.token !== token || key !== unlockKey() || has('essentiel')) return;
+    if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') return render();
     flash('Vérification du tarif…');
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
       action:'checkout', token, project, expected_cents:expected, origin:location.origin,
@@ -1209,39 +1257,50 @@ async function claimProject(sid) {
 
 const LOCKED_FIELDS = ['finance', 'region', 'titres'];
 const paidProject = () => ent().source === 'projet';
-const liveAids = () => rankAids(results.filter(r=>stateOf(r)!=='no'));
+// Le questionnaire et le bilan des statuts sont gratuits. Le diagnostic détaille chaque cas.
+function diagnosticOffer(rs) {
+  if (!rs.length) return {kind:'empty'};
+  const active = rankAids(rs.filter(r=>!['no','wait'].includes(stateOf(r))));
+  if (!p.dept && askDepartmentForProject(p)) return {kind:'question',field:'dept'};
+  if (active.length && active.every(r=>neededField(r))) return {kind:'question',field:neededField(active[0])};
+  return {kind:'offer',active};
+}
 function freePlanView() {
-  const live=liveAids(), n=live.length;
-  const w=n?null:T.whatIf(p,new Date());
-  const plural=(n,s,p)=>n===1?s:p;
-  const rows=Object.keys(STATES).map(st=>{
-    const count=live.filter(r=>stateOf(r)===st).length;
-    if (!count) return '';
-    const words={yes:'à préparer',info:'à vérifier',cond:'sous conditions',wait:'en attente de dates'};
-    return `<div class="lkrow"><b>${count} ${plural(count,'aide','aides')} ${words[st]}</b>${LOCK}</div>`;
-  }).join('');
-  const unknown=live.find(r=>neededField(r));
-  const field=unknown && neededField(unknown);
+  const {kind,active,field}=diagnosticOffer(results);
   let body;
-  if (field && live.every(r=>neededField(r))) {
-    const age=field==='birth';
-    body=`<h1 class="p0t">${age?'Quel âge as-tu ?':'Ta structure a déjà distribué un album ?'}</h1>
-      <p class="paydetail">Il manque une réponse pour vérifier si ces aides te concernent.</p>
-      <button class="cta" onclick="editField('${field}')">${age?'Indiquer ma date de naissance':'Préciser le parcours du label'}</button>`;
-  } else if (n || w) {
-    const onlyDates=n && live.every(r=>stateOf(r)==='wait');
-    const title=n?`${n} ${plural(n,'aide','aides')} à explorer`:'Et si tu décalais '+(w.field==='release'?'ta sortie':'ton tournage')+' ?';
-    const pitch=w?'Un autre mois pourrait convenir. Ton plan indique lequel et les conditions à vérifier avant de changer ta date.':
-      (onlyDates?'Aucun dépôt confirmé pour tes dates. ':'')+'Retrouve les organismes, leurs critères, les montants publiés, les dates connues et les pièces à préparer.';
-    body=`<h1 class="p0t">${title}</h1>${rows?`<div class="lkrows">${rows}</div>`:''}
-      <p class="paydetail">${pitch}</p>
-      <p class="terms">Après l’achat, changer de région, de nombre de titres ou de dépenses à financer nécessite un nouveau plan payant.</p>
-      <button class="cta pay" onclick="buyProject('plan')">${w?'Voir quel mois viser':'Débloquer mon plan'} · ${eurc(planCents())}</button>
-      <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p><p class="paylimit">Chaque organisme décide de l’attribution de son aide.</p>`;
+  if (kind==='empty') {
+    body=`<h1 class="p0t" data-no-offer>Aucune aide à analyser</h1>
+      <p class="paydetail">Notre catalogue ne couvre pas encore ce projet. Vérifie tes réponses.</p>`;
+  } else if (kind==='question') {
+    const [question,label]={
+      birth:['Quel âge as-tu ?','Indiquer ma date de naissance'],
+      dept:['Dans quel département es-tu basé ?','Préciser mon département'],
+      months:['Depuis quand ta structure existe-t-elle ?','Préciser son ancienneté'],
+      labelAlbum:['Ta structure a déjà distribué un album ?','Préciser le parcours du label']
+    }[field];
+    body=`<h1 class="p0t">${question}</h1>
+      <p class="paydetail">Cette réponse nous aide à vérifier les critères de ton projet.</p>
+      <button class="cta" onclick="editField('${field}')">${label}</button>`;
   } else {
-    body=`<h1 class="p0t" data-no-offer>Aucune piste retenue pour le moment</h1>
-      <p class="paydetail">Parmi les aides examinées, aucune ne correspond à tes réponses. Tu n’as rien à payer.</p>
-      ${results.length ? `<details class="pool"><summary>Voir les raisons</summary>${results.map(r=>`<p><b>${aidName(r)}</b><br>${esc(reasonOf(r))}</p>`).join('')}</details>`:''}`;
+    const n=results.length;
+    const words={yes:'à préparer',info:'à vérifier',cond:'sous conditions',wait:'en attente de dates',no:'hors critères'};
+    const rows=Object.keys(words).map(st=>{
+      const count=results.filter(r=>stateOf(r)===st).length;
+      return count ? `<div class="lkrow"><b>${count} ${count===1?'aide':'aides'} ${words[st]}</b>${LOCK}</div>` : '';
+    }).join('');
+    const waiting=results.some(r=>stateOf(r)==='wait');
+    const blocked=active.length && active.every(r=>stateOf(r)==='cond');
+    const status=!active.length ? (waiting?'Aucun dépôt confirmé pour tes dates.':'Aucune de ces aides ne correspond à ton projet en l’état.') :
+      blocked ? 'Tu ne peux pas encore déposer de dossier pour ces aides.' : '';
+    const pitch=!active.length && !waiting ? 'Découvre pourquoi chaque aide est écartée et ce qu’il faut anticiper pour la suite.' :
+      'Découvre les aides étudiées, ce qu’il te manque et par où commencer.';
+    body=`<h1 class="p0t">${n===1?'1 aide analysée':n+' aides analysées'} pour ton projet</h1>
+      <div class="lkrows">${rows}</div>
+      <p class="paydetail">${status?'<strong>'+status+'</strong> ':''}${pitch}</p>
+      <p class="terms">Tu paies pour le diagnostic. Aucun financement n’est garanti.</p>
+      <button class="cta pay" onclick="buyProject('plan')">Voir mon diagnostic · ${eurc(planCents())}</button>
+      <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p>
+      <p class="paylimit">Changer la région, le nombre de titres ou les dépenses à financer nécessite un nouveau plan payant. <a href="/cgv" target="_blank" rel="noopener">Conditions de vente</a></p>`;
   }
   return `<main class="page paywall"><div class="p0">${body}</div>
     <button class="pwedit" onclick="setView('project')">Modifier mes réponses</button>
@@ -1304,7 +1363,7 @@ function projectCells() {
 if (!account) return '';
 const others = ((space && space.projects) || []).filter(x => x.id !== account.project);
 const rows = others.map(x => cell({ title: esc(x.name), value: 'Ouvrir', onclick: `switchProject('${x.id}')` })).join('');
-const add = has('essentiel') && !ent().legacy ? cell({ title: 'Nouveau projet', sub: 'Diagnostic gratuit. Le plan complet coûte ' + PROJECT_PRICE + ' par projet.', onclick: 'askNewProject()' }) : '';
+const add = has('essentiel') && !ent().legacy ? cell({ title: 'Nouveau projet', sub: 'Questionnaire gratuit. Le diagnostic détaillé coûte ' + PROJECT_PRICE + ' par projet.', onclick: 'askNewProject()' }) : '';
 return rows || add ? `<div class="igh">Autres projets</div><div class="ig">${rows}${add}</div>` : '';
 }
 async function switchProject(id) {
@@ -1605,8 +1664,8 @@ const choiceLink='<button type="button" class="privacyLink" onclick="showChoices
 function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
-const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre mon diagnostic' : 'Faire mon diagnostic gratuit';
-const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : PROJECT_PRICE + ' par projet.'} Sans abonnement.</p>`}`;
+const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre le questionnaire' : 'Décrire mon projet';
+const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">Questionnaire gratuit. ${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : PROJECT_PRICE + ' par projet.'} Sans abonnement.</p>`}`;
 const logo = `${tribMark}tribartist`;
 return `<div class="oh">
 <header class="ohbar ohwrap">
@@ -1617,7 +1676,7 @@ ${account ? `<button type="button" class="ohnav" onclick="view='plan';go('res')"
 <main>
 <section class="ohhero ohwrap">
 <div><h1>Quelles aides peuvent financer ta musique ?</h1>
-<p class="ohlead">Certaines aides se demandent avant de tourner ton clip ou de sortir ton EP. Vérifie lesquelles correspondent à ton projet.</p>
+<p class="ohlead">Avant de sortir ton EP ou de tourner ton clip, découvre quelles aides tu peux demander et ce qu’il te manque pour y accéder.</p>
 ${action}</div>
 <figure class="ohrecord">
 <div class="ohdisc" aria-hidden="true"><i></i></div>
@@ -1628,14 +1687,14 @@ ${action}</div>
 <section class="ohdemo ohwrap" id="exemple" aria-labelledby="titre-exemple">
 <div><h2 id="titre-exemple">Ton EP est prêt. Et la promo ?</h2>
 <p>Tu veux tourner ton teaser vendredi. Est-ce que tu risques de perdre une aide ?</p>
-<p><b>Le diagnostic gratuit</b> te donne le nombre d’aides à explorer et leur statut.</p>
-<p><b>Le plan détaillé</b> te donne les noms des aides, les montants et les dates connus, les pièces à réunir et les liens officiels.</p></div>
+<p><b>Le questionnaire est gratuit.</b> Tu vois combien d’aides on a analysées et où tu en es pour chacune.</p>
+<p><b>Ton diagnostic détaillé</b> t’explique ce qui bloque, quoi faire en premier et quelles dates respecter. Tu retrouves les montants publiés, les pièces à réunir et les liens officiels.</p></div>
 <div class="ohexample">
-<p>Exemple de diagnostic gratuit</p>
-<h3>2 aides à explorer</h3>
+<p>Exemple d’aperçu gratuit</p>
+<h3>2 aides analysées</h3>
 <ul><li>1 aide sous conditions</li><li>1 aide en attente de dates</li></ul>
-<div class="ohsample"><b>Extrait du plan détaillé</b>
-<p>Pour cette aide, le tournage doit avoir lieu après la commission. Vérifie sa date avant de réserver.</p></div>
+<div class="ohsample"><b>Extrait du diagnostic · Spedidam</b>
+<p>Pour cette aide, ton teaser doit être tourné après le dernier jour de la commission. Vérifie sa date avant de réserver.</p></div>
 </div>
 </section>
 <section class="ohsources ohwrap" aria-label="Sources officielles">
@@ -1652,7 +1711,8 @@ ${action}</div>
 <section class="ohfaq ohwrap" id="questions" aria-labelledby="titre-questions">
 <h2 id="titre-questions">Questions fréquentes</h2>
 <div>
-<details><summary>Je sors ma musique sans label. Ça marche aussi ?</summary><p>Oui. Certaines aides s’adressent directement aux artistes. D’autres exigent une association ou une société. Indique comment tu sors ta musique dans le diagnostic.</p></details>
+<details><summary>Je sors ma musique sans label. Ça marche aussi ?</summary><p>Oui. Ton diagnostic précise quelles aides exigent une structure et ce qu’elle doit vérifier avant de déposer une demande.</p></details>
+<details><summary>Et si je ne peux demander aucune aide aujourd’hui ?</summary><p>Tu le vois dans l’aperçu gratuit. Si tu choisis d’acheter le diagnostic, tu découvres pourquoi chaque aide est écartée, les conditions à remplir et les prochaines étapes. Tu peux modifier tes dates, ton budget ou ta structure sans repayer.</p></details>
 <details><summary>Et si je n’ai pas encore de date de sortie ?</summary><p>Choisis « Pas encore de date ». Tu pourras ajouter ou modifier le mois de sortie plus tard, sans repayer.</p></details>
 <details><summary>Qu’est-ce que je peux modifier après l’achat ?</summary><p>Tu peux changer ton budget, tes dates, tes adhésions et ta structure sans repayer. Si tu changes de région, de nombre de titres ou de dépenses à financer, il faudra un nouveau plan à ${PROJECT_PRICE.replace(' ', '&nbsp;')}.</p></details>
 <details><summary>Qui dépose le dossier ?</summary><p>Toi ou la structure qui porte ton projet. Tribartist t’indique les démarches. Chaque organisme décide à qui il accorde son aide. Aucun financement n’est garanti.</p></details>
@@ -1664,18 +1724,29 @@ ${action}</div>
 }
 /* ---------- Parcours en conversation (réponses par boutons uniquement) ---------- */
 const BUDGET_OPTS = [['b1', 'Moins de 2 000 €'], ['b2', '2 000 à 5 000 €'], ['b3', '5 000 à 15 000 €'], ['b4', 'Plus de 15 000 €'], ['nsp', 'Je ne sais pas encore']];
+function activeForQuestion(a) {
+  return !a.closed && (!a.until || new Date(a.until + 'T23:59:59.999') >= new Date());
+}
+function askAgeForProject(profile) {
+  return T.applicable(profile).some(a => (a.ageMin || a.ageMax) && activeForQuestion(a));
+}
+function askDepartmentForProject(profile) {
+  return !!T.DEPTS[profile.region]?.some(([dept]) =>
+    T.applicable({...profile, dept}).some(a => a.dept && activeForQuestion(a) &&
+      (!a.titresMin || profile.titres >= a.titresMin)));
+}
 const FLOW = [
 { id: 'region', q: 'Tu es basé dans quelle région ?', opts: T.REGIONS.concat([['abroad', 'Hors de France']]) },
-{ id: 'dept', q: 'Et dans quel département ?', opts: [], when: () => !!T.DEPTS[p.region] },
+{ id: 'dept', q: 'Dans quel département es-tu basé ?', opts: [], when: () => !p.dept && askDepartmentForProject(p) },
 { id: 'finance', q: 'Qu’est-ce que tu veux financer ? Tu peux choisir plusieurs réponses.', multi: true, opts: [['enregistrement', 'Enregistrement'], ['promo', 'Promo'], ['clip', 'Clip / vidéo']] },
-{ id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => T.needsAge(p) },
+{ id: 'birth', q: 'Ta date de naissance ? Une des aides qui te concernent est réservée à une tranche d’âge.', date: true, when: () => !p.birth && askAgeForProject(p) },
 { id: 'budget', q: 'Quel budget prévois-tu pour ces dépenses ?', opts: BUDGET_OPTS },
 { id: 'titres', q: 'Combien de titres sur ton projet ?', opts: [[2, '1 ou 2'], [3, '3'], [4, '4'], [5, '5 à 9'], [10, '10 ou plus']] },
 { id: 'release', q: 'Quel est le mois de sortie de ton projet, passé ou à venir ?', month: true },
 { id: 'shoot', q: 'Quand tournes-tu ton clip ? Certaines aides se déposent avant le tournage, après c’est trop tard.', shoot: true, when: () => p.finance.includes('clip') },
 { id: 'structure', q: 'Tu sors ta musique avec quelle structure ?', opts: [['asso', 'Une association'], ['soc', 'Une société'], ['none', 'Je sors ma musique sans structure']] },
 { id: 'months', q: 'Elle existe depuis combien de temps ?', opts: [[0, 'Moins de 6 mois'], [6, '6 à 12 mois'], [12, 'Plus de 12 mois']], when: () => T.needsMonths(p) },
-{ id: 'labelAlbum', q: 'Ta structure a-t-elle déjà sorti un album avec un distributeur professionnel ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
+{ id: 'labelAlbum', q: 'Ta structure a-t-elle déjà produit un album distribué par un professionnel, hors agrégateur ?', opts: [[true, 'Oui'], [false, 'Non']], when: () => p.structure !== 'none' && T.needsLabelAlbum(p) },
 { id: 'members', q: 'Tu fais déjà partie de l’un de ces organismes ?', multi: true, none: 'Nulle part', opts: [['SACEM', 'SACEM'], ['Adami', 'Adami'], ['SPPF', 'SPPF'], ['CNM', 'Affiliation CNM']] }
 ];
 const EXTRA = [
@@ -1688,12 +1759,16 @@ const EXTRA = [
 ];
 const run0 = T.run; T.run = (pp, t) => run0(pp, t).map((r) => { const l = pp.titresLabel; if (!l || l === String(pp.titres)) return r; const fx = (m) => m.replace(/tu en as \d+\)/, `tu en as ${l})`); return Object.assign(r, { missing: r.missing.map(fx), blockers: r.blockers.map(fx) }); });
 const ALLQ = FLOW.concat(EXTRA, [['enregistrement', 'l’enregistrement'], ['clip', 'le clip'], ['promo', 'la promo']].map(([k, l]) => ({ id: 'bud_' + k, q: `Ton budget pour ${l}, à peu près ?`, opts: BUDGET_OPTS })));
-Object.defineProperty(FLOW[1], 'opts', { get: () => T.DEPTS[p.region] || [] });
+// Conserver les indices de FLOW dans les diagnostics déjà commencés.
+const deptQuestion = FLOW.find(f => f.id === 'dept');
+Object.defineProperty(deptQuestion, 'opts', { get: () => T.DEPTS[p.region] || [] });
+const chatOrder = FLOW.filter(f => f !== deptQuestion);
+chatOrder.splice(chatOrder.findIndex(f => f.id === 'titres') + 1, 0, deptQuestion);
 let chat = null;
 const ARTIST = ['region', 'dept', 'birth', 'structure', 'months', 'labelAlbum', 'members', 'distrib', 'experience', 'entourage', 'structureDate', 'invest'];
-const PROJECT_Q = ['finance', 'budget', 'titres', 'release', 'shoot'];
+const PROJECT_Q = ['finance', 'budget', 'titres', 'release', 'shoot', 'dept', 'birth'];
 function loadChat() { try { const c = JSON.parse(localStorage.getItem('trib-chat') || 'null'); return c && Array.isArray(c.history) && (c.history.length || c.reuse) && ['q', 'an', 'abroad'].includes(c.phase) ? c : null; } catch (e) { return null; } }
-function saveChat() { try { if (chat && chat.phase !== 'done') localStorage.setItem('trib-chat', JSON.stringify({ log: chat.log.filter((m) => !m.live), history: chat.history, step: chat.step, phase: chat.phase, previewed: !!chat.previewed, reuse: !!chat.reuse, pending: pendingProject })); else localStorage.removeItem('trib-chat'); } catch (e) {} }
+function saveChat() { try { if (chat && chat.phase !== 'done') localStorage.setItem('trib-chat', JSON.stringify({ log: chat.log.filter((m) => !m.live), history: chat.history, step: chat.step, sel: chat.sel, input: chat.input, phase: chat.phase, previewed: !!chat.previewed, reuse: !!chat.reuse, pending: pendingProject })); else localStorage.removeItem('trib-chat'); } catch (e) {} }
 function startChat(o) {
 o = o && typeof o === 'object' && !o.type ? o : {};
 if (aidsState !== 'ok') return needAids(() => startChat(o));
@@ -1711,6 +1786,12 @@ nextQ();
 function resumeChat(c, replace) {
 chat = Object.assign({ typing: false, sel: [], an: 0 }, c, { baseQ: c.history.length }); pendingProject = c.pending || null;
 screen = 'chat'; sheet = null; 
+const f = FLOW[chat.step];
+chat.sel = f?.multi && Array.isArray(chat.sel) ? chat.sel.filter(k => Number.isInteger(k) && f.opts[k]) : [];
+if (chat.phase === 'q' && (f === deptQuestion || f?.id === 'birth') &&
+    ((f === deptQuestion && !p.finance.length) || (aidsState === 'ok' && !f.when()))) {
+  return nextQ(replace);
+}
 nav(replace, { q: chat.history.length });
 if (chat.phase === 'an') return finishChat();
 render(); window.scrollTo(0, 0);
@@ -1728,14 +1809,16 @@ if (delay && chat.phase==='an') setTimeout(finish,delay);
 else finish();
 }
 function meSay(text) { chat.log.push({ from: 'me', html: esc(text) }); }
-function nextQ() {
-let i = chat.step + 1;
-while (i < FLOW.length && ((FLOW[i].when && !FLOW[i].when()) || (chat.reuse && !PROJECT_Q.includes(FLOW[i].id)))) i++;
-if (i >= FLOW.length) return chatAnalyse();
-
-chat.step = i; chat.sel = [];
-nav(false, { q: chat.history.length });
-botSay(FLOW[i].q);
+function nextQ(replace = false) {
+  const answered = new Set(chat.history.map(h => FLOW[h.step]));
+  const next = chatOrder.find(f => !answered.has(f) &&
+    (!chat.reuse || PROJECT_Q.includes(f.id)) && (!f.when || f.when()));
+  if (!next) return chatAnalyse();
+  chat.step = FLOW.indexOf(next);
+  chat.sel = [];
+  chat.input = '';
+  nav(replace, { q: chat.history.length });
+  botSay(next.q);
 }
 
 function answer(k) {
@@ -1792,15 +1875,19 @@ if (!ok) flash('Le diagnostic reste sur cet appareil. Enregistrement impossible.
 }
 
 function scrollChat() { window.scrollTo(0,0); }
+function saveChatInput(value) {
+  chat.input = value;
+  saveChat();
+}
 function chatControls() {
 if (chat.typing || chat.streaming) return '';
 if (chat.phase === 'abroad') return `<div class="qr">${has('essentiel') ? `<button class="chip on" onclick="sources=T.AIDS;openSources()">Voir les ${T.AIDS.length} règlements officiels</button>` : ''}<button class="chip" onclick="startChat({fresh:true})">Je suis basé en France</button></div>`;
 if (chat.phase !== 'q' || chat.step < 0) return '';
 const f = FLOW[chat.step];
 const an = chat.qrAnim === chat.step ? ' still' : (chat.qrAnim = chat.step, '');
-if (f.shoot) return `<div class="qr${an}"><input id="sh" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerShoot(document.getElementById('sh').value)">Valider</button><button class="chip" onclick="answerShoot('done')">Déjà tourné</button><button class="chip" onclick="answerShoot('')">Pas encore de date</button></div>`;
-if (f.date) return `<div class="qr${an}"><input id="bd" class="field" type="date" min="1926-01-01" max="${todayIso()}" style="flex:1 1 100%"><button class="chip on" onclick="answerDate(document.getElementById('bd').value)">Valider</button></div>`;
-if (f.month) return `<div class="qr${an}"><input id="mo" class="field" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
+if (f.shoot) return `<div class="qr${an}"><input id="sh" class="field" value="${esc(chat.input || '')}" oninput="saveChatInput(this.value)" onchange="saveChatInput(this.value)" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerShoot(document.getElementById('sh').value)">Valider</button><button class="chip" onclick="answerShoot('done')">Déjà tourné</button><button class="chip" onclick="answerShoot('')">Pas encore de date</button></div>`;
+if (f.date) return `<div class="qr${an}"><input id="bd" class="field" value="${esc(chat.input || '')}" oninput="saveChatInput(this.value)" onchange="saveChatInput(this.value)" type="date" min="1926-01-01" max="${todayIso()}" style="flex:1 1 100%"><button class="chip on" onclick="answerDate(document.getElementById('bd').value)">Valider</button></div>`;
+if (f.month) return `<div class="qr${an}"><input id="mo" class="field" value="${esc(chat.input || '')}" oninput="saveChatInput(this.value)" onchange="saveChatInput(this.value)" type="month" style="flex:1 1 100%"><button class="chip on" onclick="answerMonth(document.getElementById('mo').value)">Valider</button><button class="chip" onclick="answerMonth('')">Pas encore de date</button></div>`;
 if (f.multi) return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip${chat.sel.includes(k) ? ' on' : ''}" aria-pressed="${chat.sel.includes(k)}" onclick="toggleSel(${k})">${chat.sel.includes(k) ? '✓ ' : ''}${l}</button>`).join('')}${f.none ? `<button class="chip" onclick="validateMulti(true)">${f.none}</button>` : ''}${chat.sel.length ? '<button class="chip on" onclick="validateMulti(false)">Valider</button>' : ''}</div>`;
 return `<div class="qr${an}">${f.opts.map(([, l], k) => `<button class="chip" onclick="answer(${k})">${l}</button>`).join('')}</div>`;
 }
@@ -1817,7 +1904,10 @@ chat.history.push({step:chat.step, profile:JSON.parse(JSON.stringify(p)), log:ch
 }
 function previousAnswer() {
 if (chat.typing || chat.streaming) return;
-const prev = chat.history.pop();
+let prev = chat.history.pop();
+// Ancienne version : le département était demandé avant le choix des dépenses.
+while (prev && ((FLOW[prev.step] === deptQuestion && !prev.profile.finance.length) ||
+       (FLOW[prev.step].id === 'birth' && !askAgeForProject(prev.profile)))) prev = chat.history.pop();
 if (!prev) {
 if (chat.reuse) { abandonProjectDraft(); view = 'project'; return go('res', { replace: true }); }
 return go('home');
@@ -1825,10 +1915,9 @@ return go('home');
 const field = FLOW[prev.step], last = p[field.id];
 p = prev.profile;
 chat.log.length = prev.log;
-Object.assign(chat,{phase:'q',step:prev.step,sel:prev.sel,previewed:prev.previewed});
+const input = (field.date || field.month || field.shoot) && last && last !== 'done' ? last : '';
+Object.assign(chat,{phase:'q',step:prev.step,sel:prev.sel || [],input,previewed:prev.previewed});
 save(); render();
-const input = document.querySelector('.guide input');
-if (input && last && last !== 'done') input.value = last;
 if (!field.multi && field.opts) {
 const idx = field.opts.findIndex(x=>x[0]===last);
 document.querySelectorAll('.guide .qr button')[idx]?.classList.add('on');
@@ -1845,13 +1934,13 @@ const question = !loading && f ? f.q : '';
 const body = checking ? '<h1>Ton diagnostic</h1>'
 : chat.phase==='abroad' ? `<h1>Hors de France</h1>${loading?'':`<p>${last.html}</p>${chatControls()}`}`
 : loading ? '<span class="pulse"></span>' : `${chat.reuse && !chat.history.length ? '<p class="firstLook">Tu reprends la même région. Tu pourras modifier ta structure et tes adhésions.</p>' : ''}<h1>${esc(question)}</h1>${chatControls()}${questionHelp[f?.id]?`<details><summary>Besoin d’une précision ?</summary><p>${esc(questionHelp[f.id])}</p></details>`:''}`;
-return `<div class="guide"><header><button aria-label="Retour" onclick="chatBack()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><span style="width:44px" aria-hidden="true"></span></header><div class="qbar" aria-hidden="true"><i style="width:${Math.round(checking ? (done ? 100 : 92) : Math.max(4, (Math.max(0, chat.step) + 1) / FLOW.length * 88))}%"></i></div><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.<br>${choiceLink}</footer></div>`;
+return `<div class="guide"><header><button aria-label="Retour" onclick="chatBack()" ${checking||loading?'disabled':''}>${BACK}</button><span class="brand">tribartist<span>.</span></span><span style="width:44px" aria-hidden="true"></span></header><div class="qbar" aria-hidden="true"><i style="width:${Math.round(checking ? (done ? 100 : 92) : Math.max(4, (Math.max(0, chatOrder.indexOf(f)) + 1) / chatOrder.length * 88))}%"></i></div><main aria-live="polite">${body}</main><footer>Sources officielles uniquement · Vérifie toujours avant de déposer.<br>${choiceLink}</footer></div>`;
 }
 
 /* ---------- Connexion par code à 6 chiffres envoyé par email ----------
 Le code se tape dans le navigateur où se trouve le plan : passer de TikTok à l'app Mail ne perd rien. */
 let otp = { step: 'email', email: '', intent: 'login', err: '', info: '', busy: false, sentAt: 0, data: null };
-function otpReset(intent) { otp = { step: 'email', email: account ? account.email : (otp.email || ''), intent, err: '', info: '', busy: false, sentAt: 0, data: null }; }
+function otpReset(intent) { clearOtpResume(); otp = { step: 'email', email: account ? account.email : (otp.email || ''), intent, err: '', info: '', busy: false, sentAt: 0, data: null }; }
 function gateForm() {
 const wait = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000));
 if (otp.step === 'choose') {
@@ -1866,7 +1955,7 @@ if (otp.step === 'code') return `<form class="form" onsubmit="event.preventDefau
 <input id="otpc" name="code" class="field otpin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6);if(this.value.length===6)this.form.requestSubmit()">
 ${otp.info ? `<div class="help" role="status">${esc(otp.info)}</div>` : ''}${otp.err ? `<div class="err" role="alert">${esc(otp.err)}</div>` : ''}
 <button class="cta" type="submit" ${otp.busy ? 'disabled' : ''}>${otp.busy ? 'Vérification…' : 'Valider'}${ARROW}</button>
-<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp.step='email';otp.err='';otp.info='';render()">Modifier l’adresse</button></div>
+<div class="otpl"><button type="button" class="link" ${wait ? 'disabled' : ''} onclick="otpSend()">${wait ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button><button type="button" class="link" onclick="otp={...otp,step:'email',err:'',info:'',busy:false,sentAt:0};clearOtpResume();render()">Modifier l’adresse</button></div>
 </form>`;
 const priv = `<a class="link" href="/confidentialite" target="_blank" rel="noopener">Mes données</a>`;
 if (otp.intent === 'login' && !otp.withPassword) return `<form class="form" onsubmit="event.preventDefault();otp.email=this.email.value.trim().toLowerCase();otpSend()">
@@ -1911,22 +2000,76 @@ try { const r = await sb.rpc('tribartist_set_password', { p_token: account.token
 if (!ok) { sheet.err = 'Pas enregistré. Il faut au moins 8 caractères.'; return render(); }
 sheet = null; render(); flash('Mot de passe enregistré');
 }
-let otpTick = null;
+// Reprendre la saisie dans cet onglet seulement. Ni le code ni le jeton ne sont conservés ici.
+const OTP_RESUME = 'trib-otp-pending', OTP_TTL = 10 * 60 * 1000;
+let otpTick, otpExpiry;
+function clearOtpResume() {
+  clearTimeout(otpExpiry);
+  clearInterval(otpTick);
+  sessionWrite(OTP_RESUME,null);
+}
+function otpActive() {
+  return otp.intent==='login' ? screen==='login' :
+    screen==='res' && sheet?.kind===(otp.intent==='checkout'?'checkout':'signup');
+}
+function rememberOtp() {
+  clearOtpResume();
+  const {intent,email,sentAt,dest} = otp;
+  if (account || !otpActive() || intent==='save' || pendingPayment()) return;
+  const remain=sentAt+OTP_TTL-Date.now();
+  if (remain<=0) return;
+  try {
+    history.replaceState({...history.state,codeAt:sentAt},'');
+    sessionWrite(OTP_RESUME,JSON.stringify({intent,email,sentAt,dest,key:unlockKey()}));
+    otpExpiry=setTimeout(clearOtpResume,remain);
+  } catch {}
+}
+function readOtpResume() {
+  try {
+    const x=JSON.parse(sessionRead(OTP_RESUME)), st=history.state;
+    if (!x || !st || account || location.search || paymentReturn || pendingPayment() ||
+        !Number.isSafeInteger(x.sentAt) || st.codeAt!==x.sentAt || x.sentAt>Date.now() ||
+        x.sentAt+OTP_TTL<=Date.now() || x.key!==unlockKey() ||
+        typeof x.email!=='string' || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.email)) return null;
+    if (x.intent==='login' && st.s==='login') return x;
+    if (x.intent==='checkout' && st.s==='res' && st.v==='plan' && st.sh &&
+        p.done && !has('essentiel') && !expiredAccess()) return x;
+  } catch {}
+  return null;
+}
+function resumeOtp(x) {
+  Object.assign(otp,{step:'code',intent:x.intent,email:x.email,sentAt:x.sentAt,dest:x.dest==='projet'?'projet':'plan'});
+  if (x.intent==='login') screen='login';
+  else sheet={kind:'checkout'};
+  rememberOtp(); tickOtp(); render();
+}
+function tickOtp() {
+  clearInterval(otpTick);
+  otpTick=setInterval(()=>{
+    const b=document.querySelector('.otpl .link');
+    if (!b || otp.step!=='code') return clearInterval(otpTick);
+    const w=Math.max(0,60-Math.floor((Date.now()-otp.sentAt)/1000));
+    b.disabled=!!w;
+    b.textContent=w ? `Renvoyer le code (${w} s)` : 'Renvoyer le code';
+    if (!w) clearInterval(otpTick);
+  },1000);
+}
 async function otpSend() {
+if (otp.busy) return;
 const requestOtp = otp;
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(otp.email)) { otp.err = 'Cet email ne semble pas valide.'; return render(); }
 otp.err = ''; otp.info = ''; otp.busy = true; render();
 try {
 if (!sb) throw new Error('backend');
 const { data } = await sb.functions.invoke('tribartist-welcome', { body: { otp: otp.email } });
-if (requestOtp !== otp) return;
+if (requestOtp !== otp || !otpActive()) return;
 otp.busy = false;
 if (data && data.ok) { otp.step = 'code'; otp.sentAt = Date.now(); track('code_request', curDiag()); }
 else if (data && data.reason === 'wait') { otp.step = 'code'; otp.info = 'Un code vient déjà d’être envoyé. Utilise le dernier reçu, ou redemande-en un dans une minute.'; otp.sentAt = otp.sentAt || Date.now(); }
 else if (data && data.reason === 'email') otp.err = 'Cet email ne semble pas valide.';
 else otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.';
-} catch (e) { otp.busy = false; otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.'; }
-clearInterval(otpTick); otpTick = setInterval(() => { if (otp.step !== 'code' || Date.now() - otp.sentAt > 61000) clearInterval(otpTick); const b = document.querySelector('.otpl .link'); if (b && otp.step === 'code') { const w = Math.max(0, 60 - Math.floor((Date.now() - otp.sentAt) / 1000)); b.disabled = !!w; b.textContent = w ? `Renvoyer le code (${w} s)` : 'Renvoyer le code'; } }, 1000);
+} catch (e) { if (requestOtp !== otp || !otpActive()) return; otp.busy = false; otp.err = 'L’envoi n’a pas marché. Réessaie dans un instant.'; }
+if (otp.step==='code') { rememberOtp(); tickOtp(); }
 render(); const c = document.getElementById('otpc'); if (c) c.focus();
 }
 async function otpVerify(f) {
@@ -1937,11 +2080,13 @@ if (code.length !== 6) { otp.err = 'Le code fait 6 chiffres.'; return render(); 
 otp.err = ''; otp.busy = true; render();
 try {
 const { data, error } = await sb.rpc('tribartist_otp_verify', { p_email: otp.email, p_code: code });
-if (requestOtp !== otp) return;
+if (requestOtp !== otp || !otpActive()) return;
 if (error) throw error;
 otp.busy = false;
 const st = data && data.status;
+if (st !== 'invalid') clearOtpResume();
 if (st !== 'ok') {
+if (st==='locked') tickOtp(); else if (st!=='invalid') otp.sentAt=0;
 otp.err = st === 'invalid' ? `Code incorrect. Il te reste ${data.left} essai${data.left > 1 ? 's' : ''}.` : st === 'locked' ? 'Trop d’essais. Réessaie dans 15 minutes.' : 'Ce code a expiré ou a déjà servi. Clique sur « Renvoyer le code ».';
 return render();
 }
@@ -1956,7 +2101,7 @@ const mine = p.done ? JSON.stringify(T.run(p, new Date()).map((r) => r.aid.id + 
 const theirs = data.plan && data.plan.profile ? JSON.stringify(T.run(Object.assign(blankProfile(), data.plan.profile), new Date()).map((r) => r.aid.id + r.status)) : '';
 if (!pendingPayment() && !resumeId(otp.email) && p.done && theirs && mine !== theirs) { otp.step = 'choose'; return render(); }
 return otpFinish(otp.intent === 'login' && data.plan?.profile ? 'server' : p.done ? 'local' : 'server');
-} catch (e) { otp.busy = false; otp.err = 'Vérification impossible pour l’instant. Réessaie.'; render(); }
+} catch (e) { if (requestOtp !== otp || !otpActive()) return; otp.busy = false; otp.err = 'Vérification impossible pour l’instant. Réessaie.'; render(); }
 }
 async function otpFinish(choice) {
 const data = otp.data, email = otp.email, token = data.token, intent = otp.intent, dest = otp.dest;
@@ -2029,9 +2174,11 @@ if (val == null && !['release', 'shoot'].includes(id)) return invalid('Choisis u
 const previous = p;
 p = Object.assign({}, previous);
 p[id] = val; if (id === 'titres') p.titresLabel = '';
-if (!T.DEPTS[p.region]) p.dept = '';
-if (id === 'region' && T.DEPTS[p.region] && !T.DEPTS[p.region].some(([v]) => v === p.dept)) p.dept = 'autre';
+if (!T.DEPTS[p.region] || (id === 'region' && previous.region !== p.region)) p.dept = '';
 if (p.structure === 'none') { p.months = 0; delete p.invest; delete p.labelAlbum; p.structureDate = ''; }
+if (id === 'structure' && val !== previous.structure && val !== 'none') {
+  delete p.months; delete p.labelAlbum; delete p.invest; p.structureDate = '';
+}
 if (id === 'structureDate' && val) { const m = T.monthsOf(p, new Date()); p.months = m >= 12 ? 12 : m >= 6 ? 6 : 0; }
 if (id === 'months') p.structureDate = '';
 if (p.months < 12) delete p.invest;
@@ -2051,6 +2198,7 @@ p = current;
 }
 save();
 if (sheet === edit) sheet = null;
+if (!sheet && !p.dept && ['region','finance','titres'].includes(id) && askDepartmentForProject(p)) return editField('dept');
 flash(account ? 'Plan mis à jour' : 'Plan mis à jour sur cet appareil');
 }
 function editSheetBody(s) {
@@ -2073,7 +2221,7 @@ function requireLogin(dest, msg, replace) { otpReset('login'); otp.dest = dest |
 function openDest(d) { view = d === 'projet' ? 'project' : 'plan'; go('res', { replace: screen === 'login' }); }
 function login() {
 if (otp.intent !== 'login') { const d = otp.dest, n = otp.note; otpReset('login'); otp.dest = d; otp.note = n; }
-return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div>${otp.note && otp.step !== 'choose' ? `<p class="help" role="note" style="padding:0 20px 14px;font-size:16px;color:#111">${esc(otp.note)}</p>` : ''}<div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Faire le diagnostic gratuit</button></p>` : ''}`;
+return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre ton code' : otp.step === 'choose' ? 'Choisis ton plan' : 'Se connecter'}</h1></div>${otp.note && otp.step !== 'choose' ? `<p class="help" role="note" style="padding:0 20px 14px;font-size:16px;color:#111">${esc(otp.note)}</p>` : ''}<div class="card">${gateForm()}</div>${otp.step === 'email' && !p.done ? `<p class="help" style="padding:4px 20px">Pas encore de diagnostic ? <button type="button" class="link" onclick="startChat()">Décrire mon projet gratuitement</button></p>` : ''}`;
 }
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
@@ -2111,9 +2259,11 @@ if (!r.estimate) return (amountText(r) ? 'Barème de l’organisme.' : 'Montant 
 if (r.aid.est && r.aid.est.fixed) return 'Forfait versé si la commission accepte le dossier.' + to;
 return 'Maximum théorique pour la tranche de budget indiquée. Seules les dépenses admissibles comptent.' + to;
 }
-/* Une classification commune au diagnostic gratuit, au plan et à chaque fiche. */
+/* Une classification commune à l’aperçu, au plan et à chaque fiche. */
 const isInfo = m => /^(Indiquer|Confirmer)/.test(m);
-const hardOf = r => r.missing.filter(m => !isInfo(m) && !T.doable(m));
+// Un porteur existant peut remplir les conditions d'ancienneté. Les autres motifs restent bloquants.
+const hardOf = r => r.missing.filter(m => !isInfo(m) && !T.doable(m) &&
+  !(r.needsCarrier && (m===r.aid.structureNote || m.startsWith('Une structure d’au moins'))));
 function stateOf(r) {
   if (r.blockers.length || r.status === 'no' || hardOf(r).length) return 'no';
   if (r.aid.closed || r.status === 'wait' || (!r.deposit.date && !r.deposit.open && !r.deposit.external)) return 'wait';
@@ -2152,6 +2302,8 @@ function diagnose(rs) {
   return {d,r:best};
 }
 function neededField(r) {
+  if (p.structure!=='none' && p.months==null && !p.structureDate &&
+      (r.aid.structureMonths || (r.aid.id==='naq-labels' && p.structure==='asso'))) return 'months';
   const m = r.missing.find(isInfo);
   if (m?.startsWith('Indiquer ta date')) return 'birth';
   if (m?.startsWith('Confirmer que ta structure') && p.structure!=='none') return 'labelAlbum';
@@ -2176,8 +2328,9 @@ const explainer = {
 };
 function topicOf(r) {
   const a=r.aid;
-  if (a.id==='cnc-clip' && p.shoot==='done') return ['Ton clip est déjà tourné','Ce dossier se dépose avant le tournage.'];
-  if (p.structure==='none' && a.structure && !['spedidam-image','sppf-video'].includes(a.id)) return ['Qui peut porter ton projet ?','Cette aide passe par une structure. Vérifie les critères avant de créer une association ou une société.'];
+  if (a.id==='naq-labels') return ['Ton label remplit les conditions de la Région ?', r.verify[0] || a.structureNote];
+  if (a.id==='cnc-clip' && T.clipAlreadyShot(p,new Date())) return ['Ton clip est déjà tourné','Ce dossier se dépose avant le tournage.'];
+
   return explainer[a.id] || ['Cette aide correspond à ton projet ?',r.verify[0] || a.toCheck[0] || 'Relis les critères avant de réunir tes justificatifs.'];
 }
 const rateLabel = r => {
@@ -2191,20 +2344,44 @@ function priceHint(r) {
   if (r.estimate) return r.aid.est?.fixed ? 'Forfait de '+r.estimate.text : r.estimate.text+' selon ton budget';
   return rateLabel(r);
 }
+function carrierAdvice(a) {
+  if (a.id==='naq-labels') return ['Contacte un label de Nouvelle-Aquitaine', 'Vérifie son inscription au registre du commerce dans la région. Pour une association, vérifie son siège, sa publication au Journal officiel et son ancienneté de plus d’un an.'];
+  if (a.id==='sppf-video') return ['Ton clip est lié à un album ?', 'Vérifie ce point avec le producteur du clip. Il doit déjà avoir produit un album distribué hors agrégateur et pouvoir justifier ses droits.'];
+  if (a.member==='SPPF') return ['Qui produit ton disque ?', 'Demande au producteur s’il peut déposer le dossier. Il doit déjà avoir produit un album distribué hors agrégateur. Vérifie aussi qui gère les droits du projet.'];
+  if (a.id==='cnc-clip') return ['Avant de tourner ton clip', 'Demande à la société de production si elle est enregistrée auprès du CNC. Elle doit déposer le dossier complet avant la première prise de vues.'];
+  if (a.id==='spedidam-image') return ['Avant de réserver le tournage', 'Identifie la structure qui déposera la demande pour ton teaser. Vérifie avec elle la date de fin de la commission avant de tourner.'];
+  if (a.member==='CNM') return ['Vérifie qui porte ton projet', 'Demande à la structure qui produit ton projet si elle est affiliée au CNM. Sinon, prévois 20 jours ouvrés pour l’affiliation avant le dépôt.'];
+  return ['Qui peut déposer le dossier ?', 'Vérifie quelle structure peut porter ta demande avant de préparer le dossier.' + (a.structureMonths?' Elle doit exister depuis au moins '+a.structureMonths+' mois.':'')];
+}
+function inactiveCard(r) {
+  if (!r) return '<section class="nextAction neutral"><h1 class="p0t">Aucune aide à afficher</h1><p>Vérifie ton projet ou contacte Tribartist si le problème persiste.</p></section>';
+  const waiting=stateOf(r)==='wait';
+  const title=waiting ? 'Aucun dépôt confirmé pour tes dates' : 'Aucune aide accessible en l’état';
+  const w=!waiting && T.whatIf(p,new Date());
+  let detail=waiting ? dueOf(r)+'. Vérifie le calendrier officiel avant de prévoir cette aide dans ton budget.' :
+    reasonOf(r).replace(/[.]?$/,'.');
+  if (w) detail+=' '+(w.field==='release'?'Une sortie':'Un tournage')+' en '+moisAn(w.value)+' pourrait changer ce résultat. Relis les conditions avant de déplacer ta date.';
+  else if (!waiting && r.aid.when==='after' && r.blockers.some(m=>/Délai dépassé/.test(m)))
+    detail+=' Pour le prochain disque, vérifie dès sa sortie la date de clôture de la campagne.';
+  else if (!waiting && r.aid.depositBeforeShoot && T.clipAlreadyShot(p,new Date()))
+    detail+=' Pour le prochain clip, prévois le dépôt avant la première prise de vues.';
+  else if (!waiting && ['before','before90'].includes(r.aid.when) && r.blockers.some(m=>/déjà sorti|délai de dépôt/.test(m)))
+    detail+=' Pour ta prochaine sortie, vérifie la date de la commission avant de fixer le jour de diffusion.';
+  return `<section class="nextAction neutral"><h1 class="p0t">${title}</h1>
+    <p><b>${aidName(r)}</b><br>${esc(detail)}</p>
+    <button class="cta" onclick="openStep(${results.indexOf(r)})">${waiting?'Vérifier le calendrier':'Comprendre ce qui bloque'}${ARROW}</button>
+    <p class="need">Tu peux corriger tes dates, ton budget ou ta structure dans « Mon projet » sans repayer.</p></section>`;
+}
 function nextCard(r) {
-  if (!r || stateOf(r)==='no') {
-    const w=T.whatIf(p,new Date());
-    const advice=w ? `${w.field==='release'?'Une sortie':'Un tournage'} en ${esc(moisAn(w.value))} pourrait changer le résultat. Vérifie les conditions avant de déplacer une date.` : 'Voici les raisons pour chaque aide examinée. Si tes réponses ont changé, tu peux les corriger dans ton projet.';
-    return `<section class="nextAction neutral"><h1 class="p0t">Aucune piste retenue pour le moment</h1><p>${advice}</p>${w ? `<button class="cta" onclick="editField('${w.field}')">${w.field==='release'?'Revoir ma date de sortie':'Revoir mon tournage'}</button>` : ''}</section>`;
-  }
-  if (stateOf(r)==='wait') return `<section class="nextAction neutral"><h1 class="p0t">Aucun dépôt confirmé pour tes dates</h1><p>Les pistes ci-dessous restent à surveiller. Tu peux déjà lire les critères et repérer les pièces utiles.</p></section>`;
-  const [title,detail]=topicOf(r);
+  if (!r || ['wait','no'].includes(stateOf(r))) return inactiveCard(r);
+  const solo=p.structure==='none' && r.aid.structure;
+  const [title,detail]=solo ? carrierAdvice(r.aid) : topicOf(r);
   const field=neededField(r);
   const i=results.indexOf(r);
-  const label=field==='birth'?'Indiquer ma date de naissance':field==='labelAlbum'?'Préciser le parcours du label':'Vérifier les critères';
+  const label=field==='months'?'Préciser l’ancienneté':field==='birth'?'Indiquer ma date de naissance':field==='labelAlbum'?'Préciser le parcours du label':'Vérifier les critères';
   const when=dueOf(r), price=priceHint(r);
   const need=r.missing.find(m=>!isInfo(m));
-  const caution=need && !(p.structure==='none' && r.aid.structure) ? 'Condition à remplir · '+need : need && !detail.includes('structure') ? 'Une association ou une société doit porter la demande.' : '';
+  const caution=solo ? 'Tu as indiqué sortir ta musique sans structure. Tu ne peux pas déposer cette demande en ton nom.' : need ? 'Condition à remplir · '+need : '';
   return `<section class="nextAction" data-state="${stateOf(r)}" data-aid="${esc(r.aid.id)}">
     <div class="actionKicker">${aidName(r)}</div>
     <h1 class="p0t">${esc(title)}</h1><p>${esc(detail)}</p>
@@ -2212,6 +2389,7 @@ function nextCard(r) {
     <div class="when">${esc(when)}${price?`<span>${esc(price)}</span>`:''}</div>
     <button class="cta" onclick="${field?`editField('${field}')`:`openStep(${i})`}">${label}${ARROW}</button>
     ${field?`<button class="link2" onclick="openStep(${i})">Lire les critères</button>`:''}
+    ${solo?`<button class="link2" onclick="editField('structure')">Actualiser ma structure sans frais</button>`:''}
   </section>`;
 }
 function openStep(i) { track('step_open',curDiag()); openSheet(i); }
@@ -2229,7 +2407,7 @@ function head(title) {
 function aidCard(r) {
   const st=stateOf(r), i=results.indexOf(r);
   let caption=st==='no'?reasonOf(r):st==='wait'?dueOf(r):st==='cond'?reasonOf(r):st==='info'?(r.verify[0] || r.missing[0] || dueOf(r)):dueOf(r);
-  if (p.structure==='none' && r.aid.structure && st==='cond') caption='Une association ou une société doit porter la demande.';
+  if (p.structure==='none' && r.aid.structure && st==='cond') caption=r.aid.structureNote || (r.aid.structureMonths?'Il faut une structure d’au moins '+r.aid.structureMonths+' mois.':'Une structure doit porter la demande.');
   const deadline = st!=='no' && st!=='wait' && r.deposit.date && caption!==dueOf(r) ? dueOf(r) : '';
   return `<button class="acard" data-state="${st}" data-aid="${esc(r.aid.id)}" onclick="openSheet(${i})"><span class="acrow">${ico(r.aid.org)}<span class="acn"><b>${esc(programme(r))}</b><small>${esc(r.aid.org)}</small></span>${CHEV}</span><span class="acs">${esc(caption)}</span>${deadline?`<span class="byDate">${esc(deadline)}</span>`:''}</button>`;
 }
@@ -2243,7 +2421,7 @@ function aidsView(featured=null) {
     const body=a.map(aidCard).join('');
     return st==='no' && other.length!==a.length ? `<details class="pool"><summary>${label}</summary>${body}</details>` : `<section class="grp"><h3>${label}</h3>${body}</section>`;
   }).join('');
-  return `${other.length?`<section class="otherAids"><h2>${featured?'Les autres aides étudiées':'Tes aides'}</h2>${groups}</section>`:''}
+  return `${other.length?`<section class="otherAids"><h2>${featured?'Les autres aides étudiées':'Aides examinées'}</h2>${groups}</section>`:''}
     <footer class="planFooter"><button onclick="openSources()">Voir les sources officielles</button><p>Chaque organisme décide de l’attribution de son aide.</p></footer>`;
 }
 function planView() {
@@ -2267,8 +2445,8 @@ ${current ? `<div class="ig">${cell({ title: esc(current.name || 'Mon projet'), 
 ${subCells()}
 <div class="igh">Ton projet</div><div class="ig">
 ${cell({ title: 'Région', value: (T.REGIONS.find(([v]) => v === p.region) || [, 'À renseigner'])[1], onclick: fixed ? '' : "editField('region')" })}
-${T.DEPTS[p.region] ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
-${T.needsAge(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
+${askDepartmentForProject(p) ? cell({ title: 'Département', value: (T.DEPTS[p.region].find(([v]) => v === p.dept) || [, 'À renseigner'])[1], onclick: "editField('dept')" }) : ''}
+${askAgeForProject(p) || p.birth ? cell({ title: 'Date de naissance', value: fmtBirth(p.birth), onclick: "editField('birth')" }) : ''}
 ${cell({ title: 'Dépenses à financer', value: p.finance.map((f) => FIN[f]).join(', ') || 'À renseigner', onclick: fixed ? '' : "editField('finance')" })}
 ${['enregistrement', 'clip', 'promo'].filter((k) => p.finance.includes(k)).map((k) => cell({ title: 'Budget ' + FIN[k].toLowerCase(), value: bud(k), onclick: `editField('bud_${k}')` })).join('')}
 ${p.finance.includes('clip') ? cell({ title: 'Tournage du clip', value: fmtShoot(p.shoot), onclick: "editField('shoot')" }) : ''}
@@ -2319,7 +2497,7 @@ if (s.kind === 'edit') {
 const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
-if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">' + introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet. Ton email permet de vérifier ton tarif et de retrouver ton plan.</div>' : ''}${gateForm()}</div>`);
+if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">' + introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet. Ton email permet de vérifier ton tarif et de retrouver ton diagnostic.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'pw') return wrap('Ton mot de passe', `<form class="form" style="padding:0 16px 16px" onsubmit="event.preventDefault();savePw(this)"><div class="otpb">Tu pourras te connecter sans demander de code.</div><label for="npw">Mot de passe</label>${pwInput('npw', 'new-password')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit">Enregistrer${ARROW}</button></form>`);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
@@ -2333,15 +2511,16 @@ const st=stateOf(r), excluded=st==='no', wait=st==='wait';
 const sec=(label,content)=>content?`<section class="sec"><h3 class="lab">${label}</h3>${content}</section>`:'';
 const bullets=items=>items.length?`<ul>${[...new Set(items)].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 const checks=[...r.verify,...a.toCheck];
-const need=r.missing.filter(m=>!hardOf(r).includes(m));
+const need=r.missing.filter(m=>!hardOf(r).includes(m) && !isInfo(m));
+checks.unshift(...r.missing.filter(isInfo));
 const pieces=a.pieces.map(x=>a.id==='sppf-video' && /^Contrat de distribution signé$/i.test(x) ? 'Contrat de distribution physique signé' : x);
 const links=`<a class="cta" href="${esc(a.link)}" target="_blank" rel="noopener" onclick="track('aid_link',curDiag())">${/\.pdf(?:$|[?#])/i.test(a.link)?'Lire le règlement':'Voir la page officielle'}${ARROW}</a>`;
 const docDate=a.verifiedOn||T.VERIFIED_ON;
 const intro=`<div class="sec"><span class="pill ${excluded?'no':wait?'wait':'warn'}">${STATES[st].label}</span>${a.short && a.short!==a.name ? `<p class="help">${esc(a.name)}</p>`:''}</div>`;
 const blockers=sec('Pourquoi cette aide est écartée',bullets([...r.blockers,...hardOf(r)]));
 const field=neededField(r) || (r.verify.some(m=>/distributeur pro/i.test(m))?'distrib':r.verify.some(m=>/jour exact|date de sortie/.test(m)) && !p.release?'release':null);
-const adjust=field && !wait ? `<button class="pillEdit" onclick="editField('${field}')">${({distrib:'Préciser ma distribution',labelAlbum:'Préciser le parcours du label',birth:'Indiquer ma date de naissance',release:'Indiquer ma sortie'})[field]}</button>`:'';
-const check=sec('Avant de préparer ton dossier',bullets(checks)+adjust);
+const adjust=field && !wait ? `<button class="pillEdit" onclick="editField('${field}')">${({months:'Préciser l’ancienneté',distrib:'Préciser ma distribution',labelAlbum:'Préciser le parcours du label',birth:'Indiquer ma date de naissance',release:'Indiquer ma sortie'})[field]}</button>`:'';
+const check=sec(excluded?'Autres critères à vérifier':'Avant de préparer ton dossier',bullets(checks)+(excluded?'':adjust));
 const missing=sec('Ce qu’il te manque',bullets(need));
 const extraDate=(r.when||'').replace(/^(?:Prochain dépôt\s*:\s*|Dépôt avant le )\d{2}\/\d{2}\/\d{4}\.?\s*/i,'').replace(/\.?\s*Prochain dépôt avant le \d{2}\/\d{2}\/\d{4}\.?$/i,'').trim();
 const time=sec('Calendrier',`<p class="val">${esc(dueOf(r))}</p>${extraDate && extraDate!==dueOf(r)?`<p class="help">${esc(extraDate)}</p>`:''}`);
@@ -2357,8 +2536,8 @@ const after=sec('Après l’accord',a.after?.length?bullets(a.after):'Vérifie l
 const wording=[a.name,a.where,r.when,...r.missing,...checks,...pieces,...(a.after||[])].join(' ');
 const terms=GLOSS.filter(([re])=>re.test(wording));
 const glossary=terms.length?`<details class="pool defs"><summary>Comprendre les termes</summary><dl class="gl">${terms.map(([,w,d])=>`<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>`:'';
-const detail=excluded?blockers:(wait?time+missing+check:missing+check+time)+amount+prepare+deposit+after;
-return wrap(aidName(r),intro+detail+(excluded?'':glossary)+`<div class="sec"><p class="info">${esc(a.org)}${docDate?' · Source vérifiée le '+esc(docDate):''}</p></div>`,links);
+const detail=excluded ? blockers+missing+check : (wait?time+missing+check:missing+check+time)+amount+prepare+deposit+after;
+return wrap(aidName(r),intro+detail+glossary+`<div class="sec"><p class="info">${esc(a.org)}${docDate?' · Source vérifiée le '+esc(docDate):''}</p></div>`,links);
 }
 async function retrySheet() {
   const original=sheet;
@@ -2375,6 +2554,7 @@ async function retrySheet() {
 }
 
 function render() {
+if (otp.step==='code' && !otpActive()) otpReset('login');
 const expanded=document.querySelector('details.pool[open]');
 const sb0 = document.querySelector('.sheet .body'), keep = sb0 && sheet && sheet === render.last ? sb0.scrollTop : 0; render.last = sheet;
 const views = { home, login, res, chat: chatView, pay: payView };
@@ -2414,8 +2594,22 @@ go(st.s || 'home');
 }
 function boot() {
 const qs = new URLSearchParams(location.search);
-bootAids();
+const loading=bootAids();
+const pendingCode=readOtpResume();
+if (!pendingCode) clearOtpResume();
 if (qs.has('paid') || pendingPayment()) return openFromPayment();
+if (pendingCode?.intent==='login') return resumeOtp(pendingCode);
+if (pendingCode?.intent==='checkout') {
+  app.innerHTML=aidsLoadingHtml();
+  return loading.then(()=>{
+    // L'offre a pu changer pendant la consultation de l'e-mail.
+    if (screen!=='home' || sheet || account || history.state?.codeAt!==pendingCode.sentAt) return;
+    view='plan'; screen='res'; app.innerHTML=res();
+    if (readOtpResume() && app.querySelector('.paywall .cta.pay')) return resumeOtp(pendingCode);
+    clearOtpResume();
+    go('res',{replace:true});
+  });
+}
 if (expiredAccess()) return requireLogin('plan','Reconnecte-toi pour retrouver ton projet.',true);
 const g = qs.get('go'), dest = g === 'plan' || g === 'abonnement' ? 'plan' : qs.has('plan') ? 'plan' : '';
 if (dest) {
