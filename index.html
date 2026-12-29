@@ -484,12 +484,7 @@ h1{font-size:34px;line-height:40px;font-weight:700}
 .ohcta i{width:18px;height:2px;background:currentColor;position:relative;flex:none;border-radius:2px}
 .ohcta i:after{content:"";position:absolute;right:1px;top:-4px;width:9px;height:9px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0;border-radius:1px}
 .oh .ohprice{font-size:14px;color:var(--quiet);margin-top:14px;line-height:1.55;text-wrap:balance}
-.introprice{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:600;line-height:1.35;color:#232323;margin-bottom:3px}
-.introprice s{color:#bd2935;font-size:18px;text-decoration-thickness:2px}
-.introprice strong{color:#08743c;font-size:23px;font-weight:750}
-.introprice s,.introprice strong{white-space:nowrap}
-.ohend .introprice,.paynote .introprice,.otpb .introprice{justify-content:center}
-@media(max-width:720px){.ohprice .introprice{justify-content:center}}
+.ohprice strong{white-space:nowrap;color:var(--ink)}
 .ohrecord{position:relative;width:96%;margin:0 1% 0 auto;aspect-ratio:1.43;isolation:isolate;transform:rotate(-5deg);user-select:none;pointer-events:none}
 .ohdisc{position:absolute;height:97%;aspect-ratio:1;right:0;top:1.5%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0px,transparent 1px,rgba(255,255,255,.13) 1.5px,rgba(0,0,0,.32) 2px,transparent 2.5px),conic-gradient(from 25deg,#161618,#08080a 23deg,#303032 48deg,#757578 62deg,#171719 79deg,#09090a 113deg,#272729 142deg,#080808 175deg,#424245 220deg,#111113 279deg,#333336 310deg,#161618);border:4px solid #121214;box-shadow:inset 0 0 0 2px #38383b,inset 0 0 0 4px #101011,0 13px 22px -12px #0006}
 .ohdisc:after,.ohdisc:before{content:"";position:absolute;inset:10%;border-radius:50%;box-shadow:0 0 0 2px #08080a99,0 0 0 3px #ffffff12}
@@ -1048,7 +1043,7 @@ const t = setInterval(() => { if (aidsState === 'ok') { clearInterval(t); fn(); 
 function retryAids() { if (aidsState !== 'ok') aidsState = 'loading'; priceState = 'loading'; render(); bootAids(); }
 const aidsLoadingHtml = () => `<div style="padding:80px 24px;text-align:center;color:#4B5563">${aidsState === 'error' ? `<p>Impossible de charger les aides. Vérifie ta connexion.</p><button class="cta2" style="max-width:240px;margin:16px auto 0" onclick="retryAids()">Réessayer</button>` : `<span class="pulse"></span><p>Chargement des aides officielles…</p>`}</div>`;
 /* ---------- Espace : droits, projets, fiches ---------- */
-function endSession() { confirmedPrice=null; account = null; space = null; T.attach(deviceEnt() ? deviceUnlock.fiches : null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
+function endSession() { account = null; space = null; T.attach(deviceEnt() ? deviceUnlock.fiches : null); try { localStorage.removeItem('trib-account'); } catch (e) {} }
 async function loadSpace(projectId, applyProfile) {
 if (!sb || !account) return null;
 const token=account.token;
@@ -1091,8 +1086,9 @@ try { await loadSpace(data.project, true); } catch (e) { /* La sauvegarde est ac
 return data;
 }
 /* ---------- Sans abonnement : le verdict, pas le plan ---------- */
-/* Le tarif affiché est une estimation jusqu'à la confirmation par le serveur. */
-const FIRST_PLAN = 2400, NEXT_PLAN = 4400;
+// Tarif unique par diagnostic. Le montant est contrôlé à nouveau sur le serveur.
+const PROJECT_CENTS = 999;
+const PROJECT_PRICE = eurc(PROJECT_CENTS).replace(' ', '\u00a0');
 // Lu avant le nettoyage de l’URL, pour cette page seulement.
 const AD_VARIANT = (() => {
   const q = new URLSearchParams(location.search);
@@ -1102,15 +1098,7 @@ const AD_VARIANT = (() => {
   const code = one('utm_content');
   return code && /^(budget|dates|label|temps)_(fil|story)$/.test(code) ? code : null;
 })();
-const PROJECT_PRICE = eurc(NEXT_PLAN);
-function introPrice() {
-  return `<span class="introprice"><s aria-label="Tarif standard ${PROJECT_PRICE}">${PROJECT_PRICE}</s><strong>${eurc(FIRST_PLAN)}</strong> le 1er diagnostic</span>`;
-}
-let buying = false, confirmedPrice = null;
-function planCents() {
-  if (account?.token && confirmedPrice?.token === account.token && confirmedPrice.project === account.project) return confirmedPrice.cents;
-  return account && space?.paid_projects?.length ? NEXT_PLAN : FIRST_PLAN;
-}
+let buying = false;
 // Cette clé identifie un seul diagnostic dans cet onglet. Pas d’accès au compte.
 const GUEST_CHECKOUT = 'trib-guest-checkout';
 function guestOrder() {
@@ -1150,7 +1138,7 @@ async function buyProject(from) {
   if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') return render();
   if (from !== 'verified') { track('lock_click', curDiag()); track('buy_click', curDiag()); }
   if (!sb) return flash('Connexion impossible. Réessaie.');
-  const token=account?.token, key=unlockKey(), expected=planCents();
+  const token=account?.token, key=unlockKey();
   const snapshot=token ? null : guestProfile();
   buying=true;
   let leaving=false;
@@ -1166,7 +1154,7 @@ async function buyProject(from) {
       {action:'guest_checkout',profile:JSON.parse(snapshot),guest_key:await guestKey(snapshot)};
     if (!valid()) return;
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
-      ...order, expected_cents:expected, origin:location.origin, ...checkoutChoices()
+      ...order, expected_cents:PROJECT_CENTS, origin:location.origin, ...checkoutChoices()
     } });
     if (!valid()) return;
     if (error || !data) throw new Error('paiement');
@@ -1179,11 +1167,7 @@ async function buyProject(from) {
       await loadSpace(project,true);
       return flash('Ce projet est déjà débloqué.');
     }
-    if (token && data.reason === 'price_changed' && [FIRST_PLAN, NEXT_PLAN].includes(data.price)) {
-      confirmedPrice = { token, project, cents:data.price };
-      return flash(data.price === NEXT_PLAN ? 'Tu as déjà acheté un plan. Vérifie le tarif avant de continuer.' : 'Ton premier plan est à 24 €. Confirme pour continuer.');
-    }
-    if (data.ok && data.price === expected && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
+    if (data.ok && data.price === PROJECT_CENTS && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
       sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
       await rememberMetaOrder(data);
       if (!valid()) return;
@@ -1195,6 +1179,7 @@ async function buyProject(from) {
       not_configured:'Le paiement n’est pas encore ouvert. Reviens bientôt.',
       pending:'Un paiement est déjà en cours. Attends sa confirmation.',
       busy:'Paiement en préparation. Réessaie dans quelques secondes.',
+      price_changed:'Le prix a changé. Recharge la page avant de payer.',
       project:'Recharge ton projet avant de payer.'
     };
     flash(notes[data.reason] || 'Paiement indisponible. Réessaie dans un instant.');
@@ -1355,8 +1340,8 @@ function freePlanView() {
       <div class="lkrows">${rows}</div>
       <p class="paydetail">${status?'<strong>'+status+'</strong> ':''}${pitch}</p>
       <p class="terms">Tu paies pour le diagnostic. Aucun financement n’est garanti.</p>
-      <button class="cta pay" onclick="buyProject('plan')" ${buying?'disabled aria-busy="true"':''}>${buying?'Ouverture de Stripe…':'Voir mon diagnostic · '+eurc(planCents())}</button>
-      <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p>
+      <button class="cta pay" onclick="buyProject('plan')" ${buying?'disabled aria-busy="true"':''}>${buying?'Ouverture de Stripe…':'Voir mon diagnostic · '+PROJECT_PRICE}</button>
+      <p class="paynote">Paiement unique pour ce projet. Sans abonnement.</p>
       <p class="paylimit">Changer la région, le nombre de titres ou les dépenses à financer nécessite un nouveau plan payant. <a href="/cgv" target="_blank" rel="noopener">Conditions de vente</a></p>`;
   }
   return `<main class="page paywall"><div class="p0">${body}</div>
@@ -1590,7 +1575,7 @@ async function rememberMetaOrder(data) {
     sessionWrite('trib-meta-order',null);
     if (!hasConsent('meta')) return;
     const sid=new URL(data.url).pathname.match(/^\/c\/pay\/(cs_live_[a-zA-Z0-9_]+)$/)?.[1];
-    if (!sid || ![2400,4400].includes(data.price)) return;
+    if (!sid || data.price !== PROJECT_CENTS) return;
     const saved={key:await orderKey(sid), at:Date.now(), amount:data.price/100, id:crypto.randomUUID()};
     if (hasConsent('meta')) sessionWrite('trib-meta-order',JSON.stringify(saved));
   } catch {}
@@ -1603,7 +1588,8 @@ async function confirmedMetaOrder(sid) {
     const order=JSON.parse(sessionRead('trib-meta-order') || 'null');
     if (!order || order.key!==key || !hasConsent('meta')) return;
     sessionWrite('trib-meta-order',null);
-    if (![24,44].includes(order.amount) || !/^[0-9a-f-]{36}$/.test(order.id) ||
+    // Les deux anciens montants servent uniquement aux retours déjà en cours avant le changement.
+    if (![PROJECT_CENTS / 100, 24, 44].includes(order.amount) || !/^[0-9a-f-]{36}$/.test(order.id) ||
         !Number.isSafeInteger(order.at) || order.at>Date.now() || Date.now()-order.at>=86400000) return;
     const params=new URLSearchParams({id:META_PIXEL_ID,ev:'Purchase',dl:location.origin+'/',noscript:'1',eid:order.id,'cd[value]':String(order.amount),'cd[currency]':'EUR'});
     const img=new Image(1,1);
@@ -1722,7 +1708,7 @@ function home() {
 const resume = !p.done && !!loadChat(), mine = p.done || account;
 const cta = mine ? "view='plan';go('res')" : 'startChat()';
 const label = mine ? 'Retrouver mon plan' : resume ? 'Reprendre le questionnaire' : 'Décrire mon projet';
-const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">Questionnaire gratuit. ${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : PROJECT_PRICE + ' par projet.'} Sans abonnement.</p>`}`;
+const action = `<button type="button" class="ohcta" onclick="${cta}">${label}<i aria-hidden="true"></i></button>${mine ? '' : `<p class="ohprice">Questionnaire gratuit. Diagnostic détaillé à <strong>${PROJECT_PRICE}</strong> par projet. Sans abonnement.</p>`}`;
 const logo = `${tribMark}tribartist`;
 return `<div class="oh">
 <header class="ohbar ohwrap">
@@ -1771,7 +1757,7 @@ ${action}</div>
 <details><summary>Je sors ma musique sans label. Ça marche aussi ?</summary><p>Oui. Ton diagnostic précise quelles aides exigent une structure et ce qu’elle doit vérifier avant de déposer une demande.</p></details>
 <details><summary>Et si je ne peux demander aucune aide aujourd’hui ?</summary><p>Tu le vois dans l’aperçu gratuit. Si tu choisis d’acheter le diagnostic, tu découvres pourquoi chaque aide est écartée, les conditions à remplir et les prochaines étapes. Tu peux modifier tes dates, ton budget ou ta structure sans repayer.</p></details>
 <details><summary>Et si je n’ai pas encore de date de sortie ?</summary><p>Choisis « Pas encore de date ». Tu pourras ajouter ou modifier le mois de sortie plus tard, sans repayer.</p></details>
-<details><summary>Qu’est-ce que je peux modifier après l’achat ?</summary><p>Tu peux changer ton budget, tes dates, tes adhésions et ta structure sans repayer. Si tu changes de région, de nombre de titres ou de dépenses à financer, il faudra un nouveau plan à ${PROJECT_PRICE.replace(' ', '&nbsp;')}.</p></details>
+<details><summary>Qu’est-ce que je peux modifier après l’achat ?</summary><p>Tu peux changer ton budget, tes dates, tes adhésions et ta structure sans repayer. Si tu changes de région, de nombre de titres ou de dépenses à financer, il faudra un nouveau plan à ${PROJECT_PRICE}.</p></details>
 <details><summary>Qui dépose le dossier ?</summary><p>Toi ou la structure qui porte ton projet. Tribartist t’indique les démarches. Chaque organisme décide à qui il accorde son aide. Aucun financement n’est garanti.</p></details>
 </div>
 </section>
@@ -2193,7 +2179,6 @@ if (purchasing) {
   const active = sheet === checkoutSheet && screen === 'res' && view === 'plan';
   sheet = null; otpReset('login'); render();
   if (!active || has('essentiel') || !p.done) return;
-  if (planCents() !== FIRST_PLAN) return flash('Tu as déjà acheté un plan. Vérifie le tarif avant de continuer.');
   return buyProject('verified');
 }
 sheet = null;  otpReset('login');
@@ -2283,7 +2268,6 @@ return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre 
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
 sessionWrite(GUEST_CHECKOUT,null);
-confirmedPrice=null;
 if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
 space = null; T.attach(null); account = null; deviceUnlock = null; p = blankProfile(); chat = null;  pendingProject = null; view = 'plan';
 ['trib-account', 'trib-profil', 'trib-chat', 'trib-offer', 'trib-unlock', 'trib-reconnect'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
@@ -2555,7 +2539,7 @@ if (s.kind === 'edit') {
 const f = ALLQ.find((x) => x.id === s.id);
 return wrap(f.q.includes('?') ? f.q.split('?')[0] + '?' : f.q, editSheetBody(s), `<button class="cta" onclick="saveEdit()" ${s.id === 'finance' && !s.val.length ? 'disabled style="opacity:.4"' : ''}>Enregistrer${ARROW}</button>`);
 }
-if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Ton tarif', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">' + introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet. Ton email permet de vérifier ton tarif et de retrouver ton diagnostic.</div>' : ''}${gateForm()}</div>`);
+if (s.kind === 'checkout') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Se connecter', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">' + 'Ton email permet de retrouver ton diagnostic.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'signup') return wrap(otp.step === 'code' ? 'Entre ton code' : 'Retrouver ce diagnostic ailleurs', `<div style="padding:0 16px 8px">${otp.step === 'email' ? '<div class="otpb">Entre ton email : tu retrouves ce diagnostic sur n’importe quel téléphone ou navigateur, sans refaire le questionnaire.</div>' : ''}${gateForm()}</div>`);
 if (s.kind === 'pw') return wrap('Ton mot de passe', `<form class="form" style="padding:0 16px 16px" onsubmit="event.preventDefault();savePw(this)"><div class="otpb">Tu pourras te connecter sans demander de code.</div><label for="npw">Mot de passe</label>${pwInput('npw', 'new-password')}${s.err ? `<div class="err" role="alert">${esc(s.err)}</div>` : ''}<button class="cta" type="submit">Enregistrer${ARROW}</button></form>`);
 if (s.kind === 'newproject') return newProjectSheet(s, wrap);
