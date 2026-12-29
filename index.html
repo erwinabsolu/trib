@@ -6,7 +6,7 @@
 <title>Tribartist | Les aides pour ton EP, ton clip et ta promo</title>
 <meta name="description" content="Décris ton projet musical gratuitement. Ton diagnostic détaillé indique les aides à étudier, ce qui te manque et les démarches à faire en premier.">
 <meta name="theme-color" content="#ffffff">
-<meta name="tribartist-version" content="trib-ep-diagnostic-2">
+<meta name="tribartist-version" content="trib-ep-direct-1">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -1111,49 +1111,84 @@ function planCents() {
   if (account?.token && confirmedPrice?.token === account.token && confirmedPrice.project === account.project) return confirmedPrice.cents;
   return account && space?.paid_projects?.length ? NEXT_PLAN : FIRST_PLAN;
 }
-function startPurchaseLogin() {
-  otpReset('checkout');
-  sheet = { kind: 'checkout' };
-  render();
-  document.getElementById('em')?.focus();
+// Cette clé identifie un seul diagnostic dans cet onglet. Pas d’accès au compte.
+const GUEST_CHECKOUT = 'trib-guest-checkout';
+function guestOrder() {
+  try {
+    const order=JSON.parse(sessionRead(GUEST_CHECKOUT));
+    if (typeof order?.key==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(order.key)) return order;
+  } catch {}
+  return null;
 }
+function guestProfile() {
+  const profile={done:true,titresLabel:p.titresLabel};
+  for (const {id} of ALLQ) {
+    if (p[id]===undefined || p[id]===null || p[id]==='') continue;
+    if (id==='shoot' && !p.finance.includes('clip')) continue;
+    if (id==='dept' && !T.DEPTS[p.region]) continue;
+    if (id.startsWith('bud_') && !p.finance.includes(id.slice(4))) continue;
+    if (['months','labelAlbum','structureDate','invest'].includes(id) && p.structure==='none') continue;
+    profile[id]=p[id];
+  }
+  return JSON.stringify(profile);
+}
+async function guestKey(snapshot) {
+  const fingerprint=await orderKey(snapshot);
+  const old=guestOrder();
+  if (old?.fingerprint===fingerprint) return old.key;
+  const key=crypto.randomUUID();
+  sessionWrite(GUEST_CHECKOUT,JSON.stringify({key,fingerprint}));
+  return key;
+}
+window.addEventListener('pageshow',e=>{
+  // Le bouton doit fonctionner au retour de Stripe via le geste « Retour ».
+  if (e.persisted && buying) { buying=false; render(); }
+});
 async function buyProject(from) {
   if (buying || has('essentiel') || expiredAccess() || !p.done || planLoading) return;
   if (pay || pendingPayment()) return retryPay();
-  if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') {
-    render(); return;
-  }
+  if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') return render();
   if (from !== 'verified') { track('lock_click', curDiag()); track('buy_click', curDiag()); }
   if (!sb) return flash('Connexion impossible. Réessaie.');
-  if (!account?.token) return startPurchaseLogin();
-  buying = true;
-  const token = account.token, key = unlockKey(), expected = planCents();
+  const token=account?.token, key=unlockKey(), expected=planCents();
+  const snapshot=token ? null : guestProfile();
+  buying=true;
+  let leaving=false;
+  render();
   try {
-    if (!account.project && !await saveProject()) throw new Error('projet');
-    const project = account?.project;
-    if (!project || account.token !== token || key !== unlockKey() || has('essentiel')) return;
-    if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') return render();
-    flash('Vérification du tarif…');
+    if (token && !account.project && !await saveProject()) throw new Error('projet');
+    const project=account?.project;
+    const valid=()=>account?.token===token && account?.project===project && !has('essentiel') &&
+      key===unlockKey() && (token || snapshot===guestProfile()) &&
+      screen==='res' && !sheet && view==='plan';
+    if (!valid() || (token && !project) || diagnosticOffer(T.run(p,new Date())).kind!=='offer') return;
+    const order=token ? {action:'checkout',token,project} :
+      {action:'guest_checkout',profile:JSON.parse(snapshot),guest_key:await guestKey(snapshot)};
+    if (!valid()) return;
     const { data, error } = await sb.functions.invoke('tribartist-projet', { body: {
-      action:'checkout', token, project, expected_cents:expected, origin:location.origin,
-      ...checkoutChoices()
+      ...order, expected_cents:expected, origin:location.origin, ...checkoutChoices()
     } });
-    if (account?.token !== token || account?.project !== project || key !== unlockKey() || screen !== 'res' || sheet || view !== 'plan') return;
+    if (!valid()) return;
     if (error || !data) throw new Error('paiement');
-    if (data.reason === 'session') { endSession(); return startPurchaseLogin(); }
-    if (data.reason === 'owned') {
+    if (!token && data.reason==='paid' && /^cs_[a-zA-Z0-9_]+$/.test(data.session_id)) return claimProject(data.session_id);
+    if (token && data.reason === 'session') {
+      endSession();
+      return requireLogin('plan','Ta session a expiré. Reconnecte-toi pour retrouver ton projet.',true);
+    }
+    if (token && data.reason === 'owned') {
       await loadSpace(project,true);
       return flash('Ce projet est déjà débloqué.');
     }
-    if (data.reason === 'price_changed' && [FIRST_PLAN, NEXT_PLAN].includes(data.price)) {
+    if (token && data.reason === 'price_changed' && [FIRST_PLAN, NEXT_PLAN].includes(data.price)) {
       confirmedPrice = { token, project, cents:data.price };
       return flash(data.price === NEXT_PLAN ? 'Tu as déjà acheté un plan. Vérifie le tarif avant de continuer.' : 'Ton premier plan est à 24 €. Confirme pour continuer.');
     }
     if (data.ok && data.price === expected && data.url && new URL(data.url).origin === 'https://checkout.stripe.com') {
       sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
       await rememberMetaOrder(data);
+      if (!valid()) return;
       metaEvent('InitiateCheckout');
-      location.assign(data.url); return;
+      location.assign(data.url); leaving=true; return;
     }
     const notes = {
       closed:'Le paiement n’est pas encore ouvert. Reviens bientôt.',
@@ -1164,7 +1199,12 @@ async function buyProject(from) {
     };
     flash(notes[data.reason] || 'Paiement indisponible. Réessaie dans un instant.');
   } catch { flash('Paiement indisponible. Réessaie dans un instant.'); }
-  finally { buying = false; }
+  finally {
+    if (!leaving) {
+      buying=false;
+      if (screen==='res' && view==='plan' && !sheet) render();
+    }
+  }
 }
 /* Un achat confirmé reste distinct de l’ouverture du projet. */
 const PENDING = 'trib-payment-pending', CHECKOUT_KEY = 'trib-checkout-key';
@@ -1220,8 +1260,9 @@ async function claimProject(sid) {
       // Revalider la session et le projet auprès du serveur même après actualisation.
       d = {ok:true, project:request.project};
     } else {
+      const key=guestOrder()?.key;
       for (let i=0; i<10; i++) {
-        const response = await sb.functions.invoke('tribartist-projet', {body:{action:'claim', session_id:sid, token:account?.token || null}});
+        const response = await sb.functions.invoke('tribartist-projet', {body:{action:'claim', session_id:sid, token:account?.token || null, ...(key?{guest_key:key}:{})}});
         d=response.data;
         if (d?.ok || d?.reason !== 'pending') break;
         if (i<9) await sleep(i<3 ? 1500 : 3000);
@@ -1233,17 +1274,33 @@ async function claimProject(sid) {
     }
     if (!request.confirmed) { track('checkout_done',curDiag()); void confirmedMetaOrder(sid); }
     request.confirmed = true; request.project = d.project || null; rememberPayment();
-    if (d.token) setAccount({email:d.email,token:d.token});
-    if (account && !d.login) {
-      const current = await loadSpace(d.project || null,true);
-      if (!current) return paidLogin(d.email);
-      if (!hasProject(current,d.project)) throw new Error('project');
-    } else if (d.device && d.fiches && Object.keys(d.fiches).length && p.done && (!sessionRead(CHECKOUT_KEY) || sessionRead(CHECKOUT_KEY) === unlockKey())) {
-      if (account) endSession();
-      deviceUnlock = {key:unlockKey(), fiches:d.fiches, email:d.email, project:d.project};
+    if (d.guest && d.login) {
+      if (account || !guestOrder() || !d.device || !d.project || !d.profile?.done ||
+          !Array.isArray(d.profile.finance) || !d.fiches || !Object.keys(d.fiches).length) {
+        clearPayment();
+        return paidLogin('');
+      }
+      // Le serveur a vérifié la commande et la clé de cet onglet. Charger le profil
+      // payé, même si les réponses de l’appareil ont changé entre-temps.
+      p=Object.assign(blankProfile(),d.profile);
+      deviceUnlock={key:unlockKey(),fiches:d.fiches,project:d.project};
+      save();
       try { localStorage.setItem('trib-unlock',JSON.stringify(deviceUnlock)); } catch {}
       T.attach(d.fiches);
-    } else return paidLogin(d.email);
+      sessionWrite(GUEST_CHECKOUT,null);
+    } else {
+      if (d.token) setAccount({email:d.email,token:d.token});
+      if (account && !d.login) {
+        const current = await loadSpace(d.project || null,true);
+        if (!current) return paidLogin(d.email);
+        if (!hasProject(current,d.project)) throw new Error('project');
+      } else if (d.device && d.fiches && Object.keys(d.fiches).length && p.done && (!sessionRead(CHECKOUT_KEY) || sessionRead(CHECKOUT_KEY) === unlockKey())) {
+        if (account) endSession();
+        deviceUnlock = {key:unlockKey(), fiches:d.fiches, email:d.email, project:d.project};
+        try { localStorage.setItem('trib-unlock',JSON.stringify(deviceUnlock)); } catch {}
+        T.attach(d.fiches);
+      } else return paidLogin(d.email);
+    }
     clearPayment(); planIssue=false; paymentNotice=true; view='plan'; planTracked=false;
     go('res',{replace:true,noload:true});
 
@@ -1298,7 +1355,7 @@ function freePlanView() {
       <div class="lkrows">${rows}</div>
       <p class="paydetail">${status?'<strong>'+status+'</strong> ':''}${pitch}</p>
       <p class="terms">Tu paies pour le diagnostic. Aucun financement n’est garanti.</p>
-      <button class="cta pay" onclick="buyProject('plan')">Voir mon diagnostic · ${eurc(planCents())}</button>
+      <button class="cta pay" onclick="buyProject('plan')" ${buying?'disabled aria-busy="true"':''}>${buying?'Ouverture de Stripe…':'Voir mon diagnostic · '+eurc(planCents())}</button>
       <p class="paynote">${planCents() === FIRST_PLAN ? introPrice() + 'Puis ' + PROJECT_PRICE + ' par projet.' : 'Nouveau plan à ' + PROJECT_PRICE + '.'} Sans abonnement.</p>
       <p class="paylimit">Changer la région, le nombre de titres ou les dépenses à financer nécessite un nouveau plan payant. <a href="/cgv" target="_blank" rel="noopener">Conditions de vente</a></p>`;
   }
@@ -2225,6 +2282,7 @@ return `${topBar(0, 'home')}<div class="pad"><h1>${otp.step === 'code' ? 'Entre 
 }
 function openSignup() { otpReset('save'); sheet = { kind: 'signup' }; track('signup_open', curDiag()); render(); }
 function logout() {
+sessionWrite(GUEST_CHECKOUT,null);
 confirmedPrice=null;
 if (sb && account && account.token) sb.rpc('tribartist_logout', { p_token: account.token }).then(() => {}, () => {});
 space = null; T.attach(null); account = null; deviceUnlock = null; p = blankProfile(); chat = null;  pendingProject = null; view = 'plan';
