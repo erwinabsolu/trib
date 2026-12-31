@@ -6,7 +6,7 @@
 <title>Tribartist | Les aides pour ton EP, ton clip et ta promo</title>
 <meta name="description" content="Décris ton projet musical gratuitement. Ton diagnostic détaillé indique les aides à étudier, ce qui te manque et les démarches à faire en premier.">
 <meta name="theme-color" content="#ffffff">
-<meta name="tribartist-version" content="trib-ep-direct-1">
+<meta name="tribartist-version" content="trib-ep-pixel-2">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -662,6 +662,8 @@ button.privacyLink,.ohlegal button.privacyLink{font:inherit;font-size:14px;line-
 .ohlegal button.privacyLink{text-decoration:none}
 .ohlegal button.privacyLink:hover{text-decoration:underline}
 .privacyFooter{margin-top:auto;padding:12px 10px;text-align:center}
+#pixelCheck{padding:10px 16px;background:#172422;color:#fff;text-align:center;font-size:14px;line-height:1.55}
+#pixelCheck button{background:none;border:none;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;cursor:pointer}
 @media(max-width:480px){#privacy{padding:14px;font-size:13px;border-radius:16px}}
 @media(min-width:721px){#privacy{left:auto;right:16px;width:min(428px,42vw)}}
 @media(max-width:720px){#privacy{left:50%;transform:translateX(-50%)}}
@@ -669,10 +671,11 @@ button.privacyLink,.ohlegal button.privacyLink{font:inherit;font-size:14px;line-
 </style>
 </head>
 <body>
+<aside id="pixelCheck" hidden><strong>Test du pixel Meta</strong> · <span role="status"></span> <button type="button" onclick="showChoices(this)">Mes choix</button></aside>
 <div id="app" class="app"></div>
 <aside id="privacy" aria-labelledby="privacyTitle" tabindex="-1" hidden>
   <h2 id="privacyTitle">Tes choix de confidentialité</h2>
-  <p>Avec ton accord, Tribartist mesure le parcours du diagnostic à l’achat et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser Meta à mesurer les visites et les achats. Après paiement, ton navigateur transmet le montant et un identifiant aléatoire, sans ton email.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
+  <p>Avec ton accord, Tribartist mesure ton parcours et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser le pixel et les cookies de Meta pour mesurer tes visites, les débuts de paiement et les achats. Après paiement, Meta reçoit le montant et un identifiant aléatoire, sans ton email.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
   <div id="consentOptions" hidden>
     <label><input id="allowInternal" type="checkbox" autocomplete="off"><span>Mesure interne par Tribartist</span></label>
     <label><input id="allowMeta" type="checkbox" autocomplete="off"><span>Partage publicitaire avec Meta (Facebook et Instagram)</span></label>
@@ -1171,7 +1174,8 @@ async function buyProject(from) {
       sessionWrite(CHECKOUT_KEY,key); track('checkout_start',curDiag());
       await rememberMetaOrder(data);
       if (!valid()) return;
-      metaEvent('InitiateCheckout');
+      await reportCheckout();
+      if (!valid()) return;
       location.assign(data.url); leaving=true; return;
     }
     const notes = {
@@ -1473,6 +1477,14 @@ const META_PIXEL_ID = '2452959698806223';
 const metaEnabled = /^[1-9][0-9]{5,23}$/.test(META_PIXEL_ID) &&
   /^https:\/\/(?:www\.)?tribartist\.(?:fr|com)$/.test(location.origin);
 const paymentReturn = ['paid','session_id'].some(k=>new URLSearchParams(location.search).has(k));
+// Aide locale facultative. Ce lien ne change ni le consentement ni les événements.
+const pixelCheck=metaEnabled && !paymentReturn && new URLSearchParams(location.search).get('test_pixel')==='1'
+  ? document.getElementById('pixelCheck') : null;
+function pixelStatus(message) {
+  if (!pixelCheck) return;
+  pixelCheck.hidden=false;
+  pixelCheck.querySelector('[role=status]').textContent=message;
+}
 const privacyBox = document.getElementById('privacy');
 const allowInternal = document.getElementById('allowInternal'), allowMeta = document.getElementById('allowMeta');
 const optionsBox = document.getElementById('consentOptions'), customize = document.getElementById('customTracking');
@@ -1483,6 +1495,8 @@ if (metaEnabled) {
 }
 let consent = loadChoices(), launchButton = null;
 let landingSeen = false, metaPageSeen = false, lastView = '', volatileSid = null;
+let metaReady = null, metaInitialized = false, metaGranted = false, metaGeneration = 0;
+let metaPagePending = null;
 if (!consent?.internal) forgetSession();
 function loadChoices() {
   try {
@@ -1497,6 +1511,7 @@ function hasConsent(purpose) {
   if (consent && (consent.at>Date.now() || Date.now()-consent.at>=CHOICE_TTL)) {
     consent = loadChoices();
     if (!consent?.internal) forgetSession();
+    if (!consent?.meta || consent.pixel!==META_PIXEL_ID) revokeMeta();
   }
   return !!consent && consent[purpose]===true && (purpose!=='meta' || (metaEnabled && consent.pixel===META_PIXEL_ID));
 }
@@ -1522,7 +1537,7 @@ function saveChoices(internal, meta) {
   }
   consent={at:Date.now(),internal:internal===true,meta:metaEnabled && meta===true,pixel:metaEnabled?META_PIXEL_ID:null};
   if (!consent.internal) forgetSession();
-  if (!consent.meta) sessionWrite('trib-meta-order',null);
+  if (!consent.meta) revokeMeta();
   try { localStorage.setItem(CHOICE_KEY,JSON.stringify(consent)); } catch {
     try { localStorage.removeItem(CHOICE_KEY); } catch {}
   }
@@ -1534,6 +1549,7 @@ function saveChoices(internal, meta) {
 function syncChoices() {
   consent=loadChoices();
   if (!consent?.internal) forgetSession();
+  if (!hasConsent('meta')) revokeMeta();
   privacyBox.hidden=true;
   observeView();
 }
@@ -1564,8 +1580,7 @@ function checkoutChoices() {
   // Mesure navigateur uniquement. Pas de transmission serveur de l’email.
   return fields;
 }
-// Un pixel image sans script tiers. Aucune lecture des champs du diagnostic,
-// aucun rapprochement automatique, aucun référent ni paramètre de campagne.
+// Le repère de paiement reste dans l’onglet. La référence Stripe ne va jamais dans le pixel.
 async function orderKey(sid) {
   const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sid));
   return Array.from(new Uint8Array(h), b=>b.toString(16).padStart(2,'0')).join('');
@@ -1591,22 +1606,115 @@ async function confirmedMetaOrder(sid) {
     // Les deux anciens montants servent uniquement aux retours déjà en cours avant le changement.
     if (![PROJECT_CENTS / 100, 24, 44].includes(order.amount) || !/^[0-9a-f-]{36}$/.test(order.id) ||
         !Number.isSafeInteger(order.at) || order.at>Date.now() || Date.now()-order.at>=86400000) return;
-    const params=new URLSearchParams({id:META_PIXEL_ID,ev:'Purchase',dl:location.origin+'/',noscript:'1',eid:order.id,'cd[value]':String(order.amount),'cd[currency]':'EUR'});
-    const img=new Image(1,1);
-    img.referrerPolicy='no-referrer';
-    img.src='https://www.facebook.com/tr/?'+params;
+    await metaEvent('Purchase',order);
   } catch {}
 }
-function metaEvent(event) {
+function revokeMeta() {
+  metaGeneration++;
+  sessionWrite('trib-meta-order',null);
+  if (metaGranted) {
+    metaGranted=false;
+    try { window.fbq('consent','revoke'); } catch {}
+  }
+  if (!metaEnabled) return;
+  for (const name of ['_fbp','_fbc']) {
+    for (const domain of ['', '; Domain='+location.hostname.replace(/^www\./,'')]) {
+      try { document.cookie=name+'=; Path=/; Max-Age=0; Secure; SameSite=Lax'+domain; } catch {}
+    }
+  }
+}
+function canUseMeta() {
+  // nav() retire les paramètres avant render(), y compris au retour de Stripe.
+  if (!hasConsent('meta') || location.href!==location.origin+'/') return false;
+  // Le SDK peut lire document.referrer indépendamment de la politique HTTP.
+  if (document.referrer) {
+    try {
+      const source=new URL(document.referrer);
+      if (source.search || source.hash || /cs_(?:test|live)_|%40|@/i.test(source.pathname)) return false;
+    } catch { return false; }
+  }
+  return true;
+}
+function loadMetaPixel() {
+  if (metaReady) return metaReady;
+  if (!canUseMeta()) return Promise.resolve(false);
+  // Amorce officielle, uniquement après accord. Aucun événement en attente dans le SDK.
+  metaReady=new Promise(resolve=>{
+    if (window.fbq) { resolve(false); return; }
+    const fbq=window.fbq=function() {
+      if (fbq.callMethod) fbq.callMethod.apply(fbq,arguments);
+      else fbq.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq=fbq;
+    fbq.push=fbq;
+    fbq.loaded=true;
+    fbq.version='2.0';
+    fbq.queue=[];
+    fbq('consent','revoke');
+    const script=document.createElement('script');
+    script.async=true;
+    script.referrerPolicy='no-referrer';
+    script.onload=()=>resolve(typeof fbq.callMethod==='function' ||
+      (window.fbq!==fbq && typeof window.fbq==='function'));
+    script.onerror=()=>resolve(false);
+    script.src='https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+  }).catch(()=>false);
+  return metaReady;
+}
+async function metaEvent(event,order) {
   try {
-    if (!hasConsent('meta') || paymentReturn || location.href!==location.origin+'/' ||
-        !['PageView','InitiateCheckout'].includes(event)) return;
-    const query=new URLSearchParams({id:META_PIXEL_ID,ev:event,dl:location.origin+'/',noscript:'1'});
-    const pixel=new Image(1,1);
-    pixel.referrerPolicy='no-referrer';
-    pixel.src='https://www.facebook.com/tr/?'+query;
+    if (!canUseMeta() || !['PageView','InitiateCheckout','Purchase'].includes(event)) return false;
+    const generation=metaGeneration;
+    if (!await loadMetaPixel() || generation!==metaGeneration || !canUseMeta()) return false;
+    const fbq=window.fbq;
+    if (!metaInitialized) {
+      fbq('set','autoConfig',false,META_PIXEL_ID);
+      fbq('init',META_PIXEL_ID);
+      metaInitialized=true;
+    }
+    if (!metaGranted) {
+      fbq('consent','grant');
+      metaGranted=true;
+    }
+    if (event==='Purchase') {
+      fbq('track','Purchase',{value:order.amount,currency:'EUR'},{eventID:order.id});
+    } else if (event==='InitiateCheckout') {
+      fbq('track','InitiateCheckout',{value:PROJECT_CENTS/100,currency:'EUR'});
+    } else {
+      fbq('track','PageView');
+    }
     return true;
-  } catch {}
+  } catch { return false; }
+}
+async function reportCheckout() {
+  // Laisser le navigateur émettre avant la navigation, sans dépendre de la réponse de Meta.
+  if (!canUseMeta()) return;
+  await Promise.race([
+    metaEvent('InitiateCheckout').then(sent=>sent ? sleep(150) : undefined),
+    sleep(400)
+  ]);
+}
+function reportHomeView() {
+  if (!hasConsent('meta')) return pixelStatus('Partage avec Meta désactivé.');
+  if (metaPageSeen) return pixelStatus('PageView transmis au pixel. Réception à vérifier dans Meta.');
+  if (screen!=='home' || paymentReturn) return pixelStatus('Ouvre l’accueil pour tester la visite.');
+  if (!canUseMeta()) return pixelStatus('Lien non compatible. Ouvre le lien de test dans un nouvel onglet.');
+  const generation=metaGeneration;
+  if (metaPagePending===generation) return;
+  metaPagePending=generation;
+  pixelStatus('Chargement du pixel…');
+  if (pixelCheck) setTimeout(()=>{
+    if (metaPagePending===generation && metaGeneration===generation)
+      pixelStatus('Le pixel ne répond pas encore. Vérifie la connexion et les protections du navigateur.');
+  },8000);
+  void metaEvent('PageView').then(sent=>{
+    if (metaPagePending===generation) metaPagePending=null;
+    if (sent) metaPageSeen=true;
+    if (generation!==metaGeneration) return;
+    pixelStatus(sent ? 'PageView transmis au pixel. Réception à vérifier dans Meta.' :
+      'Pixel bloqué ou indisponible. Vérifie les protections du navigateur.');
+  });
 }
 function observeView() {
   try {
@@ -1619,7 +1727,7 @@ function observeView() {
       privacyBox.hidden=false;
     }
     if (sheet || document.hidden) return;
-    if (!metaPageSeen && screen==='home' && metaEvent('PageView')) metaPageSeen=true;
+    reportHomeView();
     if (!hasConsent('internal')) return;
     if (screen==='home' && !landingSeen) { landingSeen=true; track('landing_view'); }
     let event='', step=null;
@@ -2658,6 +2766,9 @@ if (dest) {
 if (account) { view = 'plan'; return go('res', { replace: true }); }
 return requireLogin(dest, 'Connecte-toi pour ouvrir ton plan.', true);
 }
+// Le lien de contrôle ouvre l’accueil même si un ancien diagnostic a été terminé.
+// Les reprises de paiement et de connexion ci-dessus restent prioritaires.
+if (pixelCheck) return go('home', { replace: true });
 const c = loadChat();
 if (c) return resumeChat(c, true);
 if (account || p.done) { view = 'plan'; return go('res', { replace: true }); }
