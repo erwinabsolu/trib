@@ -6,7 +6,7 @@
 <title>Tribartist | Les aides pour ton EP, ton clip et ta promo</title>
 <meta name="description" content="Décris ton projet musical gratuitement. Ton diagnostic détaillé indique les aides à étudier, ce qui te manque et les démarches à faire en premier.">
 <meta name="theme-color" content="#ffffff">
-<meta name="tribartist-version" content="trib-ep-pixel-2">
+<meta name="tribartist-version" content="trib-parcours-3">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="/plus.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -675,15 +675,16 @@ button.privacyLink,.ohlegal button.privacyLink{font:inherit;font-size:14px;line-
 <div id="app" class="app"></div>
 <aside id="privacy" aria-labelledby="privacyTitle" tabindex="-1" hidden>
   <h2 id="privacyTitle">Tes choix de confidentialité</h2>
-  <p>Avec ton accord, Tribartist mesure ton parcours et identifie l’annonce qui t’a amené ici.<span id="metaNotice" hidden> Tu peux aussi autoriser le pixel et les cookies de Meta pour mesurer tes visites, les débuts de paiement et les achats. Après paiement, Meta reçoit le montant et un identifiant aléatoire, sans ton email.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
+  <p>Avec ton accord, Tribartist mesure ta navigation et relie ton parcours à l’annonce et à l’achat éventuel.<span id="metaNotice" hidden> Tu peux autoriser une relecture masquée de ta navigation avec PostHog, sans texte ni saisies. Tu peux aussi autoriser le pixel et les cookies de Meta pour mesurer tes visites, les débuts de paiement et les achats. Après paiement, Meta reçoit le montant et un identifiant aléatoire, sans ton email.</span> Tu peux refuser et continuer. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
   <div id="consentOptions" hidden>
-    <label><input id="allowInternal" type="checkbox" autocomplete="off"><span>Mesure interne par Tribartist</span></label>
+    <label><input id="allowInternal" type="checkbox" autocomplete="off"><span>Mesure du parcours et des achats par Tribartist</span></label>
+    <label><input id="allowReplay" type="checkbox" autocomplete="off"><span>Relecture masquée avec PostHog, en complément de la mesure du parcours</span></label>
     <label><input id="allowMeta" type="checkbox" autocomplete="off"><span>Partage publicitaire avec Meta (Facebook et Instagram)</span></label>
-    <button type="button" class="save" onclick="saveChoices(allowInternal.checked,allowMeta.checked)">Enregistrer mes choix</button>
+    <button type="button" class="save" onclick="saveChoices(allowInternal.checked,allowMeta.checked,allowReplay.checked)">Enregistrer mes choix</button>
   </div>
   <div class="choices">
     <button type="button" id="rejectTracking" onclick="saveChoices(false,false)">Refuser</button>
-    <button type="button" id="acceptTracking" onclick="saveChoices(true,true)">Accepter</button>
+    <button type="button" id="acceptTracking" onclick="saveChoices(true,true,true)">Accepter</button>
   </div>
   <button type="button" class="edit" id="customTracking" onclick="showChoices()" hidden>Personnaliser</button>
 </aside>
@@ -1092,7 +1093,7 @@ return data;
 // Tarif unique par diagnostic. Le montant est contrôlé à nouveau sur le serveur.
 const PROJECT_CENTS = 999;
 const PROJECT_PRICE = eurc(PROJECT_CENTS).replace(' ', '\u00a0');
-// Lu avant le nettoyage de l’URL, pour cette page seulement.
+// Lu avant le nettoyage de l’URL, puis mémorisé par onglet avec accord.
 const AD_VARIANT = (() => {
   const q = new URLSearchParams(location.search);
   const one = key => q.getAll(key).length === 1 ? q.get(key) : null;
@@ -1140,7 +1141,7 @@ async function buyProject(from) {
   if (pay || pendingPayment()) return retryPay();
   if (diagnosticOffer(T.run(p,new Date())).kind!=='offer') return render();
   if (from !== 'verified') { track('lock_click', curDiag()); track('buy_click', curDiag()); }
-  if (!sb) return flash('Connexion impossible. Réessaie.');
+  if (!sb) { flowProbe.checkoutError(); return flash('Connexion impossible. Réessaie.'); }
   const token=account?.token, key=unlockKey();
   const snapshot=token ? null : guestProfile();
   buying=true;
@@ -1186,8 +1187,9 @@ async function buyProject(from) {
       price_changed:'Le prix a changé. Recharge la page avant de payer.',
       project:'Recharge ton projet avant de payer.'
     };
+    if (!['pending','busy'].includes(data.reason)) flowProbe.checkoutError();
     flash(notes[data.reason] || 'Paiement indisponible. Réessaie dans un instant.');
-  } catch { flash('Paiement indisponible. Réessaie dans un instant.'); }
+  } catch { flowProbe.checkoutError(); flash('Paiement indisponible. Réessaie dans un instant.'); }
   finally {
     if (!leaving) {
       buying=false;
@@ -1324,7 +1326,7 @@ function freePlanView() {
       months:['Depuis quand ta structure existe-t-elle ?','Préciser son ancienneté'],
       labelAlbum:['Ta structure a déjà distribué un album ?','Préciser le parcours du label']
     }[field];
-    body=`<h1 class="p0t">${question}</h1>
+    body=`<h1 class="p0t" data-extra-step="${field}">${question}</h1>
       <p class="paydetail">Cette réponse nous aide à vérifier les critères de ton projet.</p>
       <button class="cta" onclick="editField('${field}')">${label}</button>`;
   } else {
@@ -1497,7 +1499,6 @@ let consent = loadChoices(), launchButton = null;
 let landingSeen = false, metaPageSeen = false, lastView = '', volatileSid = null;
 let metaReady = null, metaInitialized = false, metaGranted = false, metaGeneration = 0;
 let metaPagePending = null;
-if (!consent?.internal) forgetSession();
 function loadChoices() {
   try {
     const record = JSON.parse(localStorage.getItem(CHOICE_KEY));
@@ -1516,28 +1517,31 @@ function hasConsent(purpose) {
   return !!consent && consent[purpose]===true && (purpose!=='meta' || (metaEnabled && consent.pixel===META_PIXEL_ID));
 }
 function forgetSession() {
-  volatileSid=null;
-  lastView='';
-  sessionWrite('trib-sid',null);
+  clearJourney();
 }
 function showChoices(button) {
   if (button) launchButton=button;
   if (button || !privacyBox.isConnected) document.body.append(privacyBox);
   allowInternal.checked=hasConsent('internal');
   allowMeta.checked=hasConsent('meta');
+  allowReplay.checked=!!consent?.replay && consent.replayProject===428557; syncReplayBox();
   optionsBox.hidden=!metaEnabled;
   customize.hidden=true;
   privacyBox.hidden=false;
   privacyBox.focus({preventScroll:true});
   privacyBox.scrollTop=0;
 }
-function saveChoices(internal, meta) {
-  if (account?.token && sb && ((consent?.internal && !internal) || (consent?.meta && !meta))) {
-    try { sb.functions.invoke('tribartist-projet',{body:{action:'revoke_measurement',token:account.token}}).then(()=>{},()=>{}); } catch {}
+function saveChoices(internal, meta, replay=false) {
+  const withdrawn=!!consent?.internal && !internal;
+  if (withdrawn || (consent?.meta && !meta)) {
+    const send=body=>{try {sb?.functions.invoke('tribartist-projet',{body:{action:'revoke_measurement',...body}}).then(()=>{},()=>{});} catch {}};
+    if(account?.token) send({token:account.token,internal_revoked:withdrawn});
+    if(withdrawn && guestOrder()?.key) send({guest_key:guestOrder().key,origin:location.origin,internal_revoked:true});
   }
-  consent={at:Date.now(),internal:internal===true,meta:metaEnabled && meta===true,pixel:metaEnabled?META_PIXEL_ID:null};
+  consent={at:Date.now(),internal:internal===true,replay:metaEnabled && internal===true && replay===true,replayProject:428557,meta:metaEnabled && meta===true,pixel:metaEnabled?META_PIXEL_ID:null};
   if (!consent.internal) forgetSession();
   if (!consent.meta) revokeMeta();
+  if (!consent.replay) replayKit.revoke();
   try { localStorage.setItem(CHOICE_KEY,JSON.stringify(consent)); } catch {
     try { localStorage.removeItem(CHOICE_KEY); } catch {}
   }
@@ -1550,35 +1554,189 @@ function syncChoices() {
   consent=loadChoices();
   if (!consent?.internal) forgetSession();
   if (!hasConsent('meta')) revokeMeta();
+  if (!consent?.replay) replayKit.revoke();
   privacyBox.hidden=true;
   observeView();
 }
 window.addEventListener('storage',e=>{ if (!e.key || e.key===CHOICE_KEY) syncChoices(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) syncChoices(); });
-function visitId() {
+// Un parcours par onglet. La source et l'ordre des événements restent locaux à cet onglet.
+const flowKey = 'trib-flow-v3';
+const sameReload = !location.search && !location.hash &&
+  performance.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+let journey=null, neverReuseAd=false;
+if (!consent?.internal) {
+  sessionWrite('trib-sid',null); sessionWrite(flowKey,null);
+  neverReuseAd=consent?.internal===false;
+}
+function clearJourney() {
+  journey=null; neverReuseAd=true;
+  volatileSid=null; lastView=''; landingSeen=false;
+  sessionWrite('trib-sid',null);
+  sessionWrite(flowKey,null);
+}
+function visit() {
   if (!hasConsent('internal')) return null;
   try {
+    const now=Date.now();
+    if (journey && now>=journey.at && now-journey.at<86400000) return journey;
+    if (journey) clearJourney();
+    let former;
+    try { former=JSON.parse(sessionRead(flowKey)); } catch {}
     const saved=sessionRead('trib-sid');
-    if (!volatileSid) volatileSid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(saved) ? saved : crypto.randomUUID();
-    if (saved!==volatileSid) sessionWrite('trib-sid',volatileSid);
-    return volatileSid;
-  } catch { return null; }
+    const good=former && saved===former.sid && typeof saved==='string' &&
+      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(saved) &&
+      Number.isSafeInteger(former.at) && now>=former.at && now-former.at<86400000 &&
+      Number.isSafeInteger(former.seq) && former.seq>=0 && former.seq<100000 &&
+      (former.ad===null || (typeof former.ad==='string' && /^(budget|temps|label|dates)_(fil|story)$/.test(former.ad)));
+    // Seuls un rafraîchissement sans nouveau lien et un retour de paiement peuvent reprendre une source.
+    journey=good && (sameReload || paymentReturn) && !AD_VARIANT
+      ? {sid:saved,seq:former.seq,ad:former.ad,at:former.at}
+      : {sid:crypto.randomUUID(),seq:0,ad:neverReuseAd?null:AD_VARIANT,at:now};
+    volatileSid=journey.sid;
+    sessionWrite('trib-sid',journey.sid);
+    sessionWrite(flowKey,JSON.stringify(journey));
+    return journey;
+  } catch {return null;}
 }
-function track(ev,diag,step=null) {
+function visitId() { return visit()?.sid || null; }
+// Le SDK n'est chargé qu'après accord distinct et après nettoyage de l'URL.
+const replayKit=(()=>{
+  const project={"host": "https://eu.i.posthog.com", "token": "phc_rapL3xHXiDS2pcVzEsyTFZJRS4JUeCK9yNi8pkbcP4Nt"};
+  const allowed=new Set(['landing_view','chat_start','question_view','question_back','question_answered',
+    'question_error','extra_view','extra_answered','extra_error','chat_done','offer_view','buy_click',
+    'price_view','cta_click','checkout_start','checkout_error','checkout_cancel','checkout_done','paid_plan_view',
+    'scroll_depth','page_load','first_aid_open','aid_open','aid_link','out_of_scope','no_offer']);
+  const props=new Set(['token','distinct_id','$device_id','$user_id','$session_id','$window_id','$lib','$lib_version',
+    '$session_recording_start_reason','$process_person_profile','$is_identified','$insert_id','$time','$timestamp',
+    '$browser','$browser_version','$os','$device_type','$screen_height','$screen_width','$viewport_height','$viewport_width',
+    '$snapshot_bytes','$snapshot_data','$snapshot_items','$snapshot_source','$snapshot_format','$snapshot_version',
+    'ad_variant','step','elapsed_ms','depth','flow_version']);
+  let sdk=null, pending=false, recording=false, optedOut=false, buffer=[], timeout=0;
+  function permits() {
+    return metaEnabled && consent?.internal===true && consent.replay===true && consent.replayProject===428557 &&
+      consent.at<=Date.now() && Date.now()-consent.at<CHOICE_TTL;
+  }
+  function clean(){ return location.href===location.origin+'/'; }
+  function recordable(){
+    return permits() && clean() && !paymentReturn && !account && !sheet &&
+      (screen==='home' || screen==='chat' || (screen==='res' && !has('essentiel') && !!app.querySelector('.paywall')));
+  }
+  function stop(){
+    recording=false;
+    try{sdk?.stopSessionRecording();}catch{}
+  }
+  function revoke(){
+    buffer=[]; clearTimeout(timeout); timeout=0; stop();
+    if(sdk && !optedOut) {
+      optedOut=true;
+      try{sdk.reset(true);}catch{}
+      try{sdk.opt_out_capturing({clear_persistence:true});}catch{}
+    }
+  }
+  function guard(event){
+    if (!permits() || !clean() || !event || (event.event!=='$snapshot' && !allowed.has(event.event))) return null;
+    const out=event.properties||{};
+    for (const k of Object.keys(out)) if (!props.has(k)) delete out[k];
+    out.$process_person_profile=false;
+    return event;
+  }
+  function push(event,fields) {
+    if (!permits() || !clean() || !sdk) return;
+    try{sdk.capture(event,fields);}catch{}
+  }
+  function ready(client){
+    sdk=client;pending=false;
+    if (!permits()) return revoke();
+    sync();
+  }
+  function init(){
+    if (pending || sdk || !permits() || !clean()) return;
+    pending=true;
+    const options={
+      api_host:project.host,ui_host:'https://eu.posthog.com',autocapture:false,
+      persistence:'sessionStorage',disable_cookie:true,cross_subdomain_cookie:false,
+      person_profiles:'never',save_referrer:false,save_campaign_params:false,
+      capture_performance:false,capture_pageview:false,capture_pageleave:false,capture_dead_clicks:false,
+      capture_exceptions:false,capture_heatmaps:false,enable_recording_console_log:false,
+      disable_surveys:true,disable_web_experiments:true,disable_external_dependency_loading:false,
+      enable_heatmaps:false,disable_session_recording:true,disable_toolbar:true,
+      mask_personal_data_properties:true,custom_personal_data_properties:['session_id','paid','email','fbclid','token'],
+      session_recording:{
+        maskAllInputs:true,maskAllElementAttributes:true,maskTextSelector:'*',maskInputFn:()=> '***',
+        maskTextFn:()=> '***',selectMaskingFn:()=> 'masked',maskCapturedNetworkRequestFn:()=>null,
+        blockSelector:'input,textarea,select,form,.form,.sheet,.scrim,.qr,.studioPlan,.ph-no-capture,#privacy,iframe,canvas,video,audio,img,object,[contenteditable],[data-private]',
+        recordCrossOriginIframes:false,recordCanvas:false,inlineImages:false,collectFonts:false
+      },
+      before_send:guard,loaded:ready
+    };
+    if(window.posthog?.init && !Array.isArray(window.posthog)) {
+      window.posthog.init(project.token,options);
+      return;
+    }
+    const stub=[];
+    stub._i=[[project.token,options,'posthog']];stub.__SV=1;stub.people=[];
+    window.posthog=stub;
+    const script=document.createElement('script');
+    script.src='https://eu-assets.i.posthog.com/static/array.js';
+    script.async=true;script.crossOrigin='anonymous';script.referrerPolicy='no-referrer';
+    script.onerror=()=>{buffer=[];};
+    document.head.appendChild(script);
+  }
+  function sync(){
+    try{
+      if(!permits()) return revoke();
+      if(!clean())return stop();
+      if(!sdk) {init();return;}
+      if(optedOut){optedOut=false;sdk.opt_in_capturing({captureEventName:false});}
+      if(!timeout) timeout=setTimeout(()=>{timeout=0;sync();},Math.min(1800000,Math.max(1,consent.at+CHOICE_TTL-Date.now())));
+      if(recordable()){
+        if(!recording){sdk.startSessionRecording();recording=true;}
+      } else if(recording)stop();
+      const items=buffer;buffer=[];
+      for(const row of items) push(...row);
+    }catch{}
+  }
+  function emit(name,step,ms,n,ad){
+    if(!permits() || !allowed.has(name))return;
+    const fields={ad_variant:ad||'sans_code',flow_version:3};
+    if(step)fields.step=step;
+    if(ms!=null)fields.elapsed_ms=ms;
+    if(n!=null)fields.depth=n;
+    if(sdk && clean() && !optedOut) push(name,fields);
+    else { if(buffer.length<40)buffer.push([name,fields]);sync(); }
+  }
+  return {sync,emit,stop,revoke};
+})();
+function forwardProtected(...args){replayKit.emit(...args);}
+function syncReplayBox(){
+  allowReplay.disabled=!allowInternal.checked;
+  if(allowReplay.disabled)allowReplay.checked=false;
+}
+const allowReplay=document.getElementById('allowReplay');
+allowInternal.addEventListener('change',syncReplayBox);
+
+function funnelSignal(event,step=null,elapsed=null,metric=null,diag=null) {
   try {
-    if (!sb || !hasConsent('internal')) return;
-    const sid=visitId();
-    sb.rpc('tribartist_track',{p_event:ev,p_variant:AD_VARIANT,p_step:step,...(diag?{p_diag:diag}:{}),...(sid?{p_sid:sid}:{})}).then(()=>{},()=>{});
+    if (!hasConsent('internal')) return;
+    const v=visit();
+    if (!v) return;
+    const seq=++v.seq;
+    sessionWrite(flowKey,JSON.stringify(v));
+    if (sb) sb.rpc('tribartist_signal',{p_event:event,p_step:step,p_variant:v.ad,p_sid:v.sid,
+      p_diag:diag||null,p_seq:seq,p_elapsed:elapsed,p_metric:metric}).then(()=>{},()=>{});
+    forwardProtected(event,step,elapsed,metric,v.ad);
   } catch {}
 }
+function track(ev,diag,step=null) {
+  funnelSignal(ev,step,null,null,diag);
+}
 function checkoutChoices() {
-  const fields={};
-  if (hasConsent('internal')) {
-    fields.analytics_consent=true;
-    if (AD_VARIANT) fields.ad_variant=AD_VARIANT;
-  }
-  // Mesure navigateur uniquement. Pas de transmission serveur de l’email.
-  return fields;
+  try {
+    const v=visit();
+    if(v) return {analytics_consent:true, analytics_sid:v.sid, ...(v.ad?{ad_variant:v.ad}:{})};
+  } catch {}
+  return {};
 }
 // Le repère de paiement reste dans l’onglet. La référence Stripe ne va jamais dans le pixel.
 async function orderKey(sid) {
@@ -1727,6 +1885,7 @@ function observeView() {
       privacyBox.hidden=false;
     }
     if (sheet || document.hidden) return;
+    replayKit.sync();
     reportHomeView();
     if (!hasConsent('internal')) return;
     if (screen==='home' && !landingSeen) { landingSeen=true; track('landing_view'); }
@@ -1993,7 +2152,7 @@ return age !== null && age >= 10 && age <= 100;
 const fmtBirth = (v) => v ? v.split('-').reverse().join('/') : 'À renseigner';
 const todayIso = () => new Date().toISOString().slice(0, 10);
 function answerDate(v) {
-if (!validBirth(v)) { flash('Entre une date de naissance valide'); return; }
+if (!validBirth(v)) { flowProbe.action('question_error'); flash('Entre une date de naissance valide'); return; }
 rememberQuestion(); p.birth = v; meSay(fmtBirth(v)); save(); nextQ();
 }
 const fmtShoot = (v) => v === 'done' ? 'Déjà tourné' : v ? (() => { const [y, m] = v.split('-'); return `${MONTHS[+m - 1]} ${y}`; })() : 'Pas encore de date';
@@ -2052,9 +2211,11 @@ budget: 'Indique le total prévu. Si tu as choisi plusieurs dépenses, tu pourra
 };
 function rememberQuestion() {
 chat.history.push({step:chat.step, profile:JSON.parse(JSON.stringify(p)), log:chat.log.length, sel:chat.sel.slice(), previewed:chat.previewed});
+flowProbe.action('question_answered');
 }
 function previousAnswer() {
 if (chat.typing || chat.streaming) return;
+flowProbe.action('question_back');
 let prev = chat.history.pop();
 // Ancienne version : le département était demandé avant le choix des dépenses.
 while (prev && ((FLOW[prev.step] === deptQuestion && !prev.profile.finance.length) ||
@@ -2313,7 +2474,7 @@ async function saveEdit() {
 if (!sheet || sheet.kind !== 'edit' || sheet.saving) return;
 const edit = sheet, { id, val } = edit;
 if (paidProject() && LOCKED_FIELDS.includes(id)) return;
-const invalid = msg => { edit.err = msg; render(); };
+const invalid = msg => { flowProbe.action('extra_error',id); edit.err = msg; render(); };
 if (id === 'finance' && !val.length) return;
 const di = document.querySelector('.sheet input[type=date]'); const v2 = di && di.value ? di.value : val;
 if ((id === 'birth' || id === 'structureDate') && !v2) { invalid('Choisis une date'); return; }
@@ -2347,6 +2508,7 @@ return flash('Modification non enregistrée. Réessaie.');
 p = current;
 }
 save();
+flowProbe.action('extra_answered',id);
 if (sheet === edit) sheet = null;
 if (!sheet && !p.dept && ['region','finance','titres'].includes(id) && askDepartmentForProject(p)) return editField('dept');
 flash(account ? 'Plan mis à jour' : 'Plan mis à jour sur cet appareil');
@@ -2703,6 +2865,141 @@ async function retrySheet() {
   flash('Fiche indisponible. Réessaie dans un instant.');
 }
 
+
+// Mesures d'usage. Ni texte, ni réponse, ni URL ni identifiant de commande.
+const flowProbe = (() => {
+  const extras = new Set(['birth','dept','months','labelAlbum']);
+  const questions = new Set(['region','dept','finance','birth','budget','titres','release','shoot','structure','months','labelAlbum','members']);
+  let seen = new Set(), active = null, frame = 0, depth = 0;
+  let enteredHome = false, didScroll = false;
+  function bounded(ms) { return Math.min(1800000, Math.max(0, Math.round(ms))); }
+  function allowed() {
+    try {
+      if (hasConsent('internal')) return true;
+    } catch {}
+    active=null; seen.clear(); enteredHome=false; depth=0; didScroll=false;
+    return false;
+  }
+  function emit(name,step=null,elapsed=null,metric=null,once=false) {
+    try {
+      if (!allowed()) return;
+      if (once) {
+        const key=name+':'+(step||'');
+        if (seen.has(key)) return;
+        seen.add(key);
+      }
+      funnelSignal(name,step,elapsed,metric);
+    } catch {}
+  }
+  function timer(key) {
+    if (!key) { active=null; return; }
+    const now=performance.now();
+    if (active?.key!==key) active={key,ms:0,since:null};
+    if (active.since===null) active.since=now;
+  }
+  function pause() {
+    if (active && active.since!==null) {
+      active.ms+=performance.now()-active.since; active.since=null;
+    }
+  }
+  function duration(key) {
+    if (!key || active?.key!==key) return null;
+    return bounded(active.ms + (active.since===null?0:performance.now()-active.since));
+  }
+  function action(name,field=null) {
+    try {
+      if (!allowed()) return;
+      const extra=name.startsWith('extra_');
+      if (!extra && (screen!=='chat' || chat?.phase!=='q')) return;
+      const step=extra?field:FLOW[chat.step]?.id;
+      if (!(extra?extras:questions).has(step)) return;
+      const key=(extra?'extra:':'q:')+step;
+      if (extra && active?.key!==key) return;
+      emit(name,step,duration(key));
+      if (!name.endsWith('_error')) active=null;
+    } catch {}
+  }
+  function inView(node) {
+    if (!node) return false;
+    const r=node.getBoundingClientRect();
+    return r.width>0 && r.height>0 && Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>=.5*r.height;
+  }
+  function sample() {
+    frame=0;
+    try {
+      if (!allowed() || document.hidden || !privacyBox.hidden || sheet) return;
+      if (enteredHome && !seen.has('page_load:')) {
+        const nav=performance.getEntriesByType('navigation')[0];
+        if (nav?.loadEventEnd>0) emit('page_load',null,bounded(nav.loadEventEnd-nav.startTime),null,true);
+      }
+      if (screen==='home') {
+        if (didScroll) {
+          didScroll=false;
+          const range=document.documentElement.scrollHeight-innerHeight;
+          if (range>0) {
+            const percent=100*Math.max(0,window.scrollY)/range;
+            while (depth<100 && percent+0.1>=depth+25) {
+              depth+=25; emit('scroll_depth',null,null,depth);
+            }
+          }
+        }
+        for (const [where,sel] of [['hero','.ohhero .ohprice'],['bottom','.ohend .ohprice']])
+          if (!seen.has('price_view:'+where) && inView(app.querySelector(sel))) emit('price_view',where,null,null,true);
+      } else if (screen==='res' && !buying && !seen.has('price_view:offer') && inView(app.querySelector('.paywall .cta.pay'))) {
+        emit('price_view','offer',null,null,true);
+      }
+    } catch {}
+  }
+  function queue() { if (!frame) frame=requestAnimationFrame(sample); }
+  function view() {
+    try {
+      if (!allowed()) return;
+      if (document.hidden || !privacyBox.hidden) return pause();
+      if (screen==='home' && !sheet) enteredHome=true;
+      if (screen!=='home') didScroll=false;
+      if (screen==='chat' && !sheet && chat?.phase==='q' && app.querySelector('.guide .qr')) {
+        const step=FLOW[chat.step]?.id;
+        timer(questions.has(step)?'q:'+step:null);
+      } else if (screen==='res' && !planLoading) {
+        const step=app.querySelector('.paywall [data-extra-step]')?.dataset.extraStep;
+        if (extras.has(step) && (!sheet || (sheet.kind==='edit' && sheet.id===step))) {
+          if (active?.key!=='extra:'+step) emit('extra_view',step);
+          timer('extra:'+step);
+        } else {
+          timer(null);
+          if (!sheet && paidProject() && app.querySelector('.studioPlan')) emit('paid_plan_view',null,null,null,true);
+          if (sheet?.kind==='aid' && sheet.r?.aid?.full && paidProject() && has('essentiel'))
+            emit('first_aid_open',null,null,null,true);
+        }
+      } else timer(null);
+      if (screen==='home' || screen==='res') queue();
+    } catch {}
+  }
+  try {
+    document.addEventListener('visibilitychange',view);
+    window.addEventListener('pageshow',view);
+    window.addEventListener('load',view,{once:true});
+    window.addEventListener('resize',()=>{ if (screen==='home'||screen==='res') queue(); },{passive:true});
+    window.addEventListener('scroll',()=>{
+      if ((screen!=='home' && screen!=='res') || document.hidden || !privacyBox.hidden || sheet || !allowed()) return;
+      if (screen==='home') didScroll=true;
+      queue();
+    },{passive:true});
+    // Les choix restent modifiables depuis chaque écran, sans relire un champ.
+    new MutationObserver(view).observe(privacyBox,{attributes:true,attributeFilter:['hidden']});
+    app.addEventListener('click',e=>{
+      try {
+        if (sheet || document.hidden || !privacyBox.hidden || !allowed()) return;
+        const btn=e.target.closest('.ohhero .ohcta,.ohend .ohcta,.paywall button.cta.pay');
+        if (!btn || btn.disabled) return;
+        if (screen==='home' && !p.done && !account) emit('cta_click',btn.closest('.ohhero')?'hero':'bottom');
+        else if (screen==='res' && btn.matches('.cta.pay') && !buying) emit('cta_click','offer');
+      } catch {}
+    },true);
+  } catch {}
+  return {view,action,checkoutError:()=>emit('checkout_error')};
+})();
+
 function render() {
 if (otp.step==='code' && !otpActive()) otpReset('login');
 const expanded=document.querySelector('details.pool[open]');
@@ -2711,6 +3008,7 @@ const views = { home, login, res, chat: chatView, pay: payView };
 if (screen === 'chat' && !chat) screen = 'home';
 let main = (views[screen] || home)();
 if (screen==='res' || screen==='login') main+=`<footer class="privacyFooter">${choiceLink}</footer>`;
+if (sheet || account || screen==='login' || screen==='pay' || (screen==='res' && (has('essentiel') || !main.includes('paywall')))) replayKit.stop();
 app.innerHTML = main + (sheet ? sheetHtml(sheet) : '');
 if (expanded) document.querySelector('details.pool')?.setAttribute('open','');
 if (sheet) for (const e of app.children) if (!e.classList.contains('scrim')) e.inert=true;
@@ -2720,6 +3018,7 @@ if (keep && sheet) { const b = document.querySelector('.sheet .body'); if (b) b.
 if (screen === 'chat' && chat) saveChat();
 syncSheet();
 observeView();
+flowProbe.view();
 }
 window.addEventListener('popstate', (ev) => {
 if (skipPop) { skipPop = false; return; }
@@ -2727,6 +3026,7 @@ popping = true;
 try { onPop(ev.state || { s: 'home', n: 0 }); } finally { popping = false; }
 });
 function onPop(st) {
+if (!sheet && screen==='chat' && st.s==='home') flowProbe.action('question_back');
 if (screen === 'chat' && chat && chat.reuse && st.s !== 'chat') abandonProjectDraft();
 if (sheet) { sheet = null; render(); return; }
 if (screen === 'chat' && chat && (chat.phase === 'q' || chat.phase === 'abroad') && st.s === 'chat') return previousAnswer();
