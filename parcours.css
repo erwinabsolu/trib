@@ -1,0 +1,163 @@
+/* Parcours mobile et reprise de dossier */
+@media screen {
+ .bar.wrap,.footer.wrap,.inside.wrap {max-width:980px}
+ .wordmark,.bar .brand{display:inline-flex;align-items:center;text-decoration:none}
+ .bar .brand{min-height:44px}
+ .guide main{padding-block:clamp(2rem,7svh,4.5rem) 2rem}
+ .guide .qr.region .chip{padding-inline:.6rem;min-height:50px}
+ .guide .qr.choice{display:grid;grid-template-columns:1fr}
+ .guide .qr.choice .chip{width:100%;justify-content:start;padding-left:1rem}
+ .guide .qr.choice .chip.unknown,.guide .qr.choice .chip.shortcuts{color:#4c4c51}
+ .guide .qr.choice .chip[aria-pressed=true]{color:#000}
+ .guide .qr.multiChoices>.chip{min-height:64px}
+ .guide h1:not(:has(+.prompt)){margin-bottom:1.75rem}
+ #listen[data-voice=off]{display:none}
+ #prefs .listen{margin-bottom:12px}
+ .inside.wrap{padding-top:clamp(1.2rem,4vw,3rem)}
+ .resultGrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:clamp(1rem,5vw,4rem);align-items:start}
+ .resultGrid.alone,.review.wrap{display:block;max-width:590px;margin:auto}
+ .resultGrid .more{grid-column:1/-1}
+ .content .empty{padding:1.25rem 0 0}
+ .content .empty h1{max-width:21ch}
+ .results .outcome{margin:0;text-wrap:pretty;padding:clamp(1.3rem,3vw,2.1rem) 1rem}
+ .results .outcome.conditional{background:#f4f4f5;text-align:left;padding:1.25rem}
+ .outcome.conditional h1{margin:.5rem 0 .9rem}
+ .results .outcome.conditional .underCondition{margin:1rem 0 .5rem;font-size:1rem}
+ .underCondition strong{font-size:clamp(2.15rem,10vw,3.8rem);line-height:1.1;letter-spacing:-.05em}
+ .results .outcome.conditional p:last-child{font-size:.94rem;color:var(--muted)}
+ .results .outcome p:last-child,.results .outcome .estLabel{margin-bottom:0}
+ .results .callout.caution{background:transparent;padding:1.35rem 0 .9rem;margin:0}
+ .results .offer{background:var(--peach-light);padding:clamp(1.2rem,3vw,2rem);margin:0}
+ .results .offer .primary{padding-inline:.55rem}
+ .results .offer .cost,.results .scope,.plan .scope{font-size:.92rem;color:var(--muted);margin:.65rem 0 0}
+ .results .more{margin-top:1.25rem}
+ .otherResults{margin-block:1rem .2rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .otherResults dl{margin:0 0 1.5rem}
+ .otherResults dl div,.planTools,.changeNote{display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}
+ .otherResults dl div{margin:.55rem 0}
+ .otherResults dd{font-weight:690}
+ .otherResults article,.otherResults>p{margin:1.25rem 0}
+ .otherResults article h3{margin-bottom:.5rem;line-height:1.22}
+ .otherResults summary,.edit-answers,.planTools .text,.changeNote .text{font-size:1rem;color:#545459;font-weight:625}
+ .otherResults summary{padding-block:1rem}
+ .otherResults summary::after{top:50%;transform:translateY(-50%)}
+ .changeNote{margin:0 auto 1rem;font-weight:590;font-size:.97rem}
+ .changeNote:has(button:only-child){margin-bottom:.35rem}
+ .review .back{margin-bottom:1rem}
+ .review .reviewGroup{border:0;margin:1.35rem 0 0}
+ .review .line{flex-wrap:nowrap}
+ .review .line button{flex:none}
+ .reviewGroup button.text{border-radius:12px;text-decoration:none}
+ .review .line small{color:var(--muted);font-size:.92rem}
+ #modal .mock{font-weight:650;color:var(--muted);font-size:.96rem}
+ #modal .payline{background:var(--peach-light);border-radius:16px}
+ .plan.wrap{max-width:800px}
+ .switchAid{display:flex;align-items:center;gap:1rem;justify-content:space-between;font-size:1rem;font-weight:675;margin-bottom:1.5rem}
+ .switchAid select{max-width:65%;min-width:0;text-overflow:ellipsis;border:0;border-radius:14px;padding:.85rem 2.4rem .85rem 1rem;background:#f4f4f5 url(symbol-keyboard_arrow_down.svg) right 12px center/22px no-repeat;min-height:52px;appearance:none}
+ .dossierHead{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.75rem}
+ .dossierHead p{color:#545459;margin-top:.32rem;font-size:1.06rem;font-weight:600;letter-spacing:-.015em}
+ .paidAmount{flex:0 1 43%;padding:1rem;border-radius:16px;background:#9aff00}
+ .paidAmount strong{display:block;font-size:1.65rem;letter-spacing:-.04em;line-height:1.1}
+ .paidAmount small{display:block;font-size:.94rem;margin-bottom:.3rem}
+ .firstStep{padding:1.3rem;background:#f4f4f5;border-radius:16px}
+ .dossier .firstStep h2{margin-bottom:.55rem;font-size:1.4rem;line-height:1.15}
+ .basis{margin-top:1.1rem}
+ .basis>p,.basis details p{color:#545459}
+ .basis summary,.advice summary{font-weight:660;font-size:1rem}
+ .dossier .checklist{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1.1rem 0 1.75rem}
+ .dossier .checklist h2,.dossier .resources h2{margin:0 0 1rem;font-size:1.46rem;line-height:1.1}
+ .conditions ul{padding-left:1.25rem;margin:0}
+ .conditions li{padding-left:.2rem;margin-bottom:.85rem}
+ .plan .tick{padding:.68rem .25rem;margin:0;border-radius:0;border-bottom:1px solid var(--line)}
+ .plan .tick:has(:checked){background:transparent;border-radius:0}
+ .plan .tick input{accent-color:#000}
+ .plan .tick:has(:checked) span{color:#515155;text-decoration:line-through}
+ .mistake{border-left:3px solid #000;padding-left:1rem;margin-bottom:1.45rem}
+ .mistake b{font-size:1.14rem}
+ .mistake p{margin-top:.25rem}
+ .resources{margin-top:1.7rem}
+ .portal{color:white;background:#000;display:flex;justify-content:center;align-items:center;padding:1rem;font-weight:700;border-radius:16px;text-decoration:none;text-align:center;min-height:56px;margin-bottom:.5rem}
+ .portal:hover{color:white;background:#242424}
+ .extraPrint{display:none}
+ .plan .otherResults{margin-top:1.75rem}
+ .contrast :is(.results,.plan) :is(summary,.text,p,.source){color:black}
+ .contrast .guide .qr.choice .chip.unknown{color:black}
+}
+@media screen and (max-width:760px),screen and (max-width:54rem) {
+ .resultGrid,.dossierHead,.dossier .checklist,.switchAid{display:block}
+ .inside.wrap,.bar.wrap,.footer.wrap{max-width:36rem}
+ .inside.wrap{padding-top:1rem}
+ .resultGrid .offer{padding:1.1rem;margin-top:.5rem}
+ .content .offer p:first-of-type{margin:.35rem 0 .95rem}
+ .resultGrid .more{margin-top:.75rem}
+ .results .offer .cost{margin-top:.55rem}
+ .guide .qr.region{gap:7px}
+ .switchAid select{max-width:100%;width:100%;margin-top:.5rem}
+ .switchAid{margin-bottom:1.2rem}
+ .dossierHead{margin-bottom:.5rem}
+ .paidAmount{margin-top:1.15rem;padding:1.05rem}
+ .paidAmount strong{font-size:1.85rem}
+ .dossier .checklist .documents{margin-top:2rem}
+ .firstStep{padding:1.05rem}
+ .planTools{gap:.2rem 1rem}
+ .review .line{flex-wrap:wrap}
+}
+@media screen and (max-width:370px){
+ .guide .wordmark{font-size:.91rem}
+ .guide header{gap:.25rem}
+ .guide .prev{font-size:.91rem}
+}
+@media print{
+ .switchAid,.otherResults,.planTools,.changeNote{display:none}
+ .extraPrint{break-before:page}
+ .portal{display:block}
+ .paidAmount{margin:8pt 0}
+ .paidAmount small,.paidAmount strong{display:block}
+ .firstStep,.mistake,.documents h2,.basis,.dossierHead,.conditions li{break-inside:avoid}
+ .dossierHead h2,.dossierHead h1{font-size:23pt}
+ h2,b{break-after:avoid}
+ .plan .resources a:after{overflow-wrap:anywhere;white-space:normal}
+ .plan details summary::after{display:none}
+ .plan .tick{min-height:0;padding:5pt 0}
+ .plan .tick input{accent-color:black;margin-bottom:0}
+ .plan .checklist{margin:12pt 0}
+ .plan .checklist h2{margin:12pt 0 6pt}
+ .dossier p{margin:4pt 0}
+}
+@media screen{
+ .paidAmount small{color:#172400}
+ .dossier .basis{margin-top:0}
+ .basis>p{margin-top:1rem}
+ .basis details p{margin:0 0 .75rem}
+ .dossierHead>div:first-child{min-width:0}
+ .switchAid select{width:auto;min-width:0;max-width:100%;flex:0 1 14.3rem;letter-spacing:-.02em}
+ .switchAid{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.75rem}
+ .switchAid span{color:var(--muted);font-size:.94rem}
+ .switchAid select{margin-top:0;min-height:44px;font-size:.95rem;padding-block:.65rem}
+ .wordmark,.brand{white-space:nowrap}
+ .guide .qr.region .chip{border-radius:14px}
+ .plan .basis summary{text-align:left}
+ .dossier .firstStep h2{line-height:1.16}
+ .guide .qr.choice .chip:first-child,.guide .qr.choice .chip:last-child{border-radius:14px}
+ @media(max-width:760px){.switchAid select{flex-basis:13rem}}
+}
+
+/* Le signal doré est réservé au déblocage du plan. */
+@media screen {
+ .results .resultGrid .offer{background:linear-gradient(180deg,#fce2ba 0,#fdf3e3 120px,#fff 260px);color:#171208;border:1px solid #e6dece;border-radius:26px;padding:clamp(1.12rem,4vw,1.58rem);text-align:left}
+ .results .resultGrid .offer h2{color:#171208;font-size:clamp(1.48rem,6.6vw,1.92rem);letter-spacing:-.043em;font-weight:745;line-height:1.04;margin:0}
+ .unlockList{list-style:none;padding:0;margin:1.04rem 0;border-bottom:1px solid #40260021}
+ .unlockList li{border-top:1px solid #40260021;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.76rem 0;line-height:1.32;font-size:1.01rem;font-weight:565;letter-spacing:-.018em}
+ .unlockList svg{color:#b07f00;flex:none}
+ .results .resultGrid .offer>p:first-of-type{font-size:1rem;line-height:1.42;color:#433d33;margin:.85rem 0 1.06rem}
+ .results .resultGrid .offer .primary,#modal [data-act="testPayment"]{background:linear-gradient(135deg,#fce2ba 0%,#f3c47a 30%,#e7a33e 62%,#b07f00 100%);color:#2b1d00;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(120,80,0,.25);font-size:clamp(.97rem,4.1vw,1.09rem);font-weight:704;min-height:56px;letter-spacing:-.025em;line-height:1.21;white-space:normal;width:100%;margin:0;border:0;border-radius:99px;padding:.85rem .65rem}
+ .results .resultGrid .offer .cost,.results .resultGrid .offer .ep-rule{font-size:.875rem;line-height:1.42;color:#5a534a;letter-spacing:-.01em;margin:.68rem 0 0}
+ .results .resultGrid .offer .ep-rule{margin:.36rem 0 0}
+ .results .offer a{color:inherit;text-decoration:underline;text-underline-offset:.14em}
+ #modal .payline{background:#fce2ba;color:#2b1d00}
+ .contrast .results .resultGrid .offer{background:white;border:2px solid #131313}
+ .contrast .results .resultGrid .offer .primary{background:#ffcf80;color:#111;outline:2px solid}
+}
+@media (hover:hover){
+ .results .resultGrid .offer .primary:not(:disabled):hover{background:linear-gradient(135deg,#f8d8a6 0%,#eab869 30%,#d9952f 62%,#9c7000 100%);color:#231600}
+}

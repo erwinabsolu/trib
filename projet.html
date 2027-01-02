@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tribartist · Les aides pour ton EP</title>
+<link rel="stylesheet" href="compte.css"><link rel="stylesheet" href="consent.css"><script defer src="consent.js"></script>
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Découvre ton potentiel de financement et les points à vérifier pour ton EP. Tribartist.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="logo.svg">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="rapide.css">
+<link rel="stylesheet" href="bilan.css">
+<link rel="stylesheet" href="saisie.css"><link rel="stylesheet" href="parcours.css">
+<link rel="stylesheet" href="vide.css">
+
+<script defer src="lecteur.js"></script><script defer src="memoire.js"></script><script defer src="saisie.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="app"></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<dialog id="prefs" aria-labelledby="prefstitle">
+<div class="between"><h2 id="prefstitle">Lecture</h2><button class="close" aria-label="Fermer">×</button></div>
+<div id="listen"></div>
+<label for="size">Taille du texte</label>
+<select id="size"><option value="100">Standard</option><option value="125">Grand (125 %)</option><option value="150">Très grand (150 %)</option><option value="200">Maximum (200 %)</option></select>
+<label class="tick"><input type="checkbox" id="contrast">Renforcer le contraste</label>
+<label class="tick"><input type="checkbox" id="airy">Espacer les mots et les lignes</label>
+<label class="tick"><input type="checkbox" id="still">Limiter les mouvements</label>
+<button class="primary" id="prefdone">Terminé</button><button class="plain" id="prefreset">Réglages par défaut</button>
+</dialog>
+<noscript>Active JavaScript pour faire ton bilan sur cet appareil.</noscript>
+</body></html>
