@@ -406,21 +406,28 @@ window.TribStats=Object.freeze({checkoutChoices,opened,confirmed,signal});
   dialog.setAttribute('aria-describedby','trib-privacy-note');
   dialog.innerHTML=`
     <div class="trib-privacy-top">
-      <h2 id="trib-privacy-title" tabindex="-1" autofocus>Tes choix de cookies</h2>
+      <h2 id="trib-privacy-title" tabindex="-1" autofocus>Cookies</h2>
       <button type="button" class="trib-privacy-close" aria-label="Fermer sans modifier mes choix" data-choice="close">×</button>
     </div>
-    <p id="trib-privacy-note">Avec ton accord, Tribartist mesure tes visites et tes achats. PostHog nous permet de revoir ta navigation en masquant les textes et tes réponses. Meta mesure les résultats de nos pubs sur Instagram et Facebook.</p>
+    <div id="trib-privacy-note">
+      <p>Mesure des visites, des achats et de l’efficacité des pubs.</p>
+      <p>Relecture de ta navigation pour améliorer le site.</p>
+      <p class="trib-privacy-info">Choix modifiable à tout moment.</p>
+    </div>
     <div id="trib-privacy-options" hidden>
     <label><input type="checkbox" autocomplete="off" name="internal"><span>Mesure du parcours et des achats par Tribartist<small>Un identifiant de visite et le code de l’annonce relient les étapes à l’achat éventuel, dans cet onglet pendant 24 h.</small></span></label>
     <label><input type="checkbox" autocomplete="off" name="replay"><span>Relecture masquée avec PostHog<small>L’accueil, les questions et l’offre peuvent être rejoués. Textes et saisies sont masqués. Nécessite la mesure du parcours.</small></span></label>
     <label><input type="checkbox" autocomplete="off" name="meta"><span>Partage publicitaire avec Meta<small>Le pixel Meta mesure la visite, le début du paiement et le montant de l’achat. Il peut déposer des cookies Facebook et Instagram.</small></span></label>
+    <p class="trib-privacy-info">Refuser ne change ni l’accès ni le prix. Tes choix sont conservés 180 jours et modifiables à tout moment. <a href="/confidentialite#cookies" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a></p>
     </div>
-    <p class="trib-privacy-info">Refuser ne change ni l’accès ni le prix. Tes choix sont conservés 180 jours et modifiables à tout moment. <a href="/confidentialite" target="_blank" rel="noopener noreferrer">En savoir plus</a></p>
     <div class="trib-privacy-actions">
       <button type="button" data-choice="reject">Tout refuser</button>
       <button type="button" data-choice="accept">Tout accepter</button>
     </div>
-    <button type="button" data-choice="customize" aria-controls="trib-privacy-options">Personnaliser</button>
+    <div class="trib-privacy-links">
+      <a href="/confidentialite#cookies" target="_blank" rel="noopener noreferrer">En savoir plus</a>
+      <button type="button" data-choice="customize" aria-controls="trib-privacy-options">Personnaliser</button>
+    </div>
     <button type="button" data-choice="save" hidden>Enregistrer mes choix</button>
     <p role="status" hidden></p>`;
   document.body.append(dialog);
@@ -428,7 +435,7 @@ window.TribStats=Object.freeze({checkoutChoices,opened,confirmed,signal});
   const meta=dialog.querySelector('[name=meta]'), status=dialog.querySelector('[role=status]');
   const title=dialog.querySelector('h2'), intro=dialog.querySelector('#trib-privacy-note');
   const options=dialog.querySelector('#trib-privacy-options');
-  const customize=dialog.querySelector('[data-choice=customize]'), apply=dialog.querySelector('[data-choice=save]');
+  const links=dialog.querySelector('.trib-privacy-links'), apply=dialog.querySelector('[data-choice=save]');
   const dismissedKey='trib-privacy:dismissed';
   function syncReplay() {
     replay.disabled=!internal.checked;
@@ -462,9 +469,9 @@ function save(i,m,r){
 function show(detailed=true){
  replayKit.stop();
  refresh();status.hidden=true;
- title.textContent=detailed?'Personnaliser mes cookies':'Tes choix de cookies';
+ title.textContent=detailed?'Personnaliser mes cookies':'Cookies';
  options.hidden=apply.hidden=!detailed;
- customize.hidden=intro.hidden=detailed;
+ links.hidden=intro.hidden=detailed;
  if(detailed)dialog.removeAttribute('aria-describedby');
  else dialog.setAttribute('aria-describedby','trib-privacy-note');
  if(!dialog.open)dialog.showModal();

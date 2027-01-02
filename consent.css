@@ -37,7 +37,19 @@ body:has(#trib-privacy[open]){overflow:hidden}
 #trib-privacy .trib-privacy-close{flex:none;padding:0;width:44px;min-height:44px;font-size:1.45rem;border-radius:50%;font-weight:500}
 #trib-privacy .trib-privacy-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr));gap:8px}
 #trib-privacy .trib-privacy-actions button{background:#151515;color:white;min-height:50px;border-radius:999px;padding-inline:.35rem}
-#trib-privacy button[data-choice=customize]{width:100%;margin-top:8px;border-radius:999px}
+#trib-privacy[aria-describedby]{max-width:27rem;padding-block:clamp(14px,4vw,20px) 6px}
+#trib-privacy[aria-describedby] .trib-privacy-top{align-items:center}
+#trib-privacy[aria-describedby] h2{margin:0}
+#trib-privacy-note{margin:.5rem 0 1rem}
+#trib-privacy-note p{margin:0 0 .4rem;text-wrap:pretty}
+#trib-privacy-note .trib-privacy-info{margin:.65rem 0 0}
+#trib-privacy .trib-privacy-links:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.4rem;margin-top:3px}
+#trib-privacy .trib-privacy-links :is(button,a){
+  display:inline-flex;align-items:center;min-height:44px;background:transparent;
+  padding:0;color:#505056;font-size:.875rem;line-height:1.35;font-weight:550;
+  text-decoration:underline;text-underline-offset:.2em;letter-spacing:-.01em
+}
+#trib-privacy .trib-privacy-links :is(button,a):hover{color:#111}
 #trib-privacy button:hover{filter:brightness(.91)}
 #trib-privacy button:active{transform:scale(.98)}
 #trib-privacy [role=status]{color:#862c15}
