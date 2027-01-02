@@ -448,6 +448,7 @@ window.TribStats=Object.freeze({checkoutChoices,opened,confirmed,signal});
   const title=dialog.querySelector('h2');
   const dismissedKey='trib-privacy:dismissed';
   const root=document.documentElement;
+  let stopWatchingHero=()=>{};
   function measureBanner(){
     if(banner.hidden)return;
     const height=Math.ceil(banner.getBoundingClientRect().height+parseFloat(getComputedStyle(banner).bottom||0));
@@ -468,6 +469,51 @@ window.TribStats=Object.freeze({checkoutChoices,opened,confirmed,signal});
     window.removeEventListener('resize',measureBanner);
     root.classList.remove('trib-cookie-visible');
     root.style.removeProperty('--trib-cookie-space');
+  }
+  function watchHero(hero){
+    const heading=hero.querySelector('h1'), cta=document.querySelector('#accueil .cta');
+    let threshold=0, lastY=Math.max(0,window.scrollY);
+    // Garder le titre à sa place. Attendre qu'il ait naturellement libéré
+    // l'espace nécessaire au bandeau et au bouton fixe, même en gros caractères.
+    function revealAt(y){
+      openBanner();
+      const sideBySide=matchMedia('(min-width:900px), (min-width:540px) and (max-height:500px) and (orientation:landscape)').matches;
+      const top=Math.min(banner.getBoundingClientRect().top,sideBySide||!cta?Infinity:cta.getBoundingClientRect().top);
+      const bottom=heading?.getBoundingClientRect().bottom??0;
+      threshold=Math.ceil(Math.max(hero.offsetHeight/4,y+bottom+12-top));
+      if(y<threshold)closeBanner();
+    }
+    function onScroll(){
+      const y=Math.max(0,window.scrollY);
+      const down=y>lastY;
+      lastY=y;
+      if(dialog.open)return;
+      if(!threshold)threshold=Math.ceil(hero.offsetHeight/4);
+      if(!banner.hidden){
+        if(y<threshold-8)closeBanner();
+        return;
+      }
+      if(!down||y<threshold||consent||sessionRead(dismissedKey))return;
+      revealAt(y);
+    }
+    function reset(event){
+      if(event.type==='pageshow'&&!event.persisted)return;
+      threshold=0;
+      lastY=Math.max(0,window.scrollY);
+      if(!banner.hidden){
+        threshold=Math.ceil(hero.offsetHeight/4);
+        if(lastY<threshold)closeBanner();
+        else revealAt(lastY);
+      }
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});
+    window.addEventListener('resize',reset);
+    window.addEventListener('pageshow',reset);
+    stopWatchingHero=()=>{
+      window.removeEventListener('scroll',onScroll);
+      window.removeEventListener('resize',reset);
+      window.removeEventListener('pageshow',reset);
+    };
   }
   function syncReplay() {
     replay.disabled=!internal.checked;
@@ -509,6 +555,7 @@ function show(){
 function dismiss(){
  if(dialog.open){dialog.close();return}
  if(!consent)sessionWrite(dismissedKey,'1');
+ stopWatchingHero();
  closeBanner();
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
@@ -557,7 +604,7 @@ function syncChoices(){
  if(!hasConsent('meta')){revokeMeta();metaPageSeen=false}
  if(!hasConsent('internal')||consent?.replay!==true||consent.replayProject!==428557)replayKit.revoke();
  if(consent)expiry=setTimeout(syncChoices,Math.min(1800000,Math.max(1,consent.at+CHOICE_TTL-Date.now())));
- if(consent)closeBanner();
+ if(consent||sessionRead(dismissedKey)){stopWatchingHero();closeBanner()}
  if(dialog.open&&previous?.at!==consent?.at)refresh();
  mount();observe();
 }
@@ -648,9 +695,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)replayKit.s
 const app=document.getElementById('app');
 if(app)new MutationObserver(()=>{mount();observe()}).observe(app,{subtree:true,childList:true});
 mount();syncChoices();
-// La première visite ne dépend pas du chargement asynchrone du diagnostic ou du pied de page.
+// Accueil : laisser découvrir la vidéo. Accès direct au diagnostic : proposer le choix sans attendre.
 const savedPlan=projectPage&&!new URLSearchParams(location.search).has('nouveau')&&!!localRead('trib-v11:project');
 if(verifiedHost&&(home||projectPage)&&!returnFlow&&!projectLink&&!savedPlan&&!consent&&!sessionRead(dismissedKey)){
- openBanner();
+ const hero=home&&document.querySelector('#accueil .hero');
+ if(hero)watchHero(hero);
+ else openBanner();
 }
 })();
