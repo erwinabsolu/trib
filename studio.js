@@ -2,6 +2,7 @@
 const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dark=all('.dark'),btn=one('.cta'),logo=one('.brand');
 const voices=one('#temoignages .block');
+const cookies=one('#trib-cookie-banner');
 let tick=false;
 function refresh(){
   tick=false;
@@ -14,7 +15,11 @@ function refresh(){
   const inline=link.top<innerHeight-12&&link.bottom>top;
   const quotes=voices.getBoundingClientRect(),floating=btn.getBoundingClientRect();
   const reading=quotes.top<floating.bottom+12&&quotes.bottom>floating.top-12;
-  btn.classList.toggle('away',inline||inSection||reading);
+  // Avec le bandeau, le lien fixe reste disponible jusqu'à ce que le lien intégré soit utilisable.
+  const banner=cookies&&!cookies.hidden?cookies.getBoundingClientRect():null;
+  const limit=banner&&link.left<banner.right&&link.right>banner.left?banner.top:innerHeight;
+  const usable=link.top>=top&&link.bottom<=limit-8;
+  btn.classList.toggle('away',banner?usable:inline||inSection||reading);
   logo.classList.toggle("page-logo",bands[0].bottom<logo.getBoundingClientRect().bottom);
   for(const node of [logo,btn]){
     const r=node.getBoundingClientRect(),at=r.top+.5*r.height;
@@ -23,7 +28,9 @@ function refresh(){
 }
 function schedule(){if(!tick){tick=true;requestAnimationFrame(refresh)}}
 ['scroll','resize','pageshow'].forEach(n=>addEventListener(n,schedule,{passive:true}));
-new ResizeObserver(schedule).observe(document.body);
+const layoutObserver=new ResizeObserver(schedule);
+layoutObserver.observe(document.body);
+if(cookies)layoutObserver.observe(cookies);
 const films=all('video'), motion=one('#motion');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let stop=reduce.matches;

@@ -35,24 +35,64 @@ body:has(#trib-privacy[open]){overflow:hidden}
   font-weight:680;line-height:1.27;letter-spacing:-.018em;text-align:center
 }
 #trib-privacy .trib-privacy-close{flex:none;padding:0;width:44px;min-height:44px;font-size:1.45rem;border-radius:50%;font-weight:500}
-#trib-privacy .trib-privacy-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr));gap:8px}
-#trib-privacy .trib-privacy-actions button{background:#151515;color:white;min-height:50px;border-radius:999px;padding-inline:.35rem}
-#trib-privacy[aria-describedby]{max-width:27rem;padding-block:clamp(14px,4vw,20px) 6px}
-#trib-privacy[aria-describedby] .trib-privacy-top{align-items:center}
-#trib-privacy[aria-describedby] h2{margin:0}
-#trib-privacy-note{margin:.5rem 0 1rem}
-#trib-privacy-note p{margin:0 0 .4rem;text-wrap:pretty}
-#trib-privacy-note .trib-privacy-info{margin:.65rem 0 0}
-#trib-privacy .trib-privacy-links:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.4rem;margin-top:3px}
-#trib-privacy .trib-privacy-links :is(button,a){
+:is(#trib-privacy,#trib-cookie-banner) .trib-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:is(#trib-privacy,#trib-cookie-banner) .trib-privacy-actions button{background:#151515;color:white;min-height:48px;border-radius:999px;padding-inline:.35rem}
+#trib-cookie-banner[hidden],#trib-cookie-banner [hidden]{display:none}
+#trib-cookie-banner{
+  box-sizing:border-box;position:fixed;z-index:15;inset:auto 0 0;
+  margin:0 auto;width:100%;max-width:540px;max-height:48vh;max-height:48dvh;
+  overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;
+  border:1px solid #e4e4e7;background:#fff;color:#161616;
+  border-radius:22px 22px 0 0;box-shadow:0 -3px 24px #00000014;
+  padding:4px max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));
+  font:inherit;font-weight:510;line-height:1.38;letter-spacing:-.015em
+}
+#trib-cookie-banner .trib-cookie-head{display:flex;align-items:center;gap:10px}
+#trib-cookie-banner strong{flex:none;white-space:nowrap;font-size:1.075rem;font-weight:755;letter-spacing:-.035em}
+#trib-cookie-banner .trib-cookie-head span{font-size:.79rem;line-height:1.22;color:#59595e}
+#trib-cookie-banner button{font:inherit;font-size:.94rem;font-weight:680;line-height:1.22;letter-spacing:-.015em;cursor:pointer;text-align:center;border:0;padding:0}
+#trib-cookie-banner button[data-choice=close]{margin:0 -9px 0 auto;flex:none;width:44px;height:44px;font-size:1.4rem;font-weight:500;line-height:1;color:#333;background:transparent;border-radius:50%}
+#trib-cookie-banner p{margin:0;color:#434347;font-size:.88rem;font-weight:480;line-height:1.36;letter-spacing:-.012em}
+#trib-cookie-banner .trib-privacy-actions{margin-top:12px}
+#trib-cookie-banner .trib-privacy-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.4rem}
+#trib-cookie-banner .trib-privacy-links :is(button,a){
   display:inline-flex;align-items:center;min-height:44px;background:transparent;
   padding:0;color:#505056;font-size:.875rem;line-height:1.35;font-weight:550;
   text-decoration:underline;text-underline-offset:.2em;letter-spacing:-.01em
 }
-#trib-privacy .trib-privacy-links :is(button,a):hover{color:#111}
-#trib-privacy button:hover{filter:brightness(.91)}
-#trib-privacy button:active{transform:scale(.98)}
-#trib-privacy [role=status]{color:#862c15}
+#trib-cookie-banner .trib-privacy-links :is(button,a):hover{color:#111}
+#trib-cookie-banner :focus-visible{outline:3px solid #286bcf;outline-offset:1px}
+:is(#trib-privacy,#trib-cookie-banner) button:hover{filter:brightness(.91)}
+:is(#trib-privacy,#trib-cookie-banner) button:active{transform:scale(.98)}
+:is(#trib-privacy,#trib-cookie-banner) [role=status]{color:#862c15}
+#trib-cookie-banner [role=status]{margin-bottom:.8rem}
+html.trib-cookie-visible{scroll-padding-bottom:calc(var(--trib-cookie-space) + 12px)}
+html.trib-cookie-visible body{padding-bottom:var(--trib-cookie-space)}
+html.trib-cookie-visible #notice:not(:empty){bottom:calc(var(--trib-cookie-space) + 8px)}
+html.trib-cookie-visible #accueil .hero h1{--button-offset:calc(var(--trib-cookie-space) + 14px)}
+@media(max-width:899px){
+  html.trib-cookie-visible #accueil .cta{bottom:calc(var(--trib-cookie-space) + 14px)}
+  html.trib-cookie-visible #accueil .hero h1{bottom:calc(var(--trib-cookie-space) + var(--cta) + 26px)}
+}
+@media(min-width:900px){
+  #trib-cookie-banner{
+    inset:auto auto max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));width:420px;
+    padding:6px 20px 2px;border-radius:22px;box-shadow:0 4px 28px #0002
+  }
+}
+@media(max-height:500px) and (orientation:landscape){
+  #trib-cookie-banner{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) min(44%,330px);gap:0 16px;align-content:start;padding-block:4px max(5px,env(safe-area-inset-bottom));width:100%;inset:auto 0 0;border-radius:16px 16px 0 0}
+  #trib-cookie-banner .trib-cookie-head,#trib-cookie-banner p{grid-column:1}
+  #trib-cookie-banner .trib-privacy-actions{grid-column:2;grid-row:1/3;align-self:end;margin-top:0}
+  #trib-cookie-banner .trib-privacy-links{grid-column:2;grid-row:3/4;align-self:center;column-gap:12px}
+  #trib-cookie-banner p{font-size:.81rem}
+  html.trib-cookie-visible #accueil .cta{bottom:calc(var(--trib-cookie-space) + 8px)}
+  html.trib-cookie-visible #accueil .hero h1{bottom:calc(var(--trib-cookie-space) + 12px);max-width:52%;font-size:min(5.5vw,10svh)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #trib-cookie-banner:not([hidden]){animation:trib-cookie-in .22s ease-out}
+  @keyframes trib-cookie-in{from{opacity:0}to{opacity:1}}
+}
 #trib-privacy button[data-choice=save]{width:100%;margin-top:8px;background:#111;color:#fff;min-height:50px}
 :is(#trib-privacy,[data-trib-legal]) :focus-visible{outline:3px solid #286bcf;outline-offset:3px}
-@media print{[data-trib-legal],#trib-privacy{display:none!important}}
+@media print{[data-trib-legal],#trib-privacy,#trib-cookie-banner{display:none!important}html.trib-cookie-visible body{padding-bottom:0}}

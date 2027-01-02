@@ -400,43 +400,75 @@ async function confirmed(sid){
  }catch{}
 }
 window.TribStats=Object.freeze({checkoutChoices,opened,confirmed,signal});
+  const actions=`<div class="trib-privacy-actions">
+      <button type="button" data-choice="reject">Tout refuser</button>
+      <button type="button" data-choice="accept">Tout accepter</button>
+    </div>`;
+  // Le premier niveau reste dans la page, sans capture du focus ni blocage du défilement.
+  const banner=document.createElement('aside');
+  banner.id='trib-cookie-banner';
+  banner.hidden=true;
+  banner.setAttribute('aria-labelledby','trib-cookie-title');
+  banner.innerHTML=`
+    <div class="trib-cookie-head">
+      <strong id="trib-cookie-title">Cookies</strong>
+      <span>Choix modifiable à tout moment.</span>
+      <button type="button" data-choice="close" aria-label="Continuer sans accepter">×</button>
+    </div>
+    <p>Mesure des visites, des achats et de l’efficacité des pubs.</p>
+    <p>Relecture de ta navigation pour améliorer le site.</p>
+    ${actions}
+    <div class="trib-privacy-links">
+      <a href="/confidentialite#cookies" target="_blank" rel="noopener noreferrer">En savoir plus</a>
+      <button type="button" data-choice="customize" aria-haspopup="dialog" aria-controls="trib-privacy">Personnaliser</button>
+    </div>
+    <p role="status" hidden></p>`;
+  const first=document.querySelector('body > .skip');
+  if(first)first.after(banner);else document.body.prepend(banner);
   const dialog = document.createElement('dialog');
   dialog.id='trib-privacy';
   dialog.setAttribute('aria-labelledby','trib-privacy-title');
-  dialog.setAttribute('aria-describedby','trib-privacy-note');
   dialog.innerHTML=`
     <div class="trib-privacy-top">
-      <h2 id="trib-privacy-title" tabindex="-1" autofocus>Cookies</h2>
+      <h2 id="trib-privacy-title" tabindex="-1" autofocus>Personnaliser mes cookies</h2>
       <button type="button" class="trib-privacy-close" aria-label="Fermer sans modifier mes choix" data-choice="close">×</button>
     </div>
-    <div id="trib-privacy-note">
-      <p>Mesure des visites, des achats et de l’efficacité des pubs.</p>
-      <p>Relecture de ta navigation pour améliorer le site.</p>
-      <p class="trib-privacy-info">Choix modifiable à tout moment.</p>
-    </div>
-    <div id="trib-privacy-options" hidden>
+    <div id="trib-privacy-options">
     <label><input type="checkbox" autocomplete="off" name="internal"><span>Mesure du parcours et des achats par Tribartist<small>Un identifiant de visite et le code de l’annonce relient les étapes à l’achat éventuel, dans cet onglet pendant 24 h.</small></span></label>
     <label><input type="checkbox" autocomplete="off" name="replay"><span>Relecture masquée avec PostHog<small>L’accueil, les questions et l’offre peuvent être rejoués. Textes et saisies sont masqués. Nécessite la mesure du parcours.</small></span></label>
     <label><input type="checkbox" autocomplete="off" name="meta"><span>Partage publicitaire avec Meta<small>Le pixel Meta mesure la visite, le début du paiement et le montant de l’achat. Il peut déposer des cookies Facebook et Instagram.</small></span></label>
     <p class="trib-privacy-info">Refuser ne change ni l’accès ni le prix. Tes choix sont conservés 180 jours et modifiables à tout moment. <a href="/confidentialite#cookies" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a></p>
     </div>
-    <div class="trib-privacy-actions">
-      <button type="button" data-choice="reject">Tout refuser</button>
-      <button type="button" data-choice="accept">Tout accepter</button>
-    </div>
-    <div class="trib-privacy-links">
-      <a href="/confidentialite#cookies" target="_blank" rel="noopener noreferrer">En savoir plus</a>
-      <button type="button" data-choice="customize" aria-controls="trib-privacy-options">Personnaliser</button>
-    </div>
-    <button type="button" data-choice="save" hidden>Enregistrer mes choix</button>
+    ${actions}
+    <button type="button" data-choice="save">Enregistrer mes choix</button>
     <p role="status" hidden></p>`;
   document.body.append(dialog);
   const internal=dialog.querySelector('[name=internal]'), replay=dialog.querySelector('[name=replay]');
-  const meta=dialog.querySelector('[name=meta]'), status=dialog.querySelector('[role=status]');
-  const title=dialog.querySelector('h2'), intro=dialog.querySelector('#trib-privacy-note');
-  const options=dialog.querySelector('#trib-privacy-options');
-  const links=dialog.querySelector('.trib-privacy-links'), apply=dialog.querySelector('[data-choice=save]');
+  const meta=dialog.querySelector('[name=meta]');
+  const title=dialog.querySelector('h2');
   const dismissedKey='trib-privacy:dismissed';
+  const root=document.documentElement;
+  function measureBanner(){
+    if(banner.hidden)return;
+    const height=Math.ceil(banner.getBoundingClientRect().height+parseFloat(getComputedStyle(banner).bottom||0));
+    if(Number.isFinite(height))root.style.setProperty('--trib-cookie-space',height+'px');
+  }
+  const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(measureBanner):null;
+  function openBanner(){
+    banner.hidden=false;
+    root.classList.add('trib-cookie-visible');
+    measureBanner();
+    sizeObserver?.observe(banner);
+    window.addEventListener('resize',measureBanner);
+  }
+  function closeBanner(){
+    if(banner.hidden)return;
+    banner.hidden=true;
+    sizeObserver?.disconnect();
+    window.removeEventListener('resize',measureBanner);
+    root.classList.remove('trib-cookie-visible');
+    root.style.removeProperty('--trib-cookie-space');
+  }
   function syncReplay() {
     replay.disabled=!internal.checked;
     if (replay.disabled) replay.checked=false;
@@ -450,6 +482,7 @@ function refresh(){
 }
 internal.addEventListener('change',syncReplay);
 function save(i,m,r){
+ const status=(dialog.open?dialog:banner).querySelector('[role=status]');
  if(!verifiedHost){status.hidden=false;status.textContent='Mesure désactivée sur cette version.';return}
  const old=loadChoices();
  const next={at:Date.now(),internal:i===true,meta:m===true,replay:i===true&&r===true,replayProject:428557,pixel:META_PIXEL_ID};
@@ -463,31 +496,29 @@ function save(i,m,r){
    return;
  }
  sessionWrite(dismissedKey,null);
- dialog.close();
+ if(dialog.open)dialog.close();
+ closeBanner();
  syncChoices();
 }
-function show(detailed=true){
+function show(){
  replayKit.stop();
- refresh();status.hidden=true;
- title.textContent=detailed?'Personnaliser mes cookies':'Cookies';
- options.hidden=apply.hidden=!detailed;
- links.hidden=intro.hidden=detailed;
- if(detailed)dialog.removeAttribute('aria-describedby');
- else dialog.setAttribute('aria-describedby','trib-privacy-note');
+ refresh();dialog.querySelector('[role=status]').hidden=true;
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;title.focus({preventScroll:true});
 }
 function dismiss(){
+ if(dialog.open){dialog.close();return}
  if(!consent)sessionWrite(dismissedKey,'1');
- dialog.close();
+ closeBanner();
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 dialog.addEventListener('close',()=>replayKit.sync());
+banner.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-privacy],[data-choice]');
  if(!button)return;
  if(button.hasAttribute('data-privacy')){e.preventDefault();show();return}
- if(!dialog.contains(button))return;
+ if(!dialog.contains(button)&&!banner.contains(button))return;
  switch(button.dataset.choice){
   case 'customize':show();break;
   case 'save':save(internal.checked,meta.checked,replay.checked);break;
@@ -526,8 +557,8 @@ function syncChoices(){
  if(!hasConsent('meta')){revokeMeta();metaPageSeen=false}
  if(!hasConsent('internal')||consent?.replay!==true||consent.replayProject!==428557)replayKit.revoke();
  if(consent)expiry=setTimeout(syncChoices,Math.min(1800000,Math.max(1,consent.at+CHOICE_TTL-Date.now())));
- if(dialog.open&&consent&&options.hidden)dialog.close();
- else if(dialog.open&&previous?.at!==consent?.at)refresh();
+ if(consent)closeBanner();
+ if(dialog.open&&previous?.at!==consent?.at)refresh();
  mount();observe();
 }
 function screenMeta(){
@@ -620,6 +651,6 @@ mount();syncChoices();
 // La première visite ne dépend pas du chargement asynchrone du diagnostic ou du pied de page.
 const savedPlan=projectPage&&!new URLSearchParams(location.search).has('nouveau')&&!!localRead('trib-v11:project');
 if(verifiedHost&&(home||projectPage)&&!returnFlow&&!projectLink&&!savedPlan&&!consent&&!sessionRead(dismissedKey)){
- show(false);
+ openBanner();
 }
 })();
